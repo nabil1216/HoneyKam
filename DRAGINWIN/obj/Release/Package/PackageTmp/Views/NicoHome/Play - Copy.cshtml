@@ -1,0 +1,1526 @@
+﻿﻿
+@using DRAGINWIN.Models
+@model ChatModel
+
+@{
+    List<DRAGINWIN.Entity.Videos> video = ViewBag.Video;
+
+
+}
+
+
+
+
+    <!-- start header -->
+    <header>
+
+        <nav class="navbar navbar-expand-lg navbar-light">
+            <div class="container-fluid px-2">
+                <a class="advertise-now-btn" href="#">
+                    <lottie-player src="https://assets4.lottiefiles.com/packages/lf20_lwxxzi5o.json"
+                                   background="transparent" speed="1" style="max-width: 70px; height: 50px;" loop autoplay>
+                    </lottie-player>
+                    
+                </a>
+                <a class="navbar-brand d-flex flex-column" href="/">
+                    <img src="~/Content/assets/images/logo.png" alt="logo">
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#navbarToggleranimation02" aria-controls="navbarToggleranimation02"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarToggleranimation02">
+                    <ul class="navbar-nav ml-auto mb-2 mb-lg-0">
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle dots" href="#" id="navbarDropdownMenuLink" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                ...
+                            </a>
+                            <ul class="dots-dropdown-menu dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                <li><a class="dropdown-item" id="Adsbutton" href="/User/Advertise" style="display: none;">Advertise</a></li>
+                                <li><a class="dropdown-item" href="/NicoAccount/ForgotPassword">Help</a></li>
+                                <li  id="logoutbutton" style="display: none;"><a class="dropdown-item" href="~/NicoAccount/Logout">Logout</a></li>
+                                
+                            </ul>
+                        </li>
+                    </ul>
+                    <ul class="navbar-nav ml-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link login-btn" href="#" data-bs-toggle="modal" id="Login"
+                               data-bs-target="#loginModal">Join</a>
+                        </li>
+                        <li class="nav-item">
+                            <a id="usersname"></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-link" href="#" id="profilelog">
+
+                                <img src="~/Content/assets/images/profile.jpg" alt="">
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <!--<nav class="navbar navbar-expand-lg navbar-light">
+            <div class="container-fluid px-2">
+                <a class="navbar-brand" href="/">
+                    <img src="~/Content/assets/images/logo.png" alt="">
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#navbarToggleranimation02" aria-controls="navbarToggleranimation02"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarToggleranimation02">
+                    <ul class="navbar-nav ml-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link active" aria-current="page" href="/">Play Game</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">Following</a>
+                        </li>
+                        <li class="nav-item" id="profile">
+                            <a class="nav-link" href="#" id="profilelog">My Profile</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">Browse</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">Settings</a>
+                        </li>
+                    </ul>
+                    <ul class="navbar-nav ml-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link advertise-now-btn" style="display: flex;
+                            justify-content: center;
+                            align-items: center;
+                            padding-left: 20px;"
+                               href="~/User/Advertise">
+                                <lottie-player src="https://assets4.lottiefiles.com/packages/lf20_lwxxzi5o.json" background="transparent" speed="1" style="max-width: 70px; height: 70px;" loop autoplay></lottie-player>
+                                Advertise Now
+                            </a>
+                        </li>
+
+                        <li class="nav-item" id="logoutbutton" style="display: none; padding-left: 20px">
+                            <a class="nav-link login-btn logout-btn" href="~/NicoAccount/Logout">Logout</a>
+                        </li>-->
+
+                        @*<li class="nav-item">
+                            <a class="nav-link advertise-now-btn" href="#">Advertise Now</a>
+                        </li>*@
+                        <!--<li class="nav-item" id="registration">-->
+                            @*<a class="nav-link register-btn" href="~/NicoAccount/Registration">Register Here</a>*@
+                            <!--<a class="nav-link login-btn" href="#" data-bs-toggle="modal"
+                               data-bs-target="#loginModal">Sign Up</a>
+                        </li>
+                        <li class="nav-item" id="loginButton">
+                            <a class="nav-link login-btn" href="#" data-bs-toggle="modal"
+                               data-bs-target="#loginModal">Log In</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>-->
+    </header>
+    <!-- end header -->
+    <!-- start hero -->
+    <section id="hero" class="container-fluid">
+        <div class="row h-100">
+            <div class="col-md-4">
+                <div class="video-area">
+                    <div class="video">
+                        <div class="splide">
+                            <div class="splide__track">
+                                <ul class="splide__list">
+                                    <li class="splide__slide">
+                                        <div class="slider-item" style="height: 200px;">
+                                            <iframe width="100%" height="200px" src="https://www.youtube.com/embed/ZulwKDO-6B4?rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                        </div>
+                                    </li>
+                                    <li class="splide__slide">
+                                        <div class="" style="height: 200px;">
+                                            <iframe width="100%" height="200px" src="https://www.youtube.com/embed/ZulwKDO-6B4?rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                        </div>
+                                    </li>
+                                    <li class="splide__slide">
+                                        <div class="" style="height: 200px;">
+                                            <iframe width="100%" height="200px" src="https://www.youtube.com/embed/ZulwKDO-6B4?rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                        </div>
+                                    </li>
+
+                                    @foreach (var p in video)
+                                    {
+                                        if (p.Status == 0)
+                                        {
+                                            <li class="splide__slide">
+                                                <div class="" style="height: 200px;">
+                                                    <iframe id="yout" class="embed-responsive-item" src="https://player.twitch.tv/?channel=@p.Link&parent=www.draginwin.com&parent=draginwin.com" allowfullscreen></iframe>
+                                                </div>
+                                            </li>
+                                        }
+                                        else
+                                        {
+                                            <li class="splide__slide">
+                                                <div class="" style="height: 200px;">
+                                                    <iframe width="100%" height="200px" src="@p.Link?rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                                </div>
+                                            </li>
+                                        }
+
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+                        <!-- <div class="" style="height: 250px;">
+                            <iframe width="100%" height="250px" src="https://www.youtube.com/embed/ZulwKDO-6B4" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div> -->
+                        <!-- <div class="">
+                            <iframe width="100%" height="" src="https://www.youtube.com/embed/ZulwKDO-6B4" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                        <div class="">
+                            <iframe width="100%" height="" src="https://www.youtube.com/embed/ZulwKDO-6B4" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                        <div class="">
+                            <iframe width="100%" height="" src="https://www.youtube.com/embed/ZulwKDO-6B4" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div> -->
+                    </div>
+                    <div class="comments" id="allchat">
+                        <ul id="newmessage">
+
+                            @*@foreach (var k in ViewBag.ChatList)
+                                {
+
+                                    <li class="opacity-05">
+                                        <a href="#">
+                                            <img src="data:image/jpeg;base64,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"
+                                                 alt="">
+                                        </a>
+                                        <p>
+                                            <span class="badge">@k.UserName</span>
+                                            @k.Message
+                                        </p>
+                                    </li>
+
+                                }*@
+                            @*<li>
+                                    <a href="#">
+                                        <img src="data:image/jpeg;base64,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"
+                                             alt="">
+                                    </a>
+                                    <p>
+                                        <span class="badge" style="color: #2EFFAB;">bgdh21mkj</span>
+                                        Excellent Streaming! Thanks.
+                                    </p>
+                                </li>
+                                <li>
+                                    <a href="#">
+                                        <img src="data:image/jpeg;base64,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"
+                                             alt="">
+                                    </a>
+                                    <p>
+                                        <span class="badge" style="color: #FF2EE3;">ghtfhtrew21</span>
+                                        Proin ac quam et lectus vestibulum blandit. Nunc maximus nibh at placerat tincidunt.
+                                        Nam sem lacus.
+                                    </p>
+                                </li>
+                                <li>
+                                    <a href="#">
+                                        <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBxISEhUSEhAVFRUXFhUWFxUXFRcVFxUWFRcXFhUVFRcYHSggGBolHRUVITEhJSktLi4uGB8zODMtNygtLisBCgoKBQUFDgUFDisZExkrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrKysrK//AABEIAOEA4QMBIgACEQEDEQH/xAAbAAABBQEBAAAAAAAAAAAAAAACAAEEBQYDB//EAEAQAAEDAgQEAwcCAwcCBwAAAAEAAhEDIQQFEjFBUWFxIoGRBjKhscHR8BNSFELxFTNicoKy4SOSBzRzg6Kzwv/EABQBAQAAAAAAAAAAAAAAAAAAAAD/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwC5SSToEkkEkDp0wToHTpkTWzZAKQUr+CcBLrcupVrl2Wht3jlbrvfnYbIKRmHcTGk38lYjABjNTr3Fr+YHXgrHQA9zjFyR0mwi3Y+qj4rFt1Fo3aB/3On4wCgqKxDRqcS0X0t3M9t3HvZCxgHiOqDBl+89tx5o6lKa5c82mGAQSGgTPwjzKj02fqVhqdYanaRdoiAByLib84gCLyHSqRBcASTGkd/dHUn6hR8xLaUFxg2bE2c4+8JO+kfhVlVNNmqqTJ1kA/4iYAYNtXXosvnDG1SaroIaNLS7xBpkQ2kw2c7rzgbCwXJAiRtz5hAq/L6lRjSIFwPemGgbmYuXHhaBvugxOYvBAayQPedYXPcj0uUFqElDweYMeYDr3sbTH7eamIEkkkUCQORISgFCURQlAKYp0xQMkkkgkJJJwgQRIU4QOnTJ0CUepm7KbrEE3A4iRuXdBIsOKPGPhjj0XnbswcXgT58ryfPa6D1/LcV/M8zEQTuS6J7bgQpVbOKY1HUDpv5Qb/BecMzpzw68aWyI879yY9Vww2ZOc5xOzmtjsBDviT8UGtr+0DS9sXEuA/zBpd84VPjc2/SqUnl3hqEvnyk+cj4qrwtB/wCkypwDnzx97UyVBzVxcwNIg+KYGrQ4xDhO438ig1+bZi1jmvJPgaRPMFsOaeul0g9FWZdmbaLKjj/eajPCXXho9WiVSuxprFmowQND4m5aCyY6iFEzMHQ83v4ttpdNx2QXmJzYPeXVHw1g0zMwDYimNi4wRMWA6kq2y/XVu2m2lTAMTd0beJziRqsdv2mdoOTy6lGGqYh1yz01EW+Ex3KmYfPydNFoJDWgaby95jl0A+ZQaXN6lMUrRJdpa4mNbr2pxeObh4jHC8ZyplmIqUHVDeCGtpQ1khx06gSIiZ3MmDfZXX9nu1iviagpyA1rT7waLlrA2dAkX4nbaAoebYyk9n6Tar4JBd+mPFYQPETDQATa9ySTKCgoZTUY0Vab2tDSdVwAHtgHkB7zfMwt/QOpoPQFYVmbtEUaUsaaofUe7xPcbCHC0CGgQByWvw1TW8PHululv+GDBmOO0+SCYkU5CEoGKFEmKAUJRoCgaEJCJMUDJJk6DsnCSSAk6EIggcJ0ySAatPUC3mFhsRkjjVcGbXE/Nb5tEusFaYHKGtAsDtvb4bc0HnWD9na+7eNj25QN1c5f7MPEESSOlhztxB5L0bBYAcQAeysRhmgbIPNW4TRLNMNMyyLSbGDysO3VV2KyEna4kxJ8UHdt9x8l6oMrYTJF1KZldP8Aag8bqey73HU0GeMhBXyZwB1Amflfwn1svb/4NkRAUWvlFJ27Ag8Op4F7KdSlHhcB5OsAY7BUOUh+Hf8AqP8Aebtqkw0dup5jeAvfMX7P0y0jSsP7UezMtgDbcjcjh5hB5rj80qYhwe6RJdJ1Os1gJEiY7WgeS5YLFuAAHnaS4m4Am8eY8pWhwvs1ULgHNtyi3UKViPZJ7AXMaCd4QVr8NTLWtYYcBLnufpi8kTF+ekD6Ta+zuINLwh7XN3LJ8QnZwB2PmszinOpOJqOdq30uuOURafVQmZzNQaGuaQQ7UQCXRwsYi54ndB64XTeUxXLAP1UmO4OEi0QOI9beS6kIGKZOUxQCUBRlASgFMnTIGSSSQSEkk6BBEmCJAkkl0oDxD880FvluGiOf1+quqLBMqswb4Gon4/YWU2lieiCeyopAKqjXjbzK7YfFILFpXQVVCNVcHV4QWn8QhOIVOcST0891zdXPBBcPxQULE02uUN1WNyg/iUHR+EbvHyXF9JsJPxa5OqoMt7Z+zja9MmmAKjbtPM/tPQryn+GJIMablpbpjxC032le7VKizeZZNTLydAIe7UbcePaUBZJUb+iAX6iOEbHl2UglDRpBohoAHJOgYoSiKEoBKEhGgKBkJRIUDJJJIJKdIJIEESZOEDrpSKBDVqaRMTccYjrdBcYaoIuREbfIW7BSxX22WdoV9nknYHsSLD0UuniDJIO32QWtSoe/3KMVCFGw+In+vquj3SgltxUjdJplVzQQeam0mlBMp0eKT8NyK5U3AGV3OKCCDVpnko1Qx0Vk+qDxUHFidkAU3yuu9o+Cj0qRU4EAXQV9akoWI90+SuqjwQqjHtgd0EFMkkgFMURTFAJCAhdCgKAExRFCgZJOkg7hJMkgJE1CEQQEomZkQ0Hi4SOBHX4KUCoGdCWt/wA0/A3QSRTBAJPETe07W+S70KTgL9YjkfuuFCsSANIiBJ2vPDspuDdeI/OCCdQZAUgGeCTGow4C5QdKVGUONx1OiPEQqPO8+dTBDLWNwL+RWBzLNnOvqcTtHLqg9BxXtLTAkTHMDbuoVT2ppWJfAj8PZeZ1jUqDwtgSTcug7crrgMDWmZZPmg9boZ0x3uunzU2nixEry3LnVmEE8LWPzWwZiTpQainjRCi1seP3QqGtiyxgnksfnOZ13kinIHOwPqUG8x3tNTp2v3/N1zZ7Q06rYNjI7cvqvKjhcT7ziD/qk9zZScPVeLPHSb7IPVElByWq59IFxk3E8wOKnIGKFEUyASmTlCUAuQEoigKBJJSkg7hOEycIHCIIU6DvhaWpwaTA4nkBcn0U6jj8rxDjhi3xDZ1wSRxDuJ6KqruLaNZ4/lpn/wCRA+6z2TZC99MVdi4+E7EAbH1BQWuc68M9zbFu7XjYgce5VnkdTWT2HoVVsrBw/SedQ23mDxAKuvZ/Bhktn3SR190WPS6C3DeirM0qkNOk+nBXKjYrCB0hB57mThu8qlqZjTbuA3q7xOP+kbea9Axvs61wMrK1/ZptN5cI89/XdBQZjjtLNX6VSDOlznCmDG8Bt4VPQxVQ+KCBIHvahe4mVsMxwP6jQHj3Zgy0yDwII2UDCZW0mIkTJv5cAB5BB3yum5xEjdbbIsvDjpKrMDg4gAQBsFq/Z6npffigy/t7gDRY1wHhMj7SsJSoVqh8AJHSAPUr2/2wwIrYaoyLhpc3u24/Oq8qwpNO7Rp/2+fJBmP7ZLHFhY4kWkOBB4TfgrnKXsxMDmQJiPnx3XDE5TqcSCLztwncWE/FX3snkApnXFxfr6oNJhqAY0NaLBdE6SAShKIoSgEoSiKAoGKYpymQMkkkg7BJCCnlASeUIKSCTh6P6rX0Zs9pB8rqPn00mMpg+EMa3vAiVLyqroqsJ2mPW31V1nGUtrN0WDxdnDWN90GA9l8ue+sGk+G7z/hDeXew81p6uI/TqETu70iAfOyluyh2Gc18RLdJIvE847LP5ziASPE0b2vNuw5BBp6GLnrzVjQcCsZluJMCfNaHD4qBJQWlVoKqMxy5rlKGKlddVr3QZKrkzZnQD3XSjlwb/LC0xpjkub6bQJKCrw1ASrrDYW4IUTA0jVd4bAcVeUsKWbvQTKlGaZB5LzHG5QW1XNA427cF6cawAuQs3mrA52sefadz6/FBk6OUwfdV3hqADbDgQpVMAoMQ7SEFWElxw4Om/XkuxQMmKdCUDFAUZQFAJQlEUJQJJMkg6JSmSQOEYQBEEBArWZDmzXgU6kahsT9FkgiaUGozltWC6m+xNm97cV5/m9J5cAdwZPincxHXh+FXNXEV40tqkDqJ+Kz2MfpBl4JM+I3IPCOXHe/JBaZWdU/uBM8RHfa1hZXZfp6LI+ztY9Ivb9oA1GfKPktRWqtcBEmwP9YQSW4kBdRjR3PdUznJAPO2/LigvP4wfdVuYZjJ0hC7Dv2MzuuuCy8atTzJ5IIg9of4UEuYdPAgTB6wqLHf+JrnGG03AfusB6bq8ztrXHSAA3w3I5n/AIKxed5RRa0taTqhth+6AZI8yIQXj/bYaZdVA7lcMH7Smu1zmuJbsD1BHDcLzeplgD9Oo9e+352W09l9FBpY7+a/Q8j0KDY4bNrCU+KzKfvysqutQEeEzaQeYiedlAxVWABNyQPj8LSg0VCrPH7HnBXWVCwREaf2/wBR9FMlApQkpyhKBEoSUiUJKBihTlCUDpJpSQdEk0pSg6BqSTSkgdOhSBQGs3nbGiXFwF+QkiYMdfstGFnvaBxEyAeI+EjoQR6II2CxUkhrfDa99jeD6z/VWmBx5Opp8ydzExMzayy+GxIJ8LgJgzMgaW3Bne5t0VkMTohxMutHWQHRIFoB2HzQaehV1AfDqfpurLCMAMk7fNZvCY0BhIcC43mbAXBAm5J+im0sxOiZAiYsYJ4k+dggu6+MY3jvvzG8fJVGKzcNBLeJE34Hb42nsqHH5i6YE8BA3mRP19VTNfVPgsQLeJomLEgyJi2yC7xefwHS6xB9b+gtHcrLVsXVIu1xcGwXQTw5RJ334KxoZNXJ1amxwa4HyupdCnWpN0uw4JvdpEGeN+6DLmm8HWWO7n5ei6PxunlJ0nlAmYI5W73K0WJdiHtAFBrBzLp4EWACzdTJXNJLnEniT02QaPBZuYZG8bcCBMiDuLD4ojWDnQRxJ6CNjadis/k4JfpcYGw535c91amsCA0abtAJsDaxgny3QazK6kt7R5RwCnyqnIWjR+X/AD6q0lA6YpEpiUDEoSUiglA5KGUxKElAUpIJToOqIIU6AwUUrmEQKA0JKUpkBAqhzwEugNJkSCB6j86K8XHF4F1Rjy1pOlriSLQImZ8tkHmtaoWuExEnfYx9lKbV1kQDpvFzPEyeQi9+JUXGgh5edr6fFAvI3gzx+4UbD1peA0y7ax4ECwgfI8UF43MP07dtxM2iBx3Jjz5XnYbMNTTNgLBoIOqeMDfiFmK9T9SdmibnSGXEXMW5n5BSMtqEBzg5wETbjYkHawIBv1PNBfVXM0t1X5Qbu07ukA2kgRuYdGym5eBMTqjzBtsCso6vq8bp1aomDcWsDMCJI9IV/ldQNkA6tMN47yJ27gDug0QqNaOXXry+ShVcxHEyOnl9x6rlXaSONwfhzCGvhXbaYBOlpmxLuEdxHoECqY+bAHuYgKNmFL/pk8fzkumDqaGgObqB3i+lwPA7f09JGZ0WaAadtrTESLRMAzIESEGMpP0vkmHf9w/IA+KscC0ucGe9xHimQYMz2n1XKphS6XBgbsZAtDSeVokgzwvzVt7HYU1cSGOO8g28XNpHW0fNBqMDSDGABSJXXF4U0nFp8jzCjkoHlMSmJQlA5KElOhKACUJKdyEoFKSZJBJToQnQEE4QhdsPQc8w0T14DueCAF3pYVxGrZv7jtewA4uM2gKdhcGxpOoh7hv+1p4TzK1GR4VrgKzrkSGDgzg5w/xEyJ5bRJkKXK/Zqo8h1T/pU94LQatTuDLaTel3f5dlb5xSa2g5jWgNgiB1VvVqKizyr4Cg8L9osudTLhw3n4b8uizFElj9QMRfqJkW9fovUs6oapAE/QleeZtgS1xt690HI4i51G9oBaYJ2/1W77K1qvDrOcNLW+LmXONgBuTwnueioKDfFZpMXiDbqeg5qUyq40yA/wAQvA3LZ0mPOevvILl7WsuD4xADjZstc0TF7DYG23VTaGNLDqDBsQI3JIgFx+wHnCzrsSRIn3dz1BEjv73n2UwYg6RTN3OkE/5QPQ2k9yg1mBxhdDne8QTA2DRA09oI+QROzhrWGQHNFhYASTYCe49PNZgY61iILQXO1QQD47DfqudXGtMMIJOq7hbhuQTwm/mg0NbOGOdNpmJiCeN4FvNQnZk4McB7ptaQY8W48gFQivrBIIuBFvtKmNrPGnSA4A+ItvPvDxgdOMIDq4sAN2LT0B6ifiN1sPYrKzUo1KrTpc2HNgjxACTsZB4jzHbGYDCipVYwghsC++x24nebL2LIKbabBAA8Ow2A5fL0QVRzB1UQ92qBa3itxB49lyYAdnDlBBaZ5X4qpwGK8QjmfS/3VqcdAmJHERwQC5pBgiCmVhS0VGgjbkZIHbl5LnUwP7fTf6T8EEIpkdWi5u4tz3C5SgYoCiKFyBkk0pIJAXfD4dz/AHWz14DuVNw2XNF3kE7xMD7n83Ux9SBbYbtECB27coQR6WXsbGs6idmifpcqYRIAPh5MEbdfz7JqddunUDb8sTv6rLZpnDi/Yg8JMg9Sg0OPrgNhoDQGiwtFzsOC0PsrigcMOYc8fGfqFgv4wviRPPlJFweqvPZPGaRUp9dQ+Rj0CDWVqypszq6gQutbEWVTjK+8IM5jmeIrN55gy4GLnf8AJWqxoVZVbKDzirhXMkx2m5BP1XKrIPhsYG3C+r5rZ5hgg7cef1VRWywGBB3ufkgztWuQARvPHaByHMyZXUYy0xwjlYyTxtKnY7K4vw6qI7DW25DpwM9ePqgHCvsTw4HkZLtUbxYjzTCoTJc7eSZF3E7OG97/ADR4fDxFj23AjmZ2n85Hh8sdfhAsOM8CgVTEhjQBINo6jkQePRFhK5s0bEObIBkcbX4/ddqeTuddzu+54K5yPKWtcCRtMeYj7oLr2Ny4wHu2A8Mi1/Cesy34LWZjiv06LjP8sDzEDZQ8BDRAEDf1v85UP2kxHha3mZ8hsgqcISS38vBVhiKsXmxH5sqZr447Dbuf+CrelDqYt0/OSBspzM06mg7Ha9v6rTDExfgeO6wucUnNaHjhx/qtDkWP/WpSTdBfisHffiuGIwDXXaYPw9Psq5tcg8fVTKGIi8oIFamWmCIXMlXoLXDxD87KLXy0H3TB+B+o+KCqSUr+zqnIfH7JILmvU1N6nYjcH8soDcW9pEwu1Z8Cfl+XUQ3k+UEbjhxQdnU9U1AADsd4Pa9/RZ+tihUqBo/2m3O/3Vp7QYz9Oh70T57+XRZfJav6jiQJi0nbsguhhy24vO3Xlt1U7K8RpqtjY28j/wAgIqjdLBa+1uag0jDiOIOodjw34X+CDY1yYVfVaeStcC0VGBwv9+SWJwsAoM1jgqesFf43DqlxNJBBqCVDqU72U0tUWsUEPEUZEBRjlzZnt/yprnoS5BzFBsbJywcl01IC9AQCnZe3xKva5XeVYVziEF1hqM7LPZ/VmsQP5bfeFsaVL9Km57rBrST2AXnr6he4uO7nE+bifl9EBvb4DzknfyA/Oa7ez+I1Ncwm+91zpVGzECIgduCi5c/9PElvB3Hugv6sEFpG4/PNVWQVv0qzqc2O3X8+yepiyTEmRI+hVY9+mq13W6Db4mO07X/5XSiPDeI5qEaupg591IpPsBb5/VBOp1TYARfupLasj5i+/AhVroIBgd/wrvSd1v5FBO1/4inUPUf3/AJkBYn+Xy+YXJvHufqnSQUHth7je5+Siex3uv7fRJJBpMZsO30aqwe/6/8A5TpIN37If3b/AP1D8grDGbH84JJIM3mHFUWM3SSQV71BxKSSCEUgnSQMNlzKSSAqe62fs+kkgtfa/wD8lV/9v/7GrzRm4/zH/a5JJB0o8O31KjD++Z5JJIJVX+9d/nPzVfW+qdJBq8v/ALsfnBST7x7fROkg7DY9h8wurvc9fqkkgp0kkkH/2Q=="
+                                             alt="">
+                                    </a>
+                                    <p>
+                                        <span class="badge">aqwe1fdg</span>
+                                        Excellent Streaming! Thanks.
+                                    </p>
+                                </li>
+                                <li>
+                                    <a href="#">
+                                        <img src="data:image/jpeg;base64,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"
+                                             alt="">
+                                    </a>
+                                    <p>
+                                        <span class="badge">aqwe1fdg</span>
+                                        Excellent Streaming! Thanks.
+                                    </p>
+                                </li>*@
+                        </ul>
+                    </div>
+                    <div class="massege-area">
+                        @*<form action="#" method="POST">
+                                <input type="text" placeholder="Send a message" class="massege-input" id="SendMsg">
+                                <button class="send-btn" type="submit">Send</button>
+                            </form>*@
+
+
+                        @if (Session["UserId"] != null)
+                        {
+
+                            <input type="text" placeholder="Send a message" class="massege-input" id="SendMsg1">
+                            <button class="send-btn" type="submit" style="top: 20px!important" onclick="ChatSubmit()">Send</button>
+
+
+                        }
+                        else
+                        {
+
+                            @*<span class="typing-flag"><strong>fawdindws</strong> is typing...</span>*@
+                            <input type="text" placeholder="Send a message" class="massege-input" id="SendMsg">
+                            <button class="send-btn">Send</button>
+
+
+                        }
+
+                        @*<form>
+
+                                <input type="text" placeholder="Send a message" class="massege-input" id="SendMsg">
+                                <button class="send-btn" onclick="ChatSubmit()">Send</button>
+                            </form>*@
+
+
+
+
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-8" id="PlayBoard">
+                <div class="photo-area">
+                    <div class="top-row custom-modal">
+                        <div class="custom-col">
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/a1.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow1" ondblclick="myFunction('a1',1)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('a1',1)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Mobile</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/a2.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow6" ondblclick="myFunction('a2',1)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('a2',1)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Mobile_1</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/a3.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow11" ondblclick="myFunction('a3',1)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('a3',1)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">IPhone</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/a4.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow16" ondblclick="myFunction('a4',1)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('a4',1)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Mobile_2</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/a5.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow21" ondblclick="myFunction('a5',1)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('a5',1)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">PowerBank</a>
+                            </div>
+                        </div>
+                        <div class="custom-col">
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/a6.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow2" ondblclick="myFunction('a6',2)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('a6',2)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Cable</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/a7.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow7" ondblclick="myFunction('a7',2)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('a7',2)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Mobile_5</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/a8.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow12" ondblclick="myFunction('a8',2)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('a8',2)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Camera</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/e1.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow17" ondblclick="myFunction('e1',2)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('e1',2)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Mobile</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/e2.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow22" ondblclick="myFunction('e2',2)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('e2',2)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Computer</a>
+                            </div>
+                        </div>
+                        <div class="custom-col">
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/e3.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow3" ondblclick="myFunction('e3',3)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('e3',3)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Computer</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/e4.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow8" ondblclick="myFunction('e4',3)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('e4',3)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Mobile</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/e5.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow13" ondblclick="myFunction('e5',3)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('e5',3)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Mobile</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/e6.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow18" ondblclick="myFunction('e6',3)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('e6',3)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Mobile</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/e7.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow23" ondblclick="myFunction('e7',3)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('e7',3)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Mobile</a>
+                            </div>
+                        </div>
+                        <div class="custom-col">
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/airpods.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow4" ondblclick="myFunction('airpods',4)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('airpods',4)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Mobile</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/m1.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow9" ondblclick="myFunction('m1',4)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('m1',4)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Mobile</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/m2.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow14" ondblclick="myFunction('m2',4)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('m2',4)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Mobile</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/m3.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow19" ondblclick="myFunction('m3',4)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('m3',4)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Mobile</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/m4.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow24" ondblclick="myFunction('m4',4)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('m4',4)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Mobile</a>
+                            </div>
+                        </div>
+                        <div class="custom-col">
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/m5.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow5" ondblclick="myFunction('m5',5)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('m5',5)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Mobile</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/m6.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow10" ondblclick="myFunction('m6',5)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('m6',5)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Mobile</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/m7.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow15" ondblclick="myFunction('m7',5)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('m7',5)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Mobile</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/m8.png" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow20" ondblclick="myFunction('m8',5)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('m8',5)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Mobile</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Content/assets/images/p1.jpg" alt="" draggable="true" ondragstart="drag(event)"
+                                         id="dragRow25" ondblclick="myFunction('p1',5)">
+                                    <span class="modalOpen">
+                                        <img src="~/Content/assets/images/dots.png" alt="" onclick="go123('p1',5)">
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Mobile</a>
+                            </div>
+                        </div>
+                        <!-- you can hide this useing "d-none" class -->
+                        <div class="overly-row success-row" style="display: none" id="Congrats">
+                            <h2>Congratulations</h2>
+                            <img class="medal" src="~/Content/assets/images/medal.svg" alt="">
+                            <p>
+                                There is a winner from the combination you selected.
+                                You won an Apple Airpod.
+                            </p>
+                            <img class="product" src="~/Content/assets/images/airpods.png" alt="">
+                            <div class="button-area">
+                                <a href="#" class="btn">Collect Prize</a>
+                                <a href="#" class="btn btn-success" onclick="go()">Keep Playing</a>
+                            </div>
+                        </div>
+
+                        <div class="overly-row sorry-row" style="display: none" id="Sorry">
+                            <h2 class="w-25 mb-3">Sorry</h2>
+                            <p>
+                                There is no winner from the combination you selected.
+                                The game will again starting in:
+                            </p>
+                            <div class="animation" onclick="go()">
+                                <div class="animation__colored-blocks">
+                                    <div class="animation__colored-blocks-rotater">
+                                        <div class="animation__colored-block"></div>
+                                        <div class="animation__colored-block"></div>
+                                        <div class="animation__colored-block"></div>
+                                    </div>
+                                    <div class="animation__colored-blocks-inner"></div>
+                                    <div class="animation__text">Ready</div>
+                                </div>
+                                <div class="animation__inner">
+                                    <svg class="animation__numbers" viewBox="0 0 100 100">
+                                        <defs>
+                                            <path class="animation__num-path-1" d="M40,28 55,22 55,78" />
+                                            <path class="animation__num-join-1-2" d="M55,78 55,83 a17,17 0 1,0 34,0 a20,10 0 0,0 -20,-10" />
+                                            <path class="animation__num-path-2" d="M69,73 l-35,0 l30,-30 a16,16 0 0,0 -22.6,-22.6 l-7,7" />
+                                            <path class="animation__num-join-2-3" d="M28,69 Q25,44 34.4,27.4" />
+                                            <path class="animation__num-path-3" d="M30,20 60,20 40,50 a18,15 0 1,1 -12,19" />
+                                        </defs>
+                                        <path class="animation__numbers-path"
+                                              d="M-10,20 60,20 40,50 a18,15 0 1,1 -12,19
+                                                 Q25,44 34.4,27.4
+                                                 l7,-7 a16,16 0 0,1 22.6,22.6 l-30,30 l35,0 L69,73
+                                                 a20,10 0 0,1 20,10 a17,17 0 0,1 -34,0 L55,83
+                                                 l0,-61 L40,28" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="overly-row login-register-row" style="display: none" id="loginalert">
+                            <div class="modal-header">
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <h2 class="w-50 mb-3">Login or Register </h2>
+                            <p>Login or Registration for playing game and doing chat</p>
+                            <div class="button-area">
+                                <a   href="#" data-bs-toggle="modal" id="Login"
+                               data-bs-target="#loginModal" class="btn">Register</a>
+                                <a  href="#" data-bs-toggle="modal" id="Login"
+                               data-bs-target="#loginModal" class="btn btn-success">Login</a>
+                            </div>
+                        </div>
+
+
+
+                    </div>
+
+                    <div class="bottom-row">
+                        <div class="img-box" id="divplay1" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="img-box" id="divplay2" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="img-box" id="divplay3" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="img-box" id="divplay4" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="img-box" id="divplay5" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section id="banner">
+        <p>For Purpose of Education Only</p>
+    </section>
+    <footer>
+        <p>All rights reserved by DragInWin 2020</p>
+    </footer>
+
+
+
+
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header px-4 mb-3">
+                    <h5 class="modal-title text-center w-100" id="loginModalLabel">
+                        <a class="navbar-brand" href="/">
+                            <img src="~/Content/assets/images/logo.png" alt="">
+                        </a>   Join DragInWin Today
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body px-4">
+                    <ul class="nav nav-tabs" id="myTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <a class="nav-link active" id="login-tab" data-bs-toggle="tab" href="#login" role="tab"
+                               aria-controls="home" aria-selected="true">Log In</a>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <a class="nav-link" id="register-tab" data-bs-toggle="tab" href="#register" role="tab"
+                               aria-controls="profile" aria-selected="false">Sign Up</a>
+                        </li>
+                    </ul>
+                    <div class="tab-content" id="myTabContent">
+                        <div class="tab-pane fade show active py-4" id="login" role="tabpanel"
+                             aria-labelledby="login-tab">
+                          
+                                <div class="mb-3">
+                                    <label for="username" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="UserName" aria-describedby="emailHelp">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="password">
+                                </div>
+                                <div class="mb-3">
+                                    <a href="/NicoAccount/ForgotPassword">Forgot Password?</a>
+                                </div>
+                                <button type="button" class="btn btn-secondary w-100 text-center" onclick="LoginSubmit()">Login</button>
+                           
+                        </div>
+                        <div class="tab-pane fade py-4" id="register" role="tabpanel" aria-labelledby="register-tab">
+
+
+
+
+
+
+                            <div class="mb-2">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="Email" required>
+                            </div>
+                            <div class="mb-2">
+                                <label for="username1" class="form-label">User Name</label>
+                                <input type="text" class="form-control" id="UserName1" required>
+                            </div>
+                            <div class="mb-2">
+                                <label for="password1" class="form-label">Password</label>
+                                <input type="password" class="form-control" id="Password1" required>
+                            </div>
+                            <div class="mb-2">
+                                <label for="confirmPassword" class="form-label">Password Retype</label>
+                                <input type="password" class="form-control" id="RetypePassword" required>
+                                <p id="Valid" style="color: deepskyblue"></p>
+                            </div>
+
+                            <div id="passwordHelpBlock" class="form-text mb-3">
+                                By clicking Sign Up, you are indicating that you have read and acknowledge the <a href="#">Terms of Service</a> and <a href="#">Privacy Notice</a>.
+                            </div>
+                            <button type="button" class="btn btn-secondary w-100 text-center" onclick="RegisterUser()">Sign Up</button>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- end hero -->
+    <!-- <div id="div1" ondrop="drop(event)" ondragover="allowDrop(event)">
+      <img src="img_w3slogo.gif" draggable="true" ondragstart="drag(event)" id="drag1" width="88" height="31">
+    </div>
+    <div id="div2" ondrop="drop(event)" ondragover="allowDrop(event)"></div> -->
+    <!-- Modal -->
+    @*<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="go123()"></button>
+                    </div>
+                    <div class="modal-body">
+                        <h2>Offer Alternative Link</h2>
+                        <div class="video-content">
+                            <div class="link-area">
+                                <a href="#" class="link">
+                                    Visit
+                                </a>
+                                <a href="#">www.google.com/image</a>
+                            </div>
+                            <div class="video">
+                                <iframe width="252" height="144" src="https://www.youtube.com/embed/EZYbT9oXVAc"
+                                        frameborder="0"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowfullscreen></iframe>
+                            </div>
+                        </div>
+                        <p>
+                            Curabitur vulputate arcu odio, ac facilisis diam accumsan ut. Ut imperdiet et leo in vulputate.
+                            Sed eleifend lacus eu sapien sagittis imperdiet. Etiam tempor mollis augue, ut tincidunt ex
+                            interdum eu. Pellentesque rhoncus lectus sed posuere viverra. Vestibulum id turpis lectus. Donec
+                            rhoncus quis elit sed fermentum. Nullam sit amet ex enim. Fusce nec suscipit nulla.
+                        </p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-warning" onclick="ModalClose()">Select</button>
+                    </div>
+                </div>
+            </div>
+        </div>*@
+
+
+
+
+    <!-- Option 1: Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-ygbV9kiqUc6oa4msXn9868pTtWMgiQaeYH7/t7LECLbyPA2x65Kgf80OJFdroafW"
+            crossorigin="anonymous"></script>
+    @*<script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@latest/dist/js/splide.min.js"></script>*@
+    <script src="~/Content/dist/js/splide.min.js"></script>
+    <script src="~/Content/dist/js/Lottie.js"></script>
+
+    @*<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>*@
+
+
+
+<script>
+
+        var html = `<div class="overly-row success-row modal px-3 custommainmodal">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <h3>Offer Alternative Link</h3>
+                    <div class="video-content">
+                        <div class="link-area">
+                            <a href="#" class="link">
+                                Visit
+                            </a>
+                            <a href="#">www.google.com/image</a>
+                        </div>
+                        <div class="video">
+                            <iframe width="252" height="144" src="https://www.youtube.com/embed/EZYbT9oXVAc"
+                                frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen></iframe>
+                        </div>
+                    </div>
+                    <p>
+                        Curabitur vulputate arcu odio, ac facilisis diam accumsan ut. Ut imperdiet et leo in vulputate.
+                        Sed eleifend lacus eu sapien sagittis imperdiet. Etiam tempor mollis augue, ut tincidunt ex
+                        interdum eu. Pellentesque rhoncus lectus sed posuere viverra. <a href="#">Full </a>
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="ModalClose1()">Close</button>
+                    <button type="button" class="btn btn-warning" onclick="ModalSelect1()">Select</button>
+                </div>
+            </div>
+            </div>`;
+
+
+
+            $(document).ready(function () {
+
+
+                   //
+                    var to = '@Request.RequestContext.HttpContext.Session["UserId"]';
+
+                    var sd = '<%= Session["UserId"] %>';
+
+                    var ttt = '@Request.RequestContext.HttpContext.Session["UserId"]';
+
+                var IsNull = '@Session["CallType"]' != null;
+
+
+                var name = '@Request.RequestContext.HttpContext.Session["UserName"]';
+
+                var linked = name;
+
+                $("#profilelog").attr("href", linked)
+
+                    if (to != "") {
+
+                        $("#profile").show();
+                        $("#registration").hide();
+                        $("#loginButton").hide();
+                        $("#logoutbutton").show();
+                        $("#Adsbutton").show();
+
+
+                        $("#Login").hide();
+
+                        $("#usersname").text(name);
+
+                        
+
+                        
+
+
+
+                    }
+                    else {
+                        $("#profile").hide();
+                        $("#registration").show();
+                        $("#loginButton").show();
+                        $("#logoutbutton").hide();
+                    }
+
+
+
+                GetallChat();
+                $(".clearfix")[0].scrollIntoView();
+
+
+                var objDiv = document.getElementById("allchat");
+                objDiv.scrollTop = 99999;
+
+
+
+            });
+
+
+
+            function go123(a,b) {
+
+                $('.custom-modal').append(html);
+                //$('#myModal').modal('show');
+                 //
+                $("iframe").each(function () {
+                     //
+                    var src = $(this).attr('src');
+
+                    var k = src.split("/");
+                    if (k[4] != "ZulwKDO-6B4?rel=0") {
+                        $(this).attr('src', src);
+
+                    }
+                });
+
+                var p = a + "/" + b;
+                localStorage.setItem('selectmorebutton', p);
+
+
+
+
+
+    }
+
+
+
+
+    function newvideo() {
+
+    
+         //
+        $("iframe").each(function () {
+             //
+            var src = $(this).attr('src');
+
+            var k = src.split("/");
+           
+                $(this).attr('src', src);
+
+         
+        });
+
+      
+
+
+    }
+
+
+
+
+
+        function GetallChat() {
+
+            var PColors = ["#2EFFAB", "#FF2EE3", " #2c0b85", " #bb7b1c", "#26e430", " #26e4da", " #801e46","#dd0e61"]
+
+               $.ajax({
+                url: '@Url.Action("GetAllChatSubmit", "NicoHome")',
+                type: "get", //send it through get method
+
+                   success: function (response) {
+
+                        //
+
+                       var matches = response.map(item => item.UserId)
+                           .filter((value, index, self) => self.indexOf(value) === index)
+
+                        //
+
+                    response.forEach((item, index) => {
+
+                        $("#newmessage").append(
+                            "<li class='opacity-05'>" +
+                            "<a href='#'>" +
+                            "<img src='data:image/jpeg;base64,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'" +
+                            " alt=''>" +
+                            "</a>" +
+                            "<p>" +
+                            "<span class='badge' style='color: " + PColors[item.UserId]+ "'>" + item.UserName + "</span>" +
+                            item.Message
+                            + "</p>" +
+                            "</li>"
+                        )
+                         //
+                    });
+
+                    // //
+                    //$.each(response, function (key, value) {
+
+                    //     //
+
+                    //    $("newmessage").append(
+                    //        "<li class='opacity-05'>"+
+                    //                "<a href='#'>"+
+                    //                    "<img src='data:image/jpeg;base64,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"+
+                    //                         "alt=''>"+
+                    //                "</a>"+
+                    //        "<p>" +
+                    //        "<span class='badge'>" + value.UserName + "</span>" +
+                    //                    value.Message
+                    //               + "</p>"+
+                    //    "</li>"
+                    //    )
+
+
+
+
+
+
+
+
+                    //    alert(key + ": " + value);
+                    //});
+
+
+                    $('#allchat').scrollTop($('#allchat')[0].scrollHeight);
+                     //
+
+                    //Do Something
+                },
+                error: function (xhr) {
+                     //
+
+                    //Do Something to handle error
+                }
+               });
+
+    }
+
+
+
+    
+    $("#RetypePassword").keyup(function () {
+        var k = $("#Password").val();
+
+         //
+        var Input = this.value;
+
+        if (k == Input) {
+            $("#Valid").html("Your password is matched");
+        }
+        else {
+            $("#Valid").html("Your password didn't matched");
+        }
+
+    });
+
+    function RegisterUser() {
+             //
+        var UserName = $("#UserName1").val();
+        var Email = $("#Email").val();
+        var Password = $("#Password1").val();
+        var RetypePassword = $("#RetypePassword").val(); 
+
+
+             //
+            var UserModel = {
+                UserName: UserName,
+                Email: Email,
+                Password: Password,
+                RetypePassword: RetypePassword,
+
+              
+
+            }
+
+               $.ajax({
+                    url: '@Url.Action("UserRegistration", "Account")',
+                    dataType: "json",
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                   data: JSON.stringify(UserModel),
+                    success: function (result) {
+
+                         //
+                        if (result == 1) {
+                            //$("#loginModal").hide();
+                            $('#loginModal').modal('toggle');
+
+                            
+                                swal({
+                                    title: "Good job!",
+                                    text: "Congratulations for creating new account!",
+                                    type: "success"
+                                }).then((value) => {
+                                    location.reload();
+                                });
+                           
+
+                            //setTimeout(function () {
+                            //        swal({ title: "Good job!", text: "Congratulations for create new account!", type: "success"}, function () {
+                            //            location.reload();
+                            //        });
+                            //}, 1000);
+                        }
+                        else {
+                            swal({ title: "Sorry!", text: "You email already registered", type: "error" }).then((value) => {
+                                location.reload();
+                            });
+                        }
+                         //
+                    },
+                   error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        //
+                    },
+                    complete: function () {
+                         //
+
+                    }
+                });
+    }
+
+
+        function LoginSubmit() {
+             //
+            var email = $("#UserName").val();
+            var password = $("#password").val();
+
+             //
+            var UserModel = {
+                Email: email,
+                Password: password
+            }
+
+               $.ajax({
+                    url: '@Url.Action("UserLogin", "Account")',
+                    dataType: "json",
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                   data: JSON.stringify(UserModel),
+                    success: function (result) {
+
+                        if (result == 1) {
+                            location.reload();
+                        }
+                        else {
+                            swal({ title: "Sorry!", text: "You email/password incorrect", type: "error" }).then((value) => {
+                                location.reload();
+                            });
+                        }
+                         //
+                    },
+                   error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        //
+                    },
+                    complete: function () {
+                         //
+
+                    }
+                });
+        }
+
+
+        function ChatSubmit() {
+
+             //
+
+            var message = $("#SendMsg1").val();
+
+            if (message != "") {
+
+                  $.ajax({
+                    url: '@Url.Action("ChatSubmit", "NicoHome")',
+                    type: "get", //send it through get method
+                    data: { message: message },
+                    success: function (response) {
+
+                        GetallChat();
+                        debugger;
+
+                      $("#SendMsg1").val("");
+
+                        //Do Something
+                    },
+                    error: function (xhr) {
+                        debugger;
+
+                        //Do Something to handle error
+                    }
+                });
+            }
+
+
+        }
+
+    function ModalClose1() {
+        $('.custommainmodal').modal('toggle');
+
+        debugger;
+
+        $('.custommainmodal').hide();
+
+
+
+
+    }
+
+    function ModalSelect1() {
+        debugger;
+
+        $('.custommainmodal').modal('toggle');
+
+        debugger;
+
+        $('.custommainmodal').hide();
+
+
+        var lastUpdate = localStorage.getItem('selectmorebutton');
+
+        var x = lastUpdate.split("/");
+
+
+        myFunction(x[0], x[1]);
+
+
+    }
+
+            function ModalClose() {
+                $('.custommainmodal').modal('toggle');
+
+                debugger;
+
+                $('.custommainmodal').hide();
+
+
+                var lastUpdate = localStorage.getItem('selectmorebutton');
+
+                var x = lastUpdate.split("/");
+
+
+                myFunction(x[0],x[1]);
+
+
+            }
+
+            function go() {
+
+                $("#PlayBoard").load(location.href + " #PlayBoard>*", "");
+
+            }
+
+            $("#SendMsg").keyup(function () {
+
+
+
+
+                    debugger;
+                    var to = '@Request.RequestContext.HttpContext.Session["UserId"]';
+
+                    var sd = '<%= Session["UserId"] %>';
+
+                    var ttt = '@Request.RequestContext.HttpContext.Session["UserId"]';
+
+                    var IsNull = '@Session["CallType"]' != null;
+
+                    if (to != "") {
+
+
+                    }
+                    else {
+                        $("#loginalert").show();
+
+                    }
+
+
+            });
+
+
+
+            function myFunction(x, y) {
+
+
+                if (y == 1) {
+                    //$('#divplay1').attr('src', '~/Content/assets/images/demo.jpg');
+
+                    $('#divplay1').prepend('<img id="newId" src="Content/assets/images/'+x+'.png" />');
+                }
+                else if (y == 2) {
+                    $('#divplay2').prepend('<img id="newId" src="Content/assets/images/' + x +'.png" />');
+
+                }
+               else if (y == 3) {
+                    $('#divplay3').prepend('<img id="newId" src="Content/assets/images/' + x +'.png" />');
+
+                }
+                else if (y == 4) {
+                    $('#divplay4').prepend('<img id="newId" src="Content/assets/images/' + x +'.png" />');
+
+                }
+                else {
+                    $('#divplay5').prepend('<img id="newId" src="Content/assets/images/' + x +'.png" />');
+
+                }
+
+
+
+                var play1 = $("#divplay1").find("#newId");
+                var play2 = $("#divplay2").find("#newId");
+                var play3 = $("#divplay3").find("#newId");
+                var play4 = $("#divplay4").find("#newId");
+                var play5 = $("#divplay5").find("#newId");
+
+                debugger;
+
+                if (play1.length != 0 && play2.length != 0 && play3.length != 0 && play4.length != 0 && play5.length != 0) {
+
+                    $("#maingamerow").hide();
+
+
+
+                    debugger;
+                    var to = '@Request.RequestContext.HttpContext.Session["UserId"]';
+
+                    var sd = '<%= Session["UserId"] %>';
+
+                    var ttt = '@Request.RequestContext.HttpContext.Session["UserId"]';
+
+                    var IsNull = '@Session["CallType"]' != null;
+
+                    if (to != "") {
+
+                        var k = sessionStorage.getItem("Count");
+                        if (k == null) {
+                            sessionStorage.setItem("Count", 0);
+
+                        }
+                        else {
+                            var l = parseInt(sessionStorage.getItem("Count"));
+                            l++;
+
+                            sessionStorage.setItem("Count", l);
+                        }
+
+                        if (k % 2 == 0) {
+                            $("#Sorry").hide();
+                            $("#Congrats").show();
+
+                        }
+                        else {
+                            $("#Congrats").hide();
+                            $("#Sorry").show();
+
+
+                            setTimeout(
+                                function () {
+
+                                    $("#Sorry").hide();
+                                    $("#PlayBoard").load(location.href + " #PlayBoard>*", "");
+                                }, 3000);
+
+                        }
+                    }
+                    else {
+                        $("#loginalert").show();
+
+                    }
+                }
+
+
+            }
+
+            // drag and drop
+            function allowDrop(ev) {
+                ev.preventDefault();
+            }
+
+            function drag(ev) {
+                ev.dataTransfer.setData("text", ev.target.id);
+            }
+
+            function drop(ev) {
+                // ev.preventDefault();
+                // var data = ev.dataTransfer.getData("text");
+                // ev.target.appendChild(document.getElementById(data));
+
+
+                ////////////******** Image Drop **************///////////
+
+                ev.preventDefault();
+                var data = ev.dataTransfer.getData("text");
+
+                debugger;
+
+                var k = ev.currentTarget.id;
+
+                var list = document.getElementById(k);   // Get the <ul> element with id="myList"
+                //if (list.childNodes.length > 1) {
+
+
+
+                // ev.target.appendChild(ev.currentTarget.childNodes[0]);
+                //}
+
+
+                var nodeCopy = document.getElementById(data).cloneNode(true);
+
+                nodeCopy.id = "newId"; /* We cannot use the same ID */
+
+                if (k == "divplay1" && (data == "dragRow1" || data == "dragRow6" || data == "dragRow11" || data == "dragRow16" || data == "dragRow21")) {
+
+                    $("#div1Image").remove();
+                    var k = list.childNodes.length;
+
+                    for (var p = 0; p < k; p++) {
+                        list.removeChild(list.childNodes[0]);
+                    }
+
+                    ev.target.appendChild(nodeCopy);
+                    ev.currentTarget.appendChild(nodeCopy);
+                }
+                else if (k == "divplay2" && (data == "dragRow2" || data == "dragRow7" || data == "dragRow12" || data == "dragRow17" || data == "dragRow22")) {
+
+                    $("#div2Image").remove();
+
+                    var k = list.childNodes.length;
+
+                    for (var p = 0; p < k; p++) {
+                        list.removeChild(list.childNodes[0]);
+                    }
+
+                    ev.target.appendChild(nodeCopy);
+                    ev.currentTarget.appendChild(nodeCopy);
+                }
+                else if (k == "divplay3" && (data == "dragRow3" || data == "dragRow8" || data == "dragRow13" || data == "dragRow18" || data == "dragRow23")) {
+
+                    $("#div3Image").remove();
+
+                    var k = list.childNodes.length;
+
+                    for (var p = 0; p < k; p++) {
+                        list.removeChild(list.childNodes[0]);
+                    }
+
+                    ev.target.appendChild(nodeCopy);
+                    ev.currentTarget.appendChild(nodeCopy);
+                }
+                else if (k == "divplay4" && (data == "dragRow4" || data == "dragRow9" || data == "dragRow14" || data == "dragRow19" || data == "dragRow24")) {
+
+                    $("#div4Image").remove();
+
+                    var k = list.childNodes.length;
+
+
+                    for (var p = 0; p < k; p++) {
+                        list.removeChild(list.childNodes[0]);
+                    }
+                    ev.target.appendChild(nodeCopy);
+                    ev.currentTarget.appendChild(nodeCopy);
+                }
+                else if (k == "divplay5" && (data == "dragRow5" || data == "dragRow10" || data == "dragRow15" || data == "dragRow20" || data == "dragRow25")) {
+
+                    $("#div5Image").remove();
+
+                    var k = list.childNodes.length;
+
+                    for (var p = 0; p < k; p++) {
+                        list.removeChild(list.childNodes[0]);
+                    }
+
+                    ev.target.appendChild(nodeCopy);
+                    ev.currentTarget.appendChild(nodeCopy);
+                }
+                else {
+                    alert("Invalid Field");
+                }
+
+                ////////////******** Image Drop **************///////////
+
+
+                var play1 = $("#divplay1").find("#newId");
+                var play2 = $("#divplay2").find("#newId");
+                var play3 = $("#divplay3").find("#newId");
+                var play4 = $("#divplay4").find("#newId");
+                var play5 = $("#divplay5").find("#newId");
+
+                if (play1.length != 0 && play2.length != 0 && play3.length != 0 && play4.length != 0 && play5.length != 0) {
+
+                    $("#maingamerow").hide();
+
+                    var k = sessionStorage.getItem("Count");
+                    if (k == null) {
+                        sessionStorage.setItem("Count", 0);
+
+                    }
+                    else {
+                        var l = parseInt(sessionStorage.getItem("Count"));
+                        l++;
+
+                        sessionStorage.setItem("Count", l);
+                    }
+
+                    if (k % 2 == 0) {
+                        $("#Sorry").hide();
+                        $("#Congrats").show();
+
+                    }
+                    else {
+                        $("#Congrats").hide();
+                        $("#Sorry").show();
+
+                    }
+
+                    debugger;
+                    var to = '@Request.RequestContext.HttpContext.Session["UserId"]';
+
+                    var sd = '<%= Session["UserId"] %>';
+
+                    var ttt = '@Request.RequestContext.HttpContext.Session["UserId"]';
+
+                    var IsNull = '@Session["CallType"]' != null;
+
+                    if (to != "") {
+                        $("#submit").show();
+                    }
+                    else {
+                        $("#playgame2").show();
+
+                    }
+                }
+
+
+
+
+
+
+    }
+
+
+   
+
+
+    setInterval(function () {
+        window.location.reload();
+    }, 60000);
+
+</script>
+    <script>
+        new Splide('.splide', {
+            type: 'loop',
+            autoWidth: true,
+            focus: 'center',
+            perPage: 3,
+            gap: 10,
+            cover: true,
+        }).mount();
+    </script>
+
+ 
+
+
+
+
+
+
+

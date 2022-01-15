@@ -1,0 +1,77 @@
+C:\Users\rezau\source\repos\DRAGINWIN\DRAGINWIN.Entity\bin\Debug\netstandard2.0\DRAGINWIN.Entity.deps.json
+C:\Users\rezau\source\repos\DRAGINWIN\DRAGINWIN.Entity\bin\Debug\netstandard2.0\DRAGINWIN.Entity.dll
+C:\Users\rezau\source\repos\DRAGINWIN\DRAGINWIN.Entity\bin\Debug\netstandard2.0\DRAGINWIN.Entity.pdb
+C:\Users\rezau\source\repos\DRAGINWIN\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.csprojAssemblyReference.cache
+C:\Users\rezau\source\repos\DRAGINWIN\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.AssemblyInfoInputs.cache
+C:\Users\rezau\source\repos\DRAGINWIN\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.AssemblyInfo.cs
+C:\Users\rezau\source\repos\DRAGINWIN\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.csproj.CoreCompileInputs.cache
+C:\Users\rezau\source\repos\DRAGINWIN\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.dll
+C:\Users\rezau\source\repos\DRAGINWIN\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.pdb
+C:\Users\rezaul\Documents\GitHub\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\DRAGINWIN.Entity.deps.json
+C:\Users\rezaul\Documents\GitHub\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\DRAGINWIN.Entity.dll
+C:\Users\rezaul\Documents\GitHub\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\DRAGINWIN.Entity.pdb
+C:\Users\rezaul\Documents\GitHub\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.csprojAssemblyReference.cache
+C:\Users\rezaul\Documents\GitHub\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.AssemblyInfoInputs.cache
+C:\Users\rezaul\Documents\GitHub\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.AssemblyInfo.cs
+C:\Users\rezaul\Documents\GitHub\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.csproj.CoreCompileInputs.cache
+C:\Users\rezaul\Documents\GitHub\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.dll
+C:\Users\rezaul\Documents\GitHub\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.pdb
+C:\Users\rezau\OneDrive\Documents\IISExpress\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\DRAGINWIN.Entity.deps.json
+C:\Users\rezau\OneDrive\Documents\IISExpress\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\DRAGINWIN.Entity.dll
+C:\Users\rezau\OneDrive\Documents\IISExpress\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\DRAGINWIN.Entity.pdb
+C:\Users\rezau\OneDrive\Documents\IISExpress\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.csprojAssemblyReference.cache
+C:\Users\rezau\OneDrive\Documents\IISExpress\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.AssemblyInfoInputs.cache
+C:\Users\rezau\OneDrive\Documents\IISExpress\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.AssemblyInfo.cs
+C:\Users\rezau\OneDrive\Documents\IISExpress\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.csproj.CoreCompileInputs.cache
+C:\Users\rezau\OneDrive\Documents\IISExpress\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.dll
+C:\Users\rezau\OneDrive\Documents\IISExpress\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.pdb
+C:\Users\NYBSYS\Documents\draginwin\.git\DRAGINWIN.Entity\bin\Debug\netstandard2.0\DRAGINWIN.Entity.deps.json
+C:\Users\NYBSYS\Documents\draginwin\.git\DRAGINWIN.Entity\bin\Debug\netstandard2.0\DRAGINWIN.Entity.dll
+C:\Users\NYBSYS\Documents\draginwin\.git\DRAGINWIN.Entity\bin\Debug\netstandard2.0\DRAGINWIN.Entity.pdb
+C:\Users\NYBSYS\Documents\draginwin\.git\DRAGINWIN.Entity\bin\Debug\netstandard2.0\System.ComponentModel.DataAnnotations.dll
+C:\Users\NYBSYS\Documents\draginwin\.git\DRAGINWIN.Entity\bin\Debug\netstandard2.0\System.Configuration.dll
+C:\Users\NYBSYS\Documents\draginwin\.git\DRAGINWIN.Entity\bin\Debug\netstandard2.0\System.Security.dll
+C:\Users\NYBSYS\Documents\draginwin\.git\DRAGINWIN.Entity\bin\Debug\netstandard2.0\System.ComponentModel.DataAnnotations.xml
+C:\Users\NYBSYS\Documents\draginwin\.git\DRAGINWIN.Entity\bin\Debug\netstandard2.0\System.Configuration.xml
+C:\Users\NYBSYS\Documents\draginwin\.git\DRAGINWIN.Entity\bin\Debug\netstandard2.0\System.Security.xml
+C:\Users\NYBSYS\Documents\draginwin\.git\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.csproj.AssemblyReference.cache
+C:\Users\NYBSYS\Documents\draginwin\.git\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.AssemblyInfoInputs.cache
+C:\Users\NYBSYS\Documents\draginwin\.git\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.AssemblyInfo.cs
+C:\Users\NYBSYS\Documents\draginwin\.git\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.csproj.CoreCompileInputs.cache
+C:\Users\NYBSYS\Documents\draginwin\.git\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.csproj.CopyComplete
+C:\Users\NYBSYS\Documents\draginwin\.git\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.dll
+C:\Users\NYBSYS\Documents\draginwin\.git\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.pdb
+D:\Git\GitLab\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\DRAGINWIN.Entity.deps.json
+D:\Git\GitLab\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\DRAGINWIN.Entity.dll
+D:\Git\GitLab\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\DRAGINWIN.Entity.pdb
+D:\Git\GitLab\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\System.ComponentModel.DataAnnotations.dll
+D:\Git\GitLab\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\System.Configuration.dll
+D:\Git\GitLab\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\System.Security.dll
+D:\Git\GitLab\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\System.ComponentModel.DataAnnotations.xml
+D:\Git\GitLab\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\System.Configuration.xml
+D:\Git\GitLab\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\System.Security.xml
+D:\Git\GitLab\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.GeneratedMSBuildEditorConfig.editorconfig
+D:\Git\GitLab\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.AssemblyInfoInputs.cache
+D:\Git\GitLab\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.AssemblyInfo.cs
+D:\Git\GitLab\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.csproj.CoreCompileInputs.cache
+D:\Git\GitLab\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.csproj.CopyComplete
+D:\Git\GitLab\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.dll
+D:\Git\GitLab\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.pdb
+D:\Git\GitLab\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.csproj.AssemblyReference.cache
+E:\Source Code\Personal\DragNWin\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\DRAGINWIN.Entity.deps.json
+E:\Source Code\Personal\DragNWin\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\DRAGINWIN.Entity.dll
+E:\Source Code\Personal\DragNWin\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\DRAGINWIN.Entity.pdb
+E:\Source Code\Personal\DragNWin\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\System.ComponentModel.DataAnnotations.dll
+E:\Source Code\Personal\DragNWin\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\System.Configuration.dll
+E:\Source Code\Personal\DragNWin\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\System.Security.dll
+E:\Source Code\Personal\DragNWin\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\System.ComponentModel.DataAnnotations.xml
+E:\Source Code\Personal\DragNWin\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\System.Configuration.xml
+E:\Source Code\Personal\DragNWin\draginwin\DRAGINWIN.Entity\bin\Debug\netstandard2.0\System.Security.xml
+E:\Source Code\Personal\DragNWin\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.csproj.AssemblyReference.cache
+E:\Source Code\Personal\DragNWin\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.GeneratedMSBuildEditorConfig.editorconfig
+E:\Source Code\Personal\DragNWin\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.AssemblyInfoInputs.cache
+E:\Source Code\Personal\DragNWin\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.AssemblyInfo.cs
+E:\Source Code\Personal\DragNWin\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.csproj.CoreCompileInputs.cache
+E:\Source Code\Personal\DragNWin\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.csproj.CopyComplete
+E:\Source Code\Personal\DragNWin\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.dll
+E:\Source Code\Personal\DragNWin\draginwin\DRAGINWIN.Entity\obj\Debug\netstandard2.0\DRAGINWIN.Entity.pdb

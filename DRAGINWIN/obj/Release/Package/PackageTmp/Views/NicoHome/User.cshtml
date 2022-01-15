@@ -1,0 +1,64 @@
+﻿@using DRAGINWIN.Models
+@{
+    ViewBag.Title = "User";
+    Layout = "~/Views/Shared/_MainLayout.cshtml";
+    List<UserModel> U = ViewBag.User;
+}
+
+
+    <div class="content-page">
+        <!-- Start content -->
+        <div class="content">
+            <div class="container-fluid">
+
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card m-b-20">
+                            <div class="card-body">
+                                <h4 class="mt-0 header-title">User List</h4>
+
+                                <table id="datatable" class="table table-bordered dt-responsive nowrap"
+                                       style="border-collapse: collapse; border-spacing: 0; width: 100%;">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Create Date</th>
+
+                                            @*<th>Office</th>
+                                            <th>Age</th>
+                                            <th>Start date</th>
+                                            <th>Salary</th>*@
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var c in U)
+                                        {
+                                            <tr>
+                                                <td>@c.UserName</td>
+                                                <td>@c.Email</td>
+                                                <td>@c.CreateDate</td>
+
+                                                @*<td>@c.</td>
+                                                <td>61</td>
+                                                <td>2011/04/25</td>
+                                                <td>$320,800</td>*@
+                                            </tr>
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div><!-- end col -->
+                </div><!-- end row -->
+
+            </div><!-- container-fluid -->
+        </div><!-- content -->
+        <footer class="footer">
+            ©  2020 Draginwin - <span class="d-none d-sm-inline-block">
+                Crafted with <i class="mdi mdi-heart text-danger"></i> by Draginwin
+            </span>.
+
+        </footer>
+    </div>

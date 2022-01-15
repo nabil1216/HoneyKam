@@ -1,0 +1,3163 @@
+﻿﻿
+<!DOCTYPE html>
+<html lang="en">
+
+﻿
+@using DRAGINWIN.Models
+@model ChatModel
+
+
+@{
+    Layout = null;
+    List<DRAGINWIN.Entity.Videos> video = ViewBag.Video;
+}
+
+
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="icon" href="~/Images/favicon.ico">
+
+
+
+
+
+    <link rel="stylesheet" href="https://pro.fontawesome.com/releases/v5.10.0/css/all.css" integrity="sha384-AYmEC3Yw5cVb3ZcuHtOA93w35dYTsvhLPVnYs9eStHfGJvOvKxVfELGroGkvsg+p" crossorigin="anonymous" />
+    <!-- CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-giJF6kkoqNQ00vy+HMDP7azOuL0xtbfIcaT9wjKHr8RbDVddVHyTfAAsrekwKmP1" crossorigin="anonymous">
+    <link rel="stylesheet" href="~/Content/assets/css/style.css">
+
+    <!-- font -->
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap"
+          rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous"></script>
+
+    <link rel="stylesheet" type="text/css" href="~/Content/assets/slick/slick/slick.css" />
+    <script src="https://code.jquery.com/jquery-3.2.1.min.js"></script>
+
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.3.0/font/bootstrap-icons.css" />
+
+
+    <script src="~/Scripts/jquery.signalR-2.4.2.js"></script>
+
+    <style>
+
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            height: 100%
+        }
+
+        body {
+            min-height: 100%;
+            /*overflow: hidden;*/ /* Hide scrollbars */
+        }
+
+        .btn:focus, .btn:active {
+            outline: none !important;
+            box-shadow: none !important;
+        }
+
+        .field-icon {
+            float: right;
+            /* margin-left: -25px; */
+            margin-top: -25px;
+            /* position: relative; */
+            z-index: 2;
+            /* position: absolute; */
+            /* padding-left: 98%; */
+            width: 35px;
+
+            /*float: right;
+            margin-left: -25px;
+            margin-top: -25px;*/
+            /*position: relative;*/
+            /*z-index: 2;
+            position: absolute;
+            padding-left: 98%;*/
+        }
+
+        form i {
+            margin-left: -30px;
+            cursor: pointer;
+        }
+
+        .modal-content {
+            border-radius: 2rem !important;
+            border: none !important;
+        }
+        /*
+                     custom scrollbar
+                https://codepen.io/supah_frank/pen/JooNKx
+
+        */
+        /*  #allchat {
+                    height: 200px;
+                    width: 200px;
+                    overflow: scroll;
+                }
+        */
+        #newmessage {
+            /*height: 400px;*/
+        }
+
+        #allchat::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        #allchat::-webkit-scrollbar-track {
+            background-color: #ccc;
+            border-radius: 121px !important;
+        }
+
+        #allchat::-webkit-scrollbar-thumb {
+            background-color: #ffd863;
+            border-radius: 121px !important;
+            height: 100px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 0em;
+           
+        }
+    </style>
+
+
+    <title>DragInWin…  Keep Playing!</title>
+</head>
+
+<body>
+    <!-- start header -->
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light" style="padding-top:-10px; margin-top:-25px">
+            <div class="container-fluid px-2">
+                <a class="advertise-now-btn" onclick="GotoAds()" >
+                    <lottie-player src="https://assets4.lottiefiles.com/packages/lf20_lwxxzi5o.json"
+                                   background="transparent" speed="1" style="max-width: 70px; height: 50px;" loop autoplay>
+                    </lottie-player>
+
+                </a>
+                <a class="navbar-brand d-flex flex-column" href="/">
+                    <img src="~/Content/assets/images/logo.png" alt="logo">
+                    <!-- <small class="pt-1" style="font-size: 13px; text-transform: capitalize;">for education purpose only!</small> -->
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#navbarToggleranimation02" aria-controls="navbarToggleranimation02"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarToggleranimation02">
+                    <ul class="navbar-nav ml-auto mb-2 mb-lg-0">
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle dots" href="#" id="navbarDropdownMenuLink" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                ...
+                            </a>
+                            <ul class="dots-dropdown-menu dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                <li><a class="dropdown-item"  onclick="OpenAdvertisement()" id="Adsbutton" style="display: block;">Advertise</a></li>
+                                <li><a class="dropdown-item" href="#" id="Enterbutton" onclick="enterclickfrom()" style="display: none;">Enter</a></li>
+                                <li><a class="dropdown-item"   onclick="Openhelp()" id="helpbutton" style="display: block;">Help</a></li>
+                                <li><a class="dropdown-item"   onclick="OpenIns()" id="Instructionsbutton">Instructions</a></li>
+                                <li>
+                                    <a class="dropdown-item" href="#" onclick="joinclickfrom()" id="Login11" style="display: none;">Join</a>
+                                </li>
+
+                                <li><a class="dropdown-item" id="logoutbutton" href="~/NicoAccount/Logout" style="display: none;">LogOut</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                    <ul class="navbar-nav ml-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            @*<a class="nav-link login-btn" href="#" data-bs-toggle="modal" id="Login" style="display: none"
+                                data-bs-target="#loginModal">Join</a>*@
+                            <a class="nav-link login-btn" href="#" onclick="joinclickfrom()" id="Login" style="display: none;">Join</a>
+                        </li>
+                        <li class="nav-item">
+                            <a id="usersname"></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-link" href="#" id="profilelog" style="display: none">
+
+                                <img src="~/Content/assets/images/profile.jpg" alt="" class="rounded-circle Propic">
+
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <!-- end header -->
+    <!-- start hero -->
+    <section id="hero" class="container-fluid">
+        <div class="row h-100">
+            <div class="col-md-5 d-flex justify-content-center">
+                <div class="video-area">
+                    <div class="video single-item">
+                        @*<div class="slider-item">
+                                <iframe src="https://www.youtube.com/embed/ZulwKDO-6B4" frameborder="0"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowfullscreen></iframe>
+                            </div>
+                            <div class="slider-item">
+                                <iframe src="https://www.youtube.com/embed/ZulwKDO-6B4" frameborder="0"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowfullscreen></iframe>
+                            </div>*@
+
+                        @foreach (var p in video)
+                        {
+                            if (p.Status == 0)
+                            {
+
+                                <iframe src="https://player.twitch.tv/?channel=@p.Link&parent=www.draginwin.com&parent=draginwin.com&autoplay=true&muted=true"
+                                        allow="accelerometer;  clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowfullscreen></iframe>
+
+                            }
+                            else
+                            {
+                                if (p.Link != "Admin")
+                                {
+                                    <iframe src="@p.Link?rel=0&autoplay=1&mute=1" frameborder="0"
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                            allowfullscreen></iframe>
+                                }
+
+                            }
+
+                        }
+
+                    </div>
+                    <div class="comments" id="allchat" style="margin-top: 30px;">
+                        <ul id="newmessage" style="height: 715px;overflow-y: scroll">
+                        </ul>
+                    </div>
+                    <div class="massege-area">
+                        @if (Session["UserId"] != null)
+                        {
+
+                            <input type="text" placeholder="Enter message" class="massege-input" id="SendMsg1">
+
+                            <input type="text" class="massege-input" id="chatIDDDD" style="display: none">
+
+
+                            <button class="send-btn .massege-input12" type="button" onclick="ChatSubmit()" id="sendmessagetoserver">Send</button>
+                            <button class="send-btn" type="button" id="target12" style="display: none"></button>
+
+                        }
+                        else
+                        {
+
+
+                            <input type="text" placeholder="Enter message" class="massege-input" id="SendMsg">
+                            <button class="send-btn" type="button">Send</button>
+                        }
+                    </div>
+                </div>
+            </div>
+
+
+
+            <div class="col-md-7">
+                <div class="photo-area">
+
+                    <div class="top-row custom-modal1" id="PlayBoard12">
+                        <div class="custom-col">
+                            <div class="img-box">
+                                <div class="img">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="" draggable="true">
+
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                        </div>
+                        <div class="custom-col">
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                        </div>
+                        <div class="custom-col">
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                        </div>
+                        <div class="custom-col">
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                        </div>
+                        <div class="custom-col">
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                            <div class="img-box">
+                                <div class="img" id="" ondrop="drop(event)" ondragover="allowDrop(event)">
+                                    <img src="~/Images/log45.jpg?1222259157.415" alt="">
+                                    <span class="modalOpen">
+                                        <svg data-v-9f4ca4b0="" t="1602657792137" viewBox="0 0 1024 1024" version="1.1"
+                                             xmlns="http://www.w3.org/2000/svg" p-id="5936"
+                                             xmlns:xlink="http://www.w3.org/1999/xlink" width="16" height="16"
+                                             class="icon _2Xy1u button-icon">
+                                            <path data-v-9f4ca4b0=""
+                                                  d="M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z"
+                                                  p-id="5937" fill="#fff">
+                                            </path>
+                                        </svg>
+                                    </span>
+                                </div>
+                                <a href="#" target="_blank">Website</a>
+                            </div>
+                        </div>
+
+
+                    </div>
+
+
+                    <div class="top-row custom-modal" id="PlayBoard" style="display: none">
+                        
+                     
+
+
+                    </div>
+
+                    <div class="bottom-row" id="PlayBoardDrag">
+                        <div class="img-box" id="divplay1" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="img-box" id="divplay2" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="img-box" id="divplay3" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="img-box" id="divplay4" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                        <div class="img-box" id="divplay5" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- <section id="banner">
+        <p>For Purpose of Education Only!</p>
+    </section> -->
+    <footer style="padding-top: 20px">
+        <p>
+            Created with <img src="~/Content/assets/images/heart.png" width="20" alt=""> by DragInWin.com since 2021 for purpose of
+            education only.
+        </p>
+    </footer>
+    <!-- end hero -->
+    <!-- <div id="div1" ondrop="drop(event)" ondragover="allowDrop(event)">
+        <img src="img_w3slogo.gif" draggable="true" ondragstart="drag(event)" id="drag1" width="88" height="31">
+      </div>
+      <div id="div2" ondrop="drop(event)" ondragover="allowDrop(event)"></div> -->
+    <!-- Modal -->
+    
+
+    <div class="modal fade" id="FailedModal" tabindex="-1" aria-labelledby="FailedModal" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-body px-4">
+
+                    <div class="tab-content" id="FailedModala">
+                      
+
+                            <div class="mb-2" style="text-align: center">
+                                <p>
+                                    <h3>Apologies Mate...</h3><br />
+                                    @*<h5>Seems your Email and/or Password didn’t match.</h5>*@
+                                    <h5>Email/Password didn’t match.</h5>
+
+                                </p>
+                            </div>
+
+                            <div class="mb-2">
+                                <a href="/Help">Forgot Password?</a>
+                              
+                                <button type="button" data-bs-target="#loginModal" data-bs-toggle="modal" data-bs-dismiss="modal"
+                                        style="float: right; margin-bottom: 30px" class="btn btn-secondary text-center">
+                                    OK
+                                </button>
+
+                            </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header px-4 " style="padding-bottom: 5px">
+                    <h5 class="modal-title text-center w-100" id="loginModalLabel">
+                        <img width="130" src="~/Content/assets/images/logo.png" alt="logo">
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div style="align-self: center;">
+
+                    <h5 style="padding-right: 15px">Keep Playing!</h5>
+                </div>
+
+                <div class="modal-body px-4">
+
+                    <ul class="nav nav-tabs" id="myTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <a class="nav-link" id="login-tab" data-bs-toggle="tab" role="tab" onclick="EnterClick()"
+                               aria-controls="home" aria-selected="true">Enter</a>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <a class="nav-link active" id="register-tab" data-bs-toggle="tab" role="tab" onclick="JoinClick()"
+                               aria-controls="profile" aria-selected="false">Join</a>
+                        </li>
+                    </ul>
+                    <div class="tab-content" id="myTabContent">
+                        <div class="tab-pane fade show py-4" id="Login1" role="tabpanel"
+                             aria-labelledby="login-tab">
+                            <form>
+                                <div class="mb-2">
+                                    <label for="username" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="UserName" aria-describedby="emailHelp">
+                                </div>
+                                <div class="mb-2" style="position: relative;">
+
+                                    <label for="password" class="form-label">Password</label>
+
+                                    <input id="password" type="password" class="form-control" name="password">
+                                    <span toggle="#password" class="fa fa-fw fa-eye field-icon toggle-password"></span>
+
+                                    @*<label for="password" class="form-label">Password</label>
+                                        <input type="password" class="form-control" id="password">*@
+
+                                    @*<i class="bi bi-eye-slash toggle-password" id="togglePassword"></i>*@
+                                    @*<span toggle="#password-field" class="fa fa-fw field-icon toggle-password"></span>*@
+                                </div>
+                                <div class="mb-2">
+                                    <a href="/Help">Forgot Password?</a>
+                                </div>
+
+                                <button type="button" class="btn btn-secondary w-100 text-center" id="EnterloginTab" onclick="LoginSubmit()">Enter</button>
+                            </form>
+                        </div>
+                        <div class="tab-pane fade show active py-4" id="register" role="tabpanel" aria-labelledby="register-tab">
+                            <form>
+                                <div class="mb-2">
+                                    <label for="email" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="Email" required>
+                                </div>
+                                <div class="mb-2">
+                                    <label for="username1" class="form-label">UserName</label>
+                                    <input type="text" class="form-control" id="UserName1" required>
+
+                                </div>
+                                <div class="mb-2" style="position: relative;">
+                                    <label for="password1" class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="Password1" required>
+                                    <span toggle="#Password1" class="fa fa-fw fa-eye field-icon toggle-password1"></span>
+
+                                </div>
+                                <div class="mb-2" style="position: relative;">
+                                    <label for="confirmPassword" class="form-label">Password Retype</label>
+                                    <input type="password" class="form-control" id="RetypePassword" required>
+                                    <span toggle="#RetypePassword" class="fa fa-fw fa-eye field-icon toggle-password2"></span>
+
+                                    <span id="Valid" style="color: deepskyblue"></span>
+                                </div>
+                               
+                                <div id="passwordHelpBlock" class="form-text mb-3">
+                                    By clicking Join, you are indicating that you have read and acknowledge our <a href="/Privacy" target="_blank"> General Policies and Terms of Use.</a>.
+
+                                </div>
+                                <button type="button" class="btn btn-secondary w-100 text-center" onclick="RegisterUser()">Join</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+</body>
+
+</html>
+
+
+@*Script Start*@
+
+<!-- Option 1: Bootstrap Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-ygbV9kiqUc6oa4msXn9868pTtWMgiQaeYH7/t7LECLbyPA2x65Kgf80OJFdroafW"
+        crossorigin="anonymous"></script>
+<script type="text/javascript" src="~/Content/assets/slick/slick/slick.min.js"></script>
+
+<script src="~/Content/dist/js/Lottie.js"></script>
+
+
+<script src="~/Scripts/jquery.signalR-2.4.2.min.js"></script>
+
+<script src="~/signalr/hubs"></script>
+
+
+<script>
+    
+
+    ///// SignalR realtime message /////////
+
+    $(function () {
+        var chat = $.connection.myHub1;
+
+        chat.client.addnewMessageToPage = function (userId, name, message, ChatId) {
+
+            var PColors = ["#2EFFAB", "#FF2EE3", " #2c0b85", " #bb7b1c", "#26e430", " #26e4da", " #801e46", "#dd0e61"]
+
+            var timestamp = new Date().getTime();
+
+
+            var uurl = window.location.origin + "/Images/ProfileImage/" + userId + ".jpeg?" + timestamp;
+
+            //fetch(uurl, { method: 'HEAD' })
+            //    .then(res => {
+            //        if (res.ok) {
+
+            //        }
+            //        else {
+            //            uurl = window.location.origin + "/Content/assets/images/profile.jpg";
+            //        }
+
+
+
+            $("#newmessage").append(
+                "<li id= " + ChatId + ">" +
+
+                //"<li id= " + ChatId + " onclick='GotoProfile2(" + name+")'>" +
+                //"<a href='/Profile/" + name + "'>" +
+
+                "<img onclick='GotoProfile2(\"" + name + "\")' src=" + uurl + " " +
+                " alt=''>" +
+                //"</a>" +
+                "<p>" +
+                "<span class='badge' style='color: " + PColors[userId] + "'>" + name + "</span>" +
+                message
+                + "</p>" +
+                "</li>"
+            );
+            //document.getElementById('newmessage').style.display = 'none';
+            //setTimeout(function () {
+            //    document.getElementById('newmessage').style.display = 'block';
+            $('#newmessage').scrollTop($('#newmessage')[0].scrollHeight);
+            //}, 5000);
+
+            //}).catch(err => console.log('Error:', err));
+
+
+
+        }
+
+        $('#SendMsg1').focus();
+
+        $.connection.hub.start().done(function () {
+
+
+
+            $('#target12').click(function () {
+
+                var userId = '@Request.RequestContext.HttpContext.Session["UserId"]';
+
+                var name = '@Request.RequestContext.HttpContext.Session["UserName"]';
+                var message = $("#SendMsg1").val();
+                var ChatId = $("#chatIDDDD").val();
+
+                chat.server.send(userId, name, message, ChatId);
+
+
+            })
+        })
+
+    });
+
+
+
+      function GotoProfile2(name) {
+
+          debugger;
+          
+
+          var linked = "/Profile/" + name;
+
+       // window.location.href = linked;
+        window.open(linked, '_blank');
+    }
+
+
+</script>
+
+<script>
+    // $('.single-item').slick();
+    $('.single-item').slick({
+        slidesToShow: 1,
+        slidesToScroll: 1,
+        // autoplay: true,
+        autoplaySpeed: 2000,
+        dots: true,
+        prevArrow: '<button class="slide-arrow prev-arrow shadow-none" onclick="newvideo(); this.blur()"><</button>',
+        nextArrow: '<button class="slide-arrow next-arrow shadow-none" onclick="newvideo();this.blur()">></button>'
+    });
+
+
+    $(document).ready(function () {
+        RefreshFullPage();
+        LoadgameImage();
+    });
+
+
+
+    /////////////  Short function /////////////
+
+    function EnterFailedModalClick() {
+
+        $('#FailedModal').modal().hide();
+        EnterClick();
+    }
+
+    function EnterClick() {
+
+        $("#login-tab").addClass("active");
+        $("#register-tab").removeClass("active");
+
+        $("#Login1").addClass("active");
+        $("#register").removeClass("active");
+
+    }
+
+    function JoinClick() {
+        $("#login-tab").removeClass("active");
+        $("#register-tab").addClass("active");
+        $("#Login1").removeClass("active");
+        $("#register").addClass("active");
+    }
+
+
+
+       function GotoProductTitle() {
+        var linked = "/blog/ProductTitle/3";
+        window.open(linked, '_blank');
+    }
+
+    function GotoAds() {
+        var linked = "/Advertise";
+        window.open(linked, '_blank');
+    }
+
+    function GotoProfile() {
+
+        var name = '@Request.RequestContext.HttpContext.Session["UserName"]';
+        var linked = "/" + name;
+        window.open(linked, '_blank');
+    }
+
+     function OpenAdvertisement() {
+         var linked = "/Advertise";
+        window.open(linked, '_blank');
+    }
+
+     function Openhelp() {
+        var linked = "/help";
+        window.open(linked, '_blank');
+    }
+
+     function OpenIns() {
+        var linked = "/Instructions";
+        window.open(linked, '_blank');
+    }
+
+    function enterclickfrom() {
+
+            $('#loginModal').modal('show');
+            EnterClick();
+    }
+
+    function joinclickfrom() {
+
+        $('#loginModal').modal('show');
+        JoinClick();
+    }
+
+
+
+    /////////////  Short function /////////////
+
+
+
+
+    $('#password').keyup(function (e) {
+
+            if (e.keyCode === 13) {
+            var to = '@Request.RequestContext.HttpContext.Session["UserId"]';
+
+            LoginSubmit();
+
+
+          }
+     });
+
+
+
+    function LoadgameImage() {
+        debugger;
+
+        $("#PlayBoardDrag").load(location.href + " #PlayBoardDrag>*", "");
+
+        var Lists = @Html.Raw(Json.Encode(@ViewBag.Advertisement));
+
+        Lists = Lists.map((value) => ({ value, sort: Math.random() }))
+            .sort((a, b) => a.sort - b.sort)
+            .map(({ value }) => value);
+
+        console.log("List:");
+
+        console.log(Lists);
+
+        var mainColum = "";
+
+        var count = 0;
+
+
+
+            for (var i = 1; i <= 5; i++)
+            {
+                var imgbox = "";
+
+                mainColum += "<div class='custom-col' id='dynamicads'>";
+
+                for (var j = 1; j <= 5; j++)
+                {
+                    var alp = "";
+                    if (i == 1) alp = "a"+j;
+                    if (i == 2) alp = "b"+j;
+                    if (i == 3) alp = "c"+j;
+                    if (i == 4) alp = "d"+j;
+                    if (i == 5) alp = "e"+j;
+
+
+
+                    if (count < Lists.length) {
+
+
+
+                        var aa = alp.toString();
+
+                        console.log();
+
+                        console.log("Advertisement:" +count + " : " +Lists[count].Title);
+
+                        debugger;
+                         imgbox += "<div class='img-box'>" +
+                            "<div class='img' id='' ondrop='drop(event)' ondragover='allowDrop(event)'>" +
+                             "<img src='/Images/Advertisement/" + Lists[count].Id+ ".jpg' alt='' draggable='true' ondragstart='drag(event)'" +
+                             "id='dragRow" + count + "' ondblclick=\"myFunction(\'" + Lists[count].Id+"\'," +i+")\">" +
+
+                             "<span class='modalOpen12' id='dragModalRow'" + count + " onclick=\"go123(\'" + Lists[count].Id + "\'," + i + "," + Lists[count].Id +")\">" +
+                            "<svg data-v-9f4ca4b0='' t='1602657792137' viewBox='0 0 1024 1024' version='1.1' xmlns='http://www.w3.org/2000/svg' p-id='5936'" +
+                            "xmlns:xlink='http://www.w3.org/1999/xlink' width='16' height='16'" +
+                            "class='icon _2Xy1u button-icon'>" +
+                            "<path data-v-9f4ca4b0=''" +
+                            "d='M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z'" +
+                            "p-id='5937' fill='#fff'>" +
+                            "</path>" +
+                            "</svg>" +
+                            "</span>" +
+                            "</div>" +
+
+                             "<a href='#' target='_blank'>" + Lists[count].Title+"</a>" +
+                            "</div>";
+
+                    }
+                    else {
+                        imgbox += "<div class='img-box'>" +
+                            "<div class='img' id='' ondrop='drop(event)' ondragover='allowDrop(event)'>" +
+                            "<img src='/Content/assets/images/" + alp + ".png' alt='' draggable='true' ondragstart='drag(event)'" +
+                            "id='dragRow" + count + "' ondblclick=\"myFunction(\'"+alp+"\',"+i+")\">" +
+
+                            "<span class='modalOpen12' id='dragModalRow1' onclick=\"go123Static(\'" + alp + "\'," + i + ")\">" +
+                            "<svg data-v-9f4ca4b0='' t='1602657792137' viewBox='0 0 1024 1024' version='1.1' xmlns='http://www.w3.org/2000/svg' p-id='5936'" +
+                            "xmlns:xlink='http://www.w3.org/1999/xlink' width='16' height='16'" +
+                            "class='icon _2Xy1u button-icon'>" +
+                            "<path data-v-9f4ca4b0=''" +
+                            "d='M249.6 512c0 70.4-57.6 128-128 128S0 582.4 0 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128S384 582.4 384 512s57.6-128 128-128 121.6 57.6 121.6 128z m384 0c0 70.4-57.6 128-128 128s-128-57.6-128-128 57.6-128 128-128 128 57.6 128 128z'" +
+                            "p-id='5937' fill='#fff'>" +
+                            "</path>" +
+                            "</svg>" +
+                            "</span>" +
+                            "</div>" +
+
+                            "<a href='#' target='_blank'>Title</a>" +
+                            "</div>";
+                    }
+                    count++;
+
+
+                }
+
+                mainColum += imgbox + '</div>';
+        }
+
+
+        var login_register_row = "login-register-row";
+        mainColum += "<div class='overly-row success-row' style='display: none' id='Congrats'>" +
+            "<h2>CONGRATULATIONS!</h2>" +
+            "<img class='medal' src='/Content/assets/images/medal.svg' alt=''>" +
+            "<p>" +
+                            @* <img src="~/Content/assets/images/medal.svg" /> *@
+                                    @* Feeling Lucky ??? <br /> *@
+        "Keep Playing!"+
+            "</p>" +
+            "<a onclick='GotoProductTitle()'>" +
+            "<img class='product' src='/Content/assets/images/b4.png' alt=''>" +
+            "</a>" +
+            "<div class='button-area'>" +
+            "<a href='#' class='btn' onclick='GotoProfile()'>*Claim Prize</a>" +
+            "<a href='#' class='btn btn-success' onclick='go()'>Keep Playing!</a>" +
+            "</div>" +
+            "<p style='padding-top: 30px'>*Product won stored until claimed by you.</p>" +
+            "</div>" +
+            "<div class='overly-row sorry-row' style='display: none' id='Sorry'>" +
+            "<h2 class='w-20 mb-3'>Keep Playing!</h2>" +
+            "<p>" +
+                                @* KEEP PLAYING! < br >*@
+        "No winners that time...  <br>"+
+            "Starting the next game in:" +
+            "</p>" +
+                                @* <p>
+            There was no winner from that combination selected.
+                <br> Keep playing… Starting the next game in:
+            </p>*@
+                                "<div class='animation'>"+
+                                            "<div class='animation__colored-blocks'>"+
+                                                "<div class='animation__colored-blocks-rotater'>"+
+                                                    "<div class='animation__colored-block'></div>"+
+                                                    "<div class='animation__colored-block'></div>"+
+                                                    "<div class='animation__colored-block'></div>"+
+                                                "</div>"+
+                                                "<div class='animation__colored-blocks-inner'></div>"+
+                                                "<div class='animation__text'>Ready</div>"+
+                                            "</div>"+
+                                            "<div class='animation__inner'>"+
+                                                "<svg class='animation__numbers' viewBox='0 0 100 100'>"+
+                                                    "<defs>"+
+                                                        "<path class='animation__num-path-1' d='M40,28 55,22 55,78' />"+
+                                                        "<path class='animation__num-join-1-2' d='M55,78 55,83 a17,17 0 1,0 34,0 a20,10 0 0,0 -20,-10' />"+
+                                                        "<path class='animation__num-path-2' d='M69,73 l-35,0 l30,-30 a16,16 0 0,0 -22.6,-22.6 l-7,7' />"+
+                                                        "<path class='animation__num-join-2-3' d='M28,69 Q25,44 34.4,27.4' />"+
+                                                        "<path class='animation__num-path-3' d='M30,20 60,20 40,50 a18,15 0 1,1 -12,19' />"+
+                                                    "</defs>"+
+                                                    "<path class='animation__numbers-path'"+
+                                                        "d='M-10,20 60,20 40,50 a18,15 0 1,1 -12,19"+
+                                                 "Q25,44 34.4,27.4"+
+                                                 "l7,-7 a16,16 0 0,1 22.6,22.6 l-30,30 l35,0 L69,73"+
+                                                 "a20,10 0 0,1 20,10 a17,17 0 0,1 -34,0 L55,83"+
+                                                 "l0,-61 L40,28' />"+
+                                                "</svg>"+
+                                            "</div>"+
+                                        "</div>"+
+                            "</div>"+
+
+
+
+        "<div class='overly-row sorry-row' style='display: none' id='SorryCounting'>" +
+            "<h2 class='w-20 mb-3'>Keep Playing!</h2>" +
+            "<p>" +
+                                            @* KEEP PLAYING! < br >*@
+                                    @* No winners that time...  <br>*@
+        "Restarting the game in:"+
+                                "</p>"+
+        @* <p>
+            There was no winner from that combination selected.
+                <br> Keep playing… Starting the next game in:
+            </p>*@
+                                "<div class='animation'>"+
+                                                        "<div class='animation__colored-blocks'>"+
+                                                            "<div class='animation__colored-blocks-rotater'>"+
+                                                                "<div class='animation__colored-block'></div>"+
+                                                                "<div class='animation__colored-block'></div>"+
+                                                                "<div class='animation__colored-block'></div>"+
+                                                            "</div>"+
+                                                            "<div class='animation__colored-blocks-inner'></div>"+
+                                                            "<div class='animation__text'>Ready</div>"+
+                                                        "</div>"+
+                                                        "<div class='animation__inner'>"+
+                                                            "<svg class='animation__numbers' viewBox='0 0 100 100'>"+
+                                                                "<defs>"+
+                                                                    "<path class='animation__num-path-1' d='M40,28 55,22 55,78' />"+
+                                                                    "<path class='animation__num-join-1-2' d='M55,78 55,83 a17,17 0 1,0 34,0 a20,10 0 0,0 -20,-10' />"+
+                                                                    "<path class='animation__num-path-2' d='M69,73 l-35,0 l30,-30 a16,16 0 0,0 -22.6,-22.6 l-7,7' />"+
+                                                                    "<path class='animation__num-join-2-3' d='M28,69 Q25,44 34.4,27.4' />"+
+                                                                    "<path class='animation__num-path-3' d='M30,20 60,20 40,50 a18,15 0 1,1 -12,19' />"+
+                                                                "</defs>"+
+                                                                "<path class='animation__numbers-path'"+
+                                                                    "d='M-10,20 60,20 40,50 a18,15 0 1,1 -12,19"+
+                                                 "Q25,44 34.4,27.4"+
+                                                 "l7,-7 a16,16 0 0,1 22.6,22.6 l-30,30 l35,0 L69,73"+
+                                                 "a20,10 0 0,1 20,10 a17,17 0 0,1 -34,0 L55,83"+
+                                                 "l0,-61 L40,28' />"+
+                                                            "</svg>"+
+                                                        "</div>"+
+                                                    "</div>"+
+                            "</div>"+
+
+
+            //"id='dragRow" + count + "' ondblclick=\"myFunction(\'" + alp + "\'," + i + ")\">" +
+
+
+            "<div class='overly-row login-register-row' style='display: none' id='loginalert'>" +
+            "<a href='#' class='cross-button' onclick=\"closeDiv(\'" + login_register_row+"\')\" > X</a>" +
+                                @* <h2 class="w-50 mb-3">Enter or Join</h2> *@
+        "<h2 class='modal-title text-center' id='loginModalLabel'>"+
+            "<img class='img-responsive' onclick='closeDiv(\'login-register-row\')' style='width: 350px;  padding-bottom: 10px;'" +
+            "src = '/Content/assets/images/logo.png' alt='logo' >" +
+            "</h2>" +
+
+            "<p style='font-size: 35px'>" +
+                                                            @* Join or Enter to Play Game and win lot of gifts *@
+        "Keep Playing!"+
+            "</p>"+
+        "<div class='button-area'>" +
+            "<a href='#login' data-bs-toggle='modal'" +
+            "data-bs-target='#loginModal' class='btn btn-success' onclick='EnterClick()'>Enter</a>" +
+            "<a href='#register' data-bs-toggle='modal'" +
+            "data-bs-target='#loginModal' class='btn' onclick='JoinClick()'>Join</a>" +
+
+
+
+            "</div>" +
+            "</div>";
+
+
+        $('#PlayBoard').empty();
+
+        $('#PlayBoard').append(mainColum);
+
+
+
+    }
+
+    function RefreshFullPage() {
+
+             //   newvideo();
+
+                setTimeout(function () {
+
+
+                    var Id = $('.slick-active').attr('id');
+
+                    if ( typeof Id != "undefined") {
+                        var oldSrc = $("#" + Id).attr("src"); //Get the src of the iframe
+                        var newSrc = oldSrc.replace('autoplay=false', 'autoplay=true'); //Replace "autoplay=1" by "autoplay=0"
+
+                        newSrc = newSrc.replace('muted=false', 'muted=true');
+                        newSrc = newSrc.replace('mute=0', 'mute=1');
+
+
+                        $("#" + Id).attr("src", newSrc);
+                    }
+
+
+
+                    $("#PlayBoard").show();
+                    $("#PlayBoard12").hide();
+                    $("#PlayBoardDrag12").hide();
+
+
+                    var to = '@Request.RequestContext.HttpContext.Session["UserId"]';
+                    var ttt = '@Request.RequestContext.HttpContext.Session["UserId"]';
+                     var IsNull = '@Session["CallType"]' != null;
+
+
+                    var timestamp = new Date().getTime();
+
+                    var uurl = window.location.origin + "/Images/ProfileImage/" + to + ".jpeg?" + timestamp;
+
+                    $(".Propic").attr("src", uurl);
+
+                    if (to != "") {
+
+                        //fetch(uurl, { method: 'HEAD' })
+                        //    .then(res => {
+                        //        if (res.ok) {
+                        //        }
+                        //    }).catch(err => console.log('Error:', err));
+
+                        var name = '@Request.RequestContext.HttpContext.Session["UserName"]';
+
+                        var linked = "/" + name;
+                        var Channellinked = "/Channel/" + name;
+
+                   //   var st=  window.location.href.match(/^.*\//)+ name;
+
+                        $("#profilelog").attr("href", linked);
+                        $("#usersname").attr("href", Channellinked);
+
+
+                        $("#profile").show();
+                        $("#registration").hide();
+                        $("#loginButton").hide();
+                        $("#logoutbutton").show();
+                        $("#Adsbutton").show();
+                        $("#profilelog").show();
+                        $("#Login").hide();
+                        $("#usersname").text(name);
+                        //$("#helpbutton").hide();
+                        $("#Enterbutton").hide();
+                        $("#Login11").hide();
+
+
+
+                    }
+                    else {
+                        $("#profile").hide();
+                        $("#registration").show();
+                        $("#loginButton").show();
+                        $("#logoutbutton").hide();
+                        //$("#helpbutton").show();
+                        $("#profilelog").hide();
+                        $("#Login").show();
+                        $("#Login11").show();
+
+                        $("#Enterbutton").show();
+
+
+
+                        var click = localStorage.getItem("ClickfromHelp");
+
+                        if (click == "Enter") {
+                            $('#loginModal').modal('show');
+                            localStorage.removeItem("ClickfromHelp");
+
+                            EnterClick();
+                        }
+                        else if (click == "Join") {
+                            $('#loginModal').modal('show');
+                            localStorage.removeItem("ClickfromHelp");
+
+                            JoinClick();
+                        }
+                        else {
+                            enterclickfrom();
+                        }
+
+
+                    }
+
+
+                GetallChat();
+
+                }, 500);
+    }
+
+</script>
+
+
+<script>
+
+    var refreshcount = 0;
+    var gameStart = false;
+
+
+        var html = `<div class="overly-row success-row modal product-modal px-3" id="custommainmodal">
+                            <div class="modal-content">
+                                <div class="modal-body">
+                                    <h3>Product Title:</h3>
+                                    <div class="video-content">
+                                        <div class="link-area" style="width:150px">
+                                          <a href="#" onclick='GotoProductTitle()' class="link">
+                                             <img  style="height: 100%;width: 100%; object-fit: contain;" src="/Content/assets/images/b4.png" alt="" draggable="true" ondragstart="drag(event)"
+                                                  id="imgpopmodal" ondblclick="myFunction('c5',5)">
+                                            </a>
+                                            <a id="productlink" onclick='GotoProductTitle()'>www.DIW.com/blog/Airpod</a>
+                                        </div>
+                                        <div class="video">
+                                            <iframe class="ifremvideo" id="Adsvideo" width="252" height="120" src="https://www.youtube.com/embed/d95PPykB2vE"
+                                                frameborder="0"
+                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                allowfullscreen></iframe>
+                                        </div>
+                                    </div>
+                                    <p class="mb-0" id="FullSpecification">
+                                        Curabitur vulputate arcu odio, ac facilisis diam accumsan ut. Ut imperdiet et leo in vulputate.
+                                        Sed eleifend lacus eu sapien sagittis imperdiet. Etiam tempor. <a href="#" onclick='GotoProductTitle()'>Full </a>
+                                    </p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" onclick="closeDiv('product-modal')">Close</button>
+                                    <button type="button" class="btn btn-warning" onclick="ModalSelect()">Select</button>
+                                </div>
+                            </div>
+                            </div>`;
+
+
+
+         function go123(a, b,c) {
+
+
+            $("#custommainmodal").remove();
+              debugger;
+            var Lists = @Html.Raw(Json.Encode(@ViewBag.Advertisement));
+
+            var model = Lists.find(x => x.Id === c);
+
+
+            $('.custom-modal').append(html);
+            $("#FullSpecification").html(model.FullSpecification);
+
+             $("#productlink").html(model.ProductLink);
+
+
+
+             $('#Adsvideo').attr('src', model.VideoLink);
+             $('#imgpopmodal').attr('src', "/Images/Advertisement/" + c + ".jpg");
+             $('#imgpopmodal').attr('ondblclick', "myFunction("+a+","+b+"" );
+
+
+
+
+            //$('#myModal').modal('show');
+            // //
+            //$("iframe").each(function () {
+            // /*    //*/
+            //    var src = $(this).attr('src');
+
+            //    var k = src.split("/");
+            //    if (k[4] != "ZulwKDO-6B4?rel=0") {
+            //        $(this).attr('src', src);
+            //    }
+            //});
+
+            var p = a + "/" + b;
+            localStorage.setItem('selectmorebutton', p);
+    }
+
+      function go123Static(a, b) {
+
+
+            $("#custommainmodal").remove();
+              debugger;
+            @*var Lists = @Html.Raw(Json.Encode(@ViewBag.Advertisement));
+
+            var model = Lists.find(x => x.Id === c);
+
+
+            $('.custom-modal').append(html);
+            $("#FullSpecification").html(model.FullSpecification);
+
+             $("#productlink").html(model.ProductLink);
+
+
+
+             $('#Adsvideo').attr('src', model.VideoLink);*@
+
+
+            //$('#myModal').modal('show');
+            // //
+            //$("iframe").each(function () {
+            // /*    //*/
+            //    var src = $(this).attr('src');
+
+            //    var k = src.split("/");
+            //    if (k[4] != "ZulwKDO-6B4?rel=0") {
+            //        $(this).attr('src', src);
+            //    }
+            //});
+
+          $('.custom-modal').append(html);
+
+            var p = a + "/" + b;
+            localStorage.setItem('selectmorebutton', p);
+    }
+
+
+
+
+   /*   Chat Module Start */
+
+
+    $('#SendMsg1').keyup(function (e) {
+        debugger;
+        if (e.keyCode === 13) {
+           var to = '@Request.RequestContext.HttpContext.Session["UserId"]';
+
+            if (to != "") {
+                ChatSubmit();
+
+            }
+        }
+    });
+
+    @*$(".massege-input12").on('keyup', function (e) {
+        if (e.key === 'Enter' || e.keyCode === 13) {
+               var to = '@Request.RequestContext.HttpContext.Session["UserId"]';
+
+            if (to != "") {
+                ChatSubmit();
+
+            }
+            // Do something
+        }
+    });*@
+
+
+       function ChatSubmit() {
+
+
+
+            var message = $("#SendMsg1").val();
+
+            if (message != "") {
+
+                  $.ajax({
+                    url: '@Url.Action("ChatSubmit", "NicoHome")',
+                    type: "get", //send it through get method
+                    data: { message: message },
+                    success: function (response) {
+
+
+                        $("#chatIDDDD").val(response.ChatId);
+                        $("#target12").click();
+
+
+                      $("#SendMsg1").val("");
+
+                        //Do Something
+                    },
+                    error: function (xhr) {
+
+
+                        //Do Something to handle error
+                    }
+                });
+            }
+
+
+        }
+
+
+
+
+      $("#newmessage").scroll(function () {
+
+          var pos = $('#newmessage').scrollTop();
+          debugger;
+        if (pos < 300) {
+
+            debugger;
+            var Id = $("ul#newmessage li:first").attr("id");
+
+              $.ajax({
+                    url: '@Url.Action("GetTop5Chat", "NicoHome")',
+                    type: "get", //send it through get method
+                  data: { Id: Id },
+                    success: function (response) {
+
+                        var PColors = ["#2EFFAB", "#FF2EE3", " #2c0b85", " #bb7b1c", "#26e430", " #26e4da", " #801e46", "#dd0e61"]
+                        var timestamp = new Date().getTime();
+                        response.forEach((item, index) => {
+
+
+                            if ($("#newmessage #" + item.ChatId + "").length == 0) {
+
+
+                                //  alert(item.ChatId);
+
+                                var uurl = window.location.origin + "/Images/ProfileImage/" + item.UserId + ".jpeg?" + timestamp;
+
+                                //fetch(uurl, { method: 'HEAD' })
+                                //    .then(res => {
+                                //        if (res.ok) {
+
+                                //        }
+                                //        else {
+                                //            uurl = window.location.origin + "/Content/assets/images/profile.jpg";
+                                //        }
+
+                                var st = window.location.origin + "/Profile/" + name;
+
+
+                                $("#newmessage").prepend(
+                                    "<li id= " + item.ChatId + ">" +
+
+                                            //"<li id=" + item.ChatId + ">" +
+                                            //"<a href='/Profile/" + item.UserName + "'>" +
+                                     "<img  onclick='GotoProfile2(\"" + item.UserName + "\")' src=" + uurl + " " +
+                                            " alt=''>" +
+                                            //"</a>" +
+                                            "<p>" +
+                                            "<span class='badge' style='color: " + PColors[item.UserId] + "'>" + item.UserName + "</span>" +
+                                            item.Message
+                                            + "</p>" +
+                                            "</li>"
+                                        );
+                                        //document.getElementById('newmessage').style.display = 'none';
+                                        //setTimeout(function () {
+                                        //    document.getElementById('newmessage').style.display = 'block';
+                                        // $('#newmessage').scrollTop($('#newmessage')[0].scrollHeight);
+                                        //}, 5000);
+
+                                    //}).catch(err => console.log('Error:', err));
+
+
+                            }
+                        });
+
+                        //Do Something
+                    },
+                    error: function (xhr) {
+
+
+                        //Do Something to handle error
+                    }
+              });
+
+
+        }
+    });
+
+
+
+        function GetallChat() {
+
+            //$('#newmessage').empty();
+
+              var PColors = ["#2EFFAB", "#FF2EE3", " #2c0b85", " #bb7b1c", "#26e430", " #26e4da", " #801e46","#dd0e61"]
+
+               $.ajax({
+                url: '@Url.Action("GetAllChatSubmit", "NicoHome")',
+                type: "get", //send it through get method
+
+                   success: function (response) {
+
+                       //var matches = response.map(item => item.UserId)
+                       //    .filter((value, index, self) => self.indexOf(value) === index)
+
+                       response.forEach((item, index) => {
+
+                           if ($("#newmessage #" + item.ChatId + "").length == 0) {
+
+                               var timestamp = new Date().getTime();
+
+
+                               var uurl = window.location.origin + "/Images/ProfileImage/" + item.UserId + ".jpeg?" + timestamp;
+
+                               $("#newmessage").prepend(
+                                   "<li id= " + item.ChatId + ">" +
+
+                                   //"<li id=" + item.ChatId + ">" +
+                                   //"<a href='/Profile/" + item.UserName + "'>" +
+
+                                   "<img  onclick='GotoProfile2(\"" + item.UserName + "\")' src=" + uurl + " " +
+                                   " alt=''>" +
+                                   //"</a>" +
+                                   "<p>" +
+                                   "<span class='badge' style='color: " + PColors[item.UserId] + "'>" + item.UserName + "</span>" +
+                                   item.Message
+                                   + "</p>" +
+                                   "</li>"
+                               ).fadeIn('slow');
+
+                               $("#allchat").animate({
+                                   scrollTop: $('#allchat')[0].scrollHeight - $('#allchat')[0].clientHeight
+                               }, 100);
+                               //document.getElementById('newmessage').style.display = 'none';
+                               //setTimeout(function () {
+                               //    document.getElementById('newmessage').style.display = 'block';
+                                   //     }, 1500);
+
+
+                           }
+
+
+
+                    });
+
+
+
+
+                    $('#allchat').scrollTop($('#allchat')[0].scrollHeight);
+
+
+                    //Do Something
+                },
+                error: function (xhr) {
+
+
+                    //Do Something to handle error
+                }
+               });
+            //$("#allchat").animate({
+            //    scrollTop: $('#allchat')[0].scrollHeight - $('#allchat')[0].clientHeight
+            //}, 1000);
+            //$("#newmessage").animate({ scrollTop: $('#newmessage').prop("scrollHeight") }, 1000);
+            //$('#newmessage').scrollTop($('#newmessage')[0].scrollHeight);
+
+    }
+
+    //const togglePassword = document.querySelector('.toggle-password');
+    //const password = document.querySelector('#password');
+
+    //togglePassword.addEventListener('click', function (e) {
+    //    debugger;
+    //    // toggle the type attribute
+    //    const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+    //    password.setAttribute('type', type);
+    //    // toggle the eye / eye slash icon
+    //    this.classList.toggle('bi-eye');
+    //});
+
+    $(".toggle-password").click(function () {
+
+        $(this).toggleClass("fa-eye fa-eye-slash");
+        var input = $($(this).attr("toggle"));
+        if (input.attr("type") == "password") {
+            input.attr("type", "text");
+        } else {
+            input.attr("type", "password");
+        }
+    });
+
+
+    $(".toggle-password1").click(function () {
+
+        $(this).toggleClass("fa-eye fa-eye-slash");
+        var input = $($(this).attr("toggle"));
+        if (input.attr("type") == "password") {
+            input.attr("type", "text");
+        } else {
+            input.attr("type", "password");
+        }
+    });
+
+    $(".toggle-password2").click(function () {
+
+        $(this).toggleClass("fa-eye fa-eye-slash");
+        var input = $($(this).attr("toggle"));
+        if (input.attr("type") == "password") {
+            input.attr("type", "text");
+        } else {
+            input.attr("type", "password");
+        }
+    });
+
+
+
+
+
+
+    //$(".toggle-password").on('click', function (event) {
+    //    event.preventDefault();
+    //    if ($('#show_hide_password input').attr("type") == "text") {
+    //        $('#show_hide_password input').attr('type', 'password');
+    //        $('#show_hide_password i').addClass("fa-eye-slash");
+    //        $('#show_hide_password i').removeClass("fa-eye");
+    //    } else if ($('#show_hide_password input').attr("type") == "password") {
+    //        $('#show_hide_password input').attr('type', 'text');
+    //        $('#show_hide_password i').removeClass("fa-eye-slash");
+    //        $('#show_hide_password i').addClass("fa-eye");
+    //    }
+    //});
+
+
+    /*   Chat Module End */
+
+
+
+
+    function diff_minutes(dt2, dt1) {
+
+
+        var diff = (new Date(dt2).getTime() - new Date(dt1).getTime()) / 1000;
+        diff /= 60;
+        return Math.abs(Math.round(diff));
+
+    }
+
+    dt1 = new Date(2014, 10, 2);
+    dt2 = new Date(2014, 10, 3);
+
+    $("body").mousemove(function (event) {
+
+        var time = new Date();
+        var lastupdate = localStorage.setItem('CurrentActiveTime',time);
+
+
+        //var pageCoords = "( " + event.pageX + ", " + event.pageY + " )";
+        //var clientCoords = "( " + event.clientX + ", " + event.clientY + " )";
+        //$("span").first().text("( event.pageX, event.pageY ) : " + pageCoords);
+        //$("span").last().text("( event.clientX, event.clientY ) : " + clientCoords);
+    });
+
+
+
+    function CheckUserActiveOrNot() {
+        var time = new Date();
+        var time2 = localStorage.getItem('CurrentActiveTime');
+
+     //   alert(time.getTime());
+
+
+        var min = diff_minutes(time2, time);
+        console.log(min);
+        if (min > 60) {
+
+            var checked = false;
+            setTimeout(function () {
+
+                if (checked == false) {
+                    window.location = 'NicoAccount/Logout';
+
+                }
+
+
+            }, 60000);
+
+            var timer = 61;
+
+            var x = setInterval(function () {
+
+                timer--;
+                swal("Are you still there?", "You have been inactive for a while. You will be logged out in  " + timer + " seconds", {
+                    buttons: {
+
+                        LogOut: {
+                            text: "LogOut",
+                            value: false,
+                            visible: true,
+                            className: "",
+                            closeModal: true,
+                        },
+                        Stay: {
+                            text: "Stay",
+                            value: true,
+                            visible: true,
+                            className: "",
+                            closeModal: true
+                        }
+
+                    },
+                })
+                    .then((value) => {
+                        switch (value) {
+
+                            case false:
+                                checked = true;
+
+                                window.location = 'NicoAccount/Logout';
+                                break;
+
+                            case true:
+                                checked = true;
+
+                                swal.close();
+                               // swal.closeModal();
+                                //window.location = '/';
+                                clearInterval(x);
+
+                                // swal("Gotcha!", "Pikachu was caught!", "success");
+                                break;
+
+                        }
+                    });
+
+
+            }, 1000);
+
+
+
+
+
+            //swal({
+            //    title: "Are you Still there?",
+            //    text: "You have been inactive for a while. You will be logged out in 20 seconds",
+            //    type: "success",
+            //    button: "LogOut","I,m Still here!"
+            //}).then((willDelete) => {
+            //    if (willDelete) {
+            //        swal("Poof! Your imaginary file has been deleted!", {
+            //            icon: "success",
+            //        });
+            //    } else {
+            //        swal("Your imaginary file is safe!");
+            //    }
+            //});
+
+          //  alert(time);
+
+           // alert("Time out.Refresh Page");
+        }
+        else {
+           // alert(time);
+
+
+
+          //  alert("Not.Time out");
+
+        }
+    }
+
+
+
+        function ModalSelect() {
+            // ;
+
+
+            closeDiv('product-modal');
+
+            //$('.modal').modal('hide');
+            //$('#custommainmodal').modal('hide');
+
+            var lastupdate = localStorage.getItem('selectmorebutton');
+            var x = lastupdate.split("/");
+            myFunction(x[0], x[1]);
+
+        }
+
+
+
+        $('.modalOpen12').click(function () {
+
+
+            //alert("hi");
+            $('.custom-modal').append(html);
+        });
+
+
+        $(".modalOpen12").on("click", function (event) {
+            //alert("HI");
+             //
+
+        });
+
+
+        $('.modalOpen').click(function () {
+
+             //
+
+            //alert("hi");
+            $('.custom-modal').append(html);
+        });
+
+        function modalClose(cls) {
+            $('.' + cls + ' > .modal').remove();
+             //
+
+        }
+        // $('.modalClose').click(function () {
+        //     $('.custom-modal').remove();
+        // });
+
+    function closeDiv(cls) {
+         //
+        if (cls == "login-register-row") {
+
+            $("#loginalert").hide();
+
+
+        //    $("#Congrats").hide();
+            $("#SorryCounting").show();
+            $("#PlayBoardDrag").load(location.href + " #PlayBoardDrag>*", "");
+
+            setTimeout(
+                function () {
+                    $("#SorryCounting").hide();
+                   // RefreshPage();
+                    LoadgameImage();
+
+                }, 3500);
+
+
+          //  RefreshPage();
+
+        }
+        $('.' + cls).hide();
+
+          $("iframe").each(function () {
+             /*    //*/
+                var src = $(this).attr('src');
+
+                var k = src.split("/");
+              if (k[4] == "d95PPykB2vE") {
+                    $(this).attr('src', src);
+                }
+            });
+
+        }
+
+
+
+        function RefreshPage() {
+
+            $("#PlayBoard").hide();
+            $("#PlayBoard12").show();
+
+            $("#PlayBoardDrag12").show();
+
+            setTimeout(function () {
+
+                $("#PlayBoard").show();
+                $("#PlayBoard12").hide();
+
+                $("#PlayBoardDrag12").hide();
+            }, 500);
+
+            ChangeImage(refreshcount);
+            refreshcount++;
+
+            $("#PlayBoardDrag").load(location.href + " #PlayBoardDrag>*", "");
+        }
+
+
+
+        function newvideo() {
+
+
+            var Id = $('.slick-active').attr('id');
+            var oldSrc = $("#" + Id).attr("src"); //Get the src of the iframe
+            var newSrc = oldSrc.replace('autoplay=true', 'autoplay=false'); //Replace "autoplay=1" by "autoplay=0"
+            newSrc = newSrc.replace('autoplay=1', 'autoplay=0'); //Replace "autoplay=1" by "autoplay=0"
+
+
+            newSrc = newSrc.replace('muted=false', 'muted=true');
+            newSrc = newSrc.replace('mute=0', 'mute=1');
+
+
+            $("#" + Id).attr("src", newSrc);
+
+            //$("iframe").each(function () {
+
+            //    var src = $(this).attr('src');
+
+            //    src = src.replace('autoplay=true', 'autoplay=false');
+            //    src = src.replace('muted=false', 'muted=true');
+            //    src = src.replace('mute=0', 'mute=1');
+
+            //    $(this).attr('src', src);
+            //});
+
+            setTimeout(function () {
+
+                var Id = $('.slick-active').attr('id');
+                var oldSrc = $("#" + Id).attr("src"); //Get the src of the iframe
+                var newSrc = oldSrc.replace('autoplay=false', 'autoplay=true'); //Replace "autoplay=1" by "autoplay=0"
+
+                var newSrc = oldSrc.replace('autoplay=0', 'autoplay=1'); //Replace "autoplay=1" by "autoplay=0"
+
+
+                newSrc = newSrc.replace('muted=false', 'muted=true');
+                newSrc = newSrc.replace('mute=0', 'mute=1');
+
+
+                $("#" + Id).attr("src", newSrc);
+
+            }, 10);
+
+
+
+        }
+
+
+    $('ul.slick-dots li').click(function (e) {
+
+          $("iframe").each(function () {
+
+                var src = $(this).attr('src');
+
+                src = src.replace('autoplay=true', 'autoplay=false');
+                src = src.replace('muted=false', 'muted=true');
+                src = src.replace('mute=0', 'mute=1');
+
+                $(this).attr('src', src);
+            });
+
+
+        var Id = $('.slick-active').attr('id');
+        var oldSrc = $("#" + Id).attr("src"); //Get the src of the iframe
+        var newSrc = oldSrc.replace('autoplay=true', 'autoplay=false'); //Replace "autoplay=1" by "autoplay=0"
+        newSrc = newSrc.replace('autoplay=1', 'autoplay=0'); //Replace "autoplay=1" by "autoplay=0"
+
+        newSrc = newSrc.replace('muted=false', 'muted=true');
+        newSrc = newSrc.replace('mute=0', 'mute=1');
+
+
+        $("#" + Id).attr("src", newSrc);
+            newvideo();
+        });
+
+
+
+        //setInterval(function () {
+        //    //$("#PlayBoard").load(location.href + " #PlayBoard");
+
+        //    if (gameStart == true) {
+        //        $("#PlayBoardDrag").load(location.href + " #PlayBoardDrag>*", "");
+
+        //    }
+
+        //    RefreshPage();
+        //}, 60000);
+
+
+
+
+
+
+
+
+
+
+            //function ModalClose() {
+            //    $('.custommainmodal').modal('toggle');
+
+            //     //
+
+            //    $('.custommainmodal').hide();
+
+
+            //    var lastUpdate = localStorage.getItem('selectmorebutton');
+
+            //    var x = lastUpdate.split("/");
+
+
+            //    myFunction(x[0],x[1]);
+
+
+            //}
+
+            function go() {
+
+
+
+                setTimeout(
+                    function () {
+                     //   $("#Sorry").hide();
+                        $("#Congrats").hide();
+
+                        LoadgameImage();
+                        //RefreshPage();
+                       // $("#PlayBoard").load(location.href + " #PlayBoard > *", "");
+                    }, 1000);
+
+              //  $("#PlayBoard").load(location.href + " #PlayBoard > *", "");
+
+            }
+
+            $("#SendMsg").keyup(function (e) {
+
+                 if (e.keyCode === 13) {
+           var to = '@Request.RequestContext.HttpContext.Session["UserId"]';
+
+            if (to != "") {
+                ChatSubmit();
+
+                     }
+            else {
+                $("#loginalert").show();
+
+            }
+        }
+
+
+
+
+
+            });
+
+
+
+    function myFunction(x, y) {
+        debugger;
+
+                if (y == 1) {
+                    //$('#divplay1').attr('src', '~/Content/assets/images/demo.jpg');
+
+                    $('#divplay1').prepend('<img id="newId" src="/Images/Advertisement/'+x+'.jpg" />');
+                }
+                else if (y == 2) {
+                    $('#divplay2').prepend('<img id="newId" src="/Images/Advertisement/' + x +'.jpg" />');
+
+                }
+               else if (y == 3) {
+                    $('#divplay3').prepend('<img id="newId" src="/Images/Advertisement/' + x +'.jpg" />');
+
+                }
+                else if (y == 4) {
+                    $('#divplay4').prepend('<img id="newId" src="/Images/Advertisement/' + x +'.jpg" />');
+
+                }
+                else {
+                    $('#divplay5').prepend('<img id="newId" src="/Images/Advertisement/' + x +'.jpg" />');
+
+                }
+
+
+
+                var play1 = $("#divplay1").find("#newId");
+                var play2 = $("#divplay2").find("#newId");
+                var play3 = $("#divplay3").find("#newId");
+                var play4 = $("#divplay4").find("#newId");
+                var play5 = $("#divplay5").find("#newId");
+
+
+
+
+                 if (play1.length != 0 && play2.length != 0 && play3.length != 0 && play4.length != 0 && play5.length != 0) {
+
+                     $("#maingamerow").hide();
+
+
+                     var to = '@Request.RequestContext.HttpContext.Session["UserId"]';
+
+                     var sd = '<%= Session["UserId"] %>';
+
+                     var ttt = '@Request.RequestContext.HttpContext.Session["UserId"]';
+
+                     var IsNull = '@Session["CallType"]' != null;
+
+                     if (to != "") {
+
+                            var id = parseInt(@ViewBag.UserId);
+
+
+                          $.ajax({
+                            url:  '@Url.Action("playinsert", "NicoHome")',
+                            type: "get", //send it through get method
+                            data: { id: id },
+                            success: function (response) {
+
+                            },
+                            error: function (xhr) {
+                                debugger;
+
+                                //Do Something to handle error
+                            }
+                          });
+
+
+
+                         var k = sessionStorage.getItem("Count");
+                         if (k == null) {
+                             sessionStorage.setItem("Count", 0);
+                         }
+                         else {
+                             var l = parseInt(sessionStorage.getItem("Count"));
+                             l++;
+
+                             sessionStorage.setItem("Count", l);
+                         }
+
+                         refreshcount++;
+
+
+                         if (k % 4 == 1) {
+                             $("#Sorry").hide();
+                             $("#Congrats").show();
+                             debugger;
+                            // LoadgameImage();
+                            // RefreshPage();
+                         }
+                         else {
+                             $("#Congrats").hide();
+                             $("#Sorry").show();
+                             $("#PlayBoardDrag").load(location.href + " #PlayBoardDrag>*", "");
+
+                             setTimeout(
+                                 function () {
+                                     $("#Sorry").hide();
+                                     LoadgameImage();
+                            // RefreshPage();
+
+                                 }, 3500);
+
+                         }
+                     }
+                     else {
+                         $("#loginalert").show();
+
+                     }
+                 }
+                 @*else if (play5.length == 1 && y == 5 && x == "e5") {
+
+                      $("#maingamerow").hide();
+
+
+                     var to = '@Request.RequestContext.HttpContext.Session["UserId"]';
+
+                     var sd = '<%= Session["UserId"] %>';
+
+                     var ttt = '@Request.RequestContext.HttpContext.Session["UserId"]';
+
+                     var IsNull = '@Session["CallType"]' != null;
+
+                     if (to != "") {
+
+                         var k = sessionStorage.getItem("Count");
+                         if (k == null) {
+                             sessionStorage.setItem("Count", 0);
+
+                         }
+                         else {
+                             var l = parseInt(sessionStorage.getItem("Count"));
+                             l++;
+
+                             sessionStorage.setItem("Count", l);
+                         }
+
+                         refreshcount++;
+
+                             $("#Sorry").hide();
+                             $("#Congrats").show();
+                             RefreshPage();
+                     }
+                     else {
+
+                         var k = sessionStorage.getItem("Count");
+                         if (k == null) {
+                             sessionStorage.setItem("Count", 0);
+                         }
+                         else {
+                             var l = parseInt(sessionStorage.getItem("Count"));
+                             l++;
+
+                             sessionStorage.setItem("Count", l);
+                         }
+
+                         refreshcount++;
+
+                         if (k % 4 == 1) {
+                             $("#Sorry").hide();
+                             $("#Congrats").show();
+                             RefreshPage();
+                         }
+                         else {
+                             $("#Congrats").hide();
+                             $("#Sorry").show();
+
+
+                             setTimeout(
+                                 function () {
+
+                                     $("#Sorry").hide();
+                                     RefreshPage();
+                                 }, 3500);
+
+                         }
+                     }
+                 }*@
+            }
+
+
+    /*  User Related Login Registration Start  */
+
+      function LoginSubmit() {
+
+            var email = $("#UserName").val();
+            var password = $("#password").val();
+
+
+            var UserModel = {
+                Email: email,
+                Password: password
+          }
+
+
+               $.ajax({
+                    url: '@Url.Action("UserLogin", "NicoAccount")',
+                    dataType: "json",
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                   data: JSON.stringify(UserModel),
+                    success: function (result) {
+
+                        debugger;
+                        //alert("Logged");
+                        if (result == 1) {
+                            //RefreshFullPage()
+                            location.reload();
+                        }
+                        else if (result == 2) {
+                            window.location.href = "NicoUser/AdminProfile";
+                        }
+                        else {
+                            $(".Wrongpassword .swal-footer").addClass("match");
+
+                            $('#loginModal').modal('hide');
+
+                            $('#FailedModal').modal('show');
+
+
+                            //swal({
+                            //    className: 'Wrongpassword',
+                            //    title: "Apologies Mate...", text: "Seems your Email and/or Password didn’t match.", type: "error"
+                            //}).then((value) => {
+
+                            //    $(".Wrongpassword .swal-footer").addClass("match");
+
+                            //   // location.reload();
+                            //});
+                        }
+
+                    },
+                   error: function (XMLHttpRequest, textStatus, errorThrown) {
+
+                    },
+                    complete: function () {
+
+
+                    }
+                });
+        }
+
+    $("#RetypePassword").keyup(function () {
+        var k = $("#Password1").val();
+
+
+        var Input = this.value;
+
+        if (k == Input) {
+            $("#Valid").html("Matched Password.");
+        }
+        else {
+            $("#Valid").html("Didn’t match Password.");
+        }
+
+    });
+
+     function RegisterUser() {
+
+        var UserName = $("#UserName1").val();
+        var Email = $("#Email").val();
+        var Password = $("#Password1").val();
+        var RetypePassword = $("#RetypePassword").val();
+
+         debugger;
+
+
+            var UserModel = {
+                UserName: UserName,
+                Email: Email,
+                Password: Password,
+                RetypePassword: RetypePassword,
+
+
+
+            }
+
+         if (Password == RetypePassword) {
+                 $.ajax({
+                    url: '@Url.Action("UserRegistration", "NicoAccount")',
+                    dataType: "json",
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                   data: JSON.stringify(UserModel),
+                    success: function (result) {
+
+                        debugger;
+                        if (result != 0 && result != 2 && result != 1) {
+                            //$("#loginModal").hide();
+                            $('#loginModal').modal('toggle');
+
+
+                            $("#UserName").val(result.Email);
+                            $("#password").val(result.Password);
+
+                                swal({
+                                    title: "AYO!!!",
+                                    text: "Party time!!!",
+                                    type: "success",
+                                    button: "Enter"
+                                }).then((value) => {
+
+                                   // RefreshFullPage();
+                                    location.reload();
+                                });
+
+
+                            //setTimeout(function () {
+                            //        swal({ title: "Good job!", text: "Congratulations for create new account!", type: "success"}, function () {
+                            //            location.reload();
+                            //        });
+                            //}, 1000);
+                        }
+                        else if (result == 0){
+
+                            $('#loginModal').modal('hide');
+
+                            //$('#FailedModal').modal('show');
+
+                            swal({
+                                title: "Apologies Mate...",
+                                html: true,
+                               text: "Email entered is already being used.",
+                              // html: "Testno  sporocilo za objekt: <b>test</b>",
+                               type: "error"
+                           }).then((value) => {
+                               //RefreshFullPage();
+                                //location.reload();
+                               $('#loginModal').modal('show');
+
+                            });
+                        }
+                        else if (result == 1) {
+
+                            $('#loginModal').modal('hide');
+
+                           // $('#FailedModal').modal('show');
+
+                             swal({
+                                 title: "Apologies Mate...",
+                                 html: true,
+                                 text: "Entered UserName already being used.",
+                               // html: "Testno  sporocilo za objekt: <b>test</b>",
+                                type: "error"
+                            }).then((value) => {
+                                //RefreshFullPage();
+                                // location.reload();
+                                $('#loginModal').modal('show');
+
+                             });
+                        }
+
+
+                    },
+                   error: function (XMLHttpRequest, textStatus, errorThrown) {
+                       debugger;
+
+                    },
+                    complete: function () {
+
+                        debugger;
+
+                    }
+               });
+
+         }
+
+
+
+
+    }
+
+
+    /*  User Related Login Registration End*/
+
+
+
+    /*  drag and drop  Start */
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.id);
+        }
+        function drop(ev) {
+                // ev.preventDefault();
+                // var data = ev.dataTransfer.getData("text");
+                // ev.target.appendChild(document.getElementById(data));
+
+
+                ////////////******** Image Drop **************///////////
+
+                ev.preventDefault();
+                var data = ev.dataTransfer.getData("text");
+
+                var k = ev.currentTarget.id;
+                var list = document.getElementById(k);   // Get the <ul> element with id="myList"
+
+                var nodeCopy = document.getElementById(data).cloneNode(true);
+
+                nodeCopy.id = "newId"; /* We cannot use the same ID */
+
+                if (k == "divplay1" && (data == "dragRow0" || data == "dragRow1" || data == "dragRow2" || data == "dragRow3" || data == "dragRow4")) {
+
+                    $("#div1Image").remove();
+                    var k = list.childNodes.length;
+
+                    for (var p = 0; p < k; p++) {
+                        list.removeChild(list.childNodes[0]);
+                    }
+
+                    ev.target.appendChild(nodeCopy);
+                    ev.currentTarget.appendChild(nodeCopy);
+                }
+                else if (k == "divplay2" && (data == "dragRow5" || data == "dragRow6" || data == "dragRow7" || data == "dragRow8" || data == "dragRow9")) {
+
+                    $("#div2Image").remove();
+
+                    var k = list.childNodes.length;
+
+                    for (var p = 0; p < k; p++) {
+                        list.removeChild(list.childNodes[0]);
+                    }
+
+                    ev.target.appendChild(nodeCopy);
+                    ev.currentTarget.appendChild(nodeCopy);
+                }
+                else if (k == "divplay3" && (data == "dragRow10" || data == "dragRow11" || data == "dragRow12" || data == "dragRow13" || data == "dragRow14")) {
+
+                    $("#div3Image").remove();
+
+                    var k = list.childNodes.length;
+
+                    for (var p = 0; p < k; p++) {
+                        list.removeChild(list.childNodes[0]);
+                    }
+
+                    ev.target.appendChild(nodeCopy);
+                    ev.currentTarget.appendChild(nodeCopy);
+                }
+                else if (k == "divplay4" && (data == "dragRow15" || data == "dragRow16" || data == "dragRow17" || data == "dragRow18" || data == "dragRow19")) {
+
+                    $("#div4Image").remove();
+
+                    var k = list.childNodes.length;
+
+                    for (var p = 0; p < k; p++) {
+                        list.removeChild(list.childNodes[0]);
+                    }
+                    ev.target.appendChild(nodeCopy);
+                    ev.currentTarget.appendChild(nodeCopy);
+                }
+                else if (k == "divplay5" && (data == "dragRow20" || data == "dragRow21" || data == "dragRow22" || data == "dragRow23" || data == "dragRow24")) {
+
+                    $("#div5Image").remove();
+
+                    var k = list.childNodes.length;
+
+                    for (var p = 0; p < k; p++) {
+                        list.removeChild(list.childNodes[0]);
+                    }
+
+                    ev.target.appendChild(nodeCopy);
+                    ev.currentTarget.appendChild(nodeCopy);
+                }
+                else {
+                    alert("Invalid Field");
+                }
+
+                ////////////******** Image Drop **************///////////
+
+
+                var play1 = $("#divplay1").find("#newId");
+                var play2 = $("#divplay2").find("#newId");
+                var play3 = $("#divplay3").find("#newId");
+                var play4 = $("#divplay4").find("#newId");
+                var play5 = $("#divplay5").find("#newId");
+
+
+              if (play1.length != 0 && play2.length != 0 && play3.length != 0 && play4.length != 0 && play5.length != 0) {
+
+                     $("#maingamerow").hide();
+
+                     var to = '@Request.RequestContext.HttpContext.Session["UserId"]';
+                     var ttt = '@Request.RequestContext.HttpContext.Session["UserId"]';
+                     var IsNull = '@Session["CallType"]' != null;
+
+                  if (to != "") {
+
+                      var k = sessionStorage.getItem("Count");
+                      if (k == null) {
+                          sessionStorage.setItem("Count", 0);
+                      }
+                      else {
+                          var l = parseInt(sessionStorage.getItem("Count"));
+                          l++;
+
+                          sessionStorage.setItem("Count", l);
+                      }
+
+                      refreshcount++;
+
+                   var id = parseInt(@ViewBag.UserId);
+
+
+                          $.ajax({
+                            url:  '@Url.Action("playinsert", "NicoHome")',
+                            type: "get", //send it through get method
+                            data: { id: id },
+                            success: function (response) {
+
+                            },
+                            error: function (xhr) {
+                                debugger;
+
+                                //Do Something to handle error
+                            }
+                          });
+
+
+                      //if (y == 5 && x == "e5") {
+                      //    $("#Sorry").hide();
+                      //    $("#Congrats").show();
+                      //    RefreshPage();
+                      //}
+                      //else {
+                          if (k % 4 == 1) {
+                              $("#Sorry").hide();
+                              $("#Congrats").show();
+                              LoadgameImage();
+                            //  RefreshPage();
+
+
+                          }
+                          else {
+                              $("#Congrats").hide();
+                              $("#Sorry").show();
+                              $("#PlayBoardDrag").load(location.href + " #PlayBoardDrag>*", "");
+
+
+
+                              setTimeout(
+                                  function () {
+                                      $("#Sorry").hide();
+                                      LoadgameImage();
+                                      //RefreshPage();
+                                  }, 3500);
+
+                          }
+                     
+                     }
+                     else {
+                         $("#loginalert").show();
+
+                     }
+                 }
+    }
+
+    /*  drag and drop  End */
+
+
+
+    function ChangeImage(k) {
+
+        $('#div1Image').attr('src', '/Images/log45.jpg?1222259157.415');
+        $('#div2Image').attr('src', '/Images/log45.jpg?1222259157.415');
+        $('#div3Image').attr('src', '/Images/log45.jpg?1222259157.415');
+        $('#div4Image').attr('src', '/Images/log45.jpg?1222259157.415');
+        $('#div5Image').attr('src', '/Images/log45.jpg?1222259157.415');
+
+        ondblclick = "myFunction('demo',1)"
+        if (k % 3 == 1) {
+
+            $('#dragRow1').attr('src', '/Content/assets/images/a1.png');
+            $('#dragRow6').attr('src', '/Content/assets/images/b1.png');
+            $('#dragRow11').attr('src', '/Content/assets/images/c1.png');
+            $('#dragRow16').attr('src', '/Content/assets/images/d1.png');
+            $('#dragRow21').attr('src', '/Content/assets/images/e1.png');
+
+            $('#dragRow2').attr('src', '/Content/assets/images/a2.png');
+            $('#dragRow7').attr('src', '/Content/assets/images/b2.png');
+            $('#dragRow12').attr('src', '/Content/assets/images/c2.png');
+            $('#dragRow17').attr('src', '/Content/assets/images/d2.png');
+            $('#dragRow22').attr('src', '/Content/assets/images/e2.png');
+
+            $('#dragRow3').attr('src', '/Content/assets/images/a3.png');
+            $('#dragRow8').attr('src', '/Content/assets/images/b3.png');
+            $('#dragRow13').attr('src', '/Content/assets/images/c3.png');
+            $('#dragRow18').attr('src', '/Content/assets/images/d3.png');
+            $('#dragRow23').attr('src', '/Content/assets/images/e3.png');
+
+            $('#dragRow4').attr('src', '/Content/assets/images/a4.png');
+            $('#dragRow9').attr('src', '/Content/assets/images/b4.png');
+            $('#dragRow14').attr('src', '/Content/assets/images/c4.png');
+            $('#dragRow19').attr('src', '/Content/assets/images/d4.png');
+            $('#dragRow24').attr('src', '/Content/assets/images/e4.png');
+
+
+            $('#dragRow5').attr('src', '/Content/assets/images/a5.png');
+            $('#dragRow10').attr('src', '/Content/assets/images/b5.png');
+            $('#dragRow15').attr('src', '/Content/assets/images/c5.png');
+            $('#dragRow20').attr('src', '/Content/assets/images/d5.png');
+            $('#dragRow25').attr('src', '/Content/assets/images/e5.png');
+
+
+            $('#dragRow1').attr('ondblclick', "myFunction('a1',1)");
+            $('#dragRow6').attr('ondblclick', "myFunction('b1',1)");
+            $('#dragRow11').attr('ondblclick', "myFunction('c1',1)");
+            $('#dragRow16').attr('ondblclick', "myFunction('d1',1)");
+            $('#dragRow21').attr('ondblclick', "myFunction('e1',1)");
+
+            $('#dragRow2').attr('ondblclick', "myFunction('a2',2)");
+            $('#dragRow7').attr('ondblclick', "myFunction('b2',2)");
+            $('#dragRow12').attr('ondblclick', "myFunction('c2',2)");
+            $('#dragRow17').attr('ondblclick', "myFunction('d2',2)");
+            $('#dragRow22').attr('ondblclick', "myFunction('e2',2)");
+
+            $('#dragRow3').attr('ondblclick', "myFunction('a3',3)");
+            $('#dragRow8').attr('ondblclick', "myFunction('b3',3)");
+            $('#dragRow13').attr('ondblclick', "myFunction('c3',3)");
+            $('#dragRow18').attr('ondblclick', "myFunction('d3',3)");
+            $('#dragRow23').attr('ondblclick', "myFunction('e3',3)");
+
+            $('#dragRow4').attr('ondblclick', "myFunction('a4',4)");
+            $('#dragRow9').attr('ondblclick', "myFunction('b4',4)");
+            $('#dragRow14').attr('ondblclick', "myFunction('c4',4)");
+            $('#dragRow19').attr('ondblclick', "myFunction('d4',4)");
+            $('#dragRow24').attr('ondblclick', "myFunction('e4',4)");
+
+            $('#dragRow5').attr('ondblclick', "myFunction('a5',5)");
+            $('#dragRow10').attr('ondblclick', "myFunction('b5',5)");
+            $('#dragRow15').attr('ondblclick', "myFunction('c5',5)");
+            $('#dragRow20').attr('ondblclick', "myFunction('d5',5)");
+            $('#dragRow25').attr('ondblclick', "myFunction('e5',5)");
+
+            /////onclick
+            $('#dragModalRow1').attr('onclick', "go123('a1',1)");
+            $('#dragModalRow6').attr('onclick', "go123('b1',1)");
+            $('#dragModalRow11').attr('onclick', "go123('c1',1)");
+            $('#dragModalRow16').attr('onclick', "go123('d1',1)");
+            $('#dragModalRow21').attr('onclick', "go123('e1',1)");
+
+            $('#dragModalRow2').attr('onclick', "go123('a2',2)");
+            $('#dragModalRow7').attr('onclick', "go123('b2',2)");
+            $('#dragModalRow12').attr('onclick', "go123('c2',2)");
+            $('#dragModalRow17').attr('onclick', "go123('d2',2)");
+            $('#dragModalRow22').attr('onclick', "go123('e2',2)");
+
+            $('#dragModalRow3').attr('onclick', "go123('a3',3)");
+            $('#dragModalRow8').attr('onclick', "go123('b3',3)");
+            $('#dragModalRow13').attr('onclick', "go123('c3',3)");
+            $('#dragModalRow18').attr('onclick', "go123('d3',3)");
+            $('#dragModalRow23').attr('onclick', "go123('e3',3)");
+
+            $('#dragModalRow4').attr('onclick', "go123('a4',4)");
+            $('#dragModalRow9').attr('onclick', "go123('b4',4)");
+            $('#dragModalRow14').attr('onclick', "go123('c4',4)");
+            $('#dragModalRow19').attr('onclick', "go123('d4',4)");
+            $('#dragModalRow24').attr('onclick', "go123('e4',4)");
+
+            $('#dragModalRow5').attr('onclick', "go123('a5',5)");
+            $('#dragModalRow10').attr('onclick', "go123('b5',5)");
+            $('#dragModalRow15').attr('onclick', "go123('c5',5)");
+            $('#dragModalRow20').attr('onclick', "go123('d5',5)");
+            $('#dragModalRow25').attr('onclick', "go123('e5',5)");
+
+        }
+        else if (k % 2 == 0) {
+            $('#dragRow1').attr('src', '/Content/assets/images/b1.png');
+            $('#dragRow6').attr('src', '/Content/assets/images/c1.png');
+            $('#dragRow11').attr('src', '/Content/assets/images/d1.png');
+            $('#dragRow16').attr('src', '/Content/assets/images/e1.png');
+            $('#dragRow21').attr('src', '/Content/assets/images/a1.png');
+
+            $('#dragRow2').attr('src', '/Content/assets/images/b2.png');
+            $('#dragRow7').attr('src', '/Content/assets/images/c2.png');
+            $('#dragRow12').attr('src', '/Content/assets/images/d2.png');
+            $('#dragRow17').attr('src', '/Content/assets/images/e2.png');
+            $('#dragRow22').attr('src', '/Content/assets/images/a2.png');
+
+            $('#dragRow3').attr('src', '/Content/assets/images/b3.png');
+            $('#dragRow8').attr('src', '/Content/assets/images/c3.png');
+            $('#dragRow13').attr('src', '/Content/assets/images/d3.png');
+            $('#dragRow18').attr('src', '/Content/assets/images/e3.png');
+            $('#dragRow23').attr('src', '/Content/assets/images/a3.png');
+
+            $('#dragRow4').attr('src', '/Content/assets/images/b4.png');
+            $('#dragRow9').attr('src', '/Content/assets/images/c4.png');
+            $('#dragRow14').attr('src', '/Content/assets/images/d4.png');
+            $('#dragRow19').attr('src', '/Content/assets/images/e4.png');
+            $('#dragRow24').attr('src', '/Content/assets/images/a4.png');
+
+
+            $('#dragRow5').attr('src', '/Content/assets/images/b5.png');
+            $('#dragRow10').attr('src', '/Content/assets/images/c5.png');
+            $('#dragRow15').attr('src', '/Content/assets/images/d5.png');
+            $('#dragRow20').attr('src', '/Content/assets/images/e5.png');
+            $('#dragRow25').attr('src', '/Content/assets/images/a5.png');
+
+
+            $('#dragRow1').attr('ondblclick', "myFunction('b1',1)");
+            $('#dragRow6').attr('ondblclick', "myFunction('c1',1)");
+            $('#dragRow11').attr('ondblclick', "myFunction('d1',1)");
+            $('#dragRow16').attr('ondblclick', "myFunction('e1',1)");
+            $('#dragRow21').attr('ondblclick', "myFunction('a1',1)");
+
+            $('#dragRow2').attr('ondblclick', "myFunction('b2',2)");
+            $('#dragRow7').attr('ondblclick', "myFunction('c2',2)");
+            $('#dragRow12').attr('ondblclick', "myFunction('d2',2)");
+            $('#dragRow17').attr('ondblclick', "myFunction('e2',2)");
+            $('#dragRow22').attr('ondblclick', "myFunction('a2',2)");
+
+            $('#dragRow3').attr('ondblclick', "myFunction('b3',3)");
+            $('#dragRow8').attr('ondblclick', "myFunction('c3',3)");
+            $('#dragRow13').attr('ondblclick', "myFunction('d3',3)");
+            $('#dragRow18').attr('ondblclick', "myFunction('e3',3)");
+            $('#dragRow23').attr('ondblclick', "myFunction('a3',3)");
+
+            $('#dragRow4').attr('ondblclick', "myFunction('b4',4)");
+            $('#dragRow9').attr('ondblclick', "myFunction('c4',4)");
+            $('#dragRow14').attr('ondblclick', "myFunction('d4',4)");
+            $('#dragRow19').attr('ondblclick', "myFunction('e4',4)");
+            $('#dragRow24').attr('ondblclick', "myFunction('a4',4)");
+
+
+            $('#dragRow5').attr('ondblclick', "myFunction('b5',5)");
+            $('#dragRow10').attr('ondblclick', "myFunction('c5',5)");
+            $('#dragRow15').attr('ondblclick', "myFunction('d5',5)");
+            $('#dragRow20').attr('ondblclick', "myFunction('e5',5)");
+            $('#dragRow25').attr('ondblclick', "myFunction('a5',5)");
+
+            //// modal click
+
+            $('#dragModalRow1').attr('onclick', "go123('b1',1)");
+            $('#dragModalRow6').attr('onclick', "go123('c1',1)");
+            $('#dragModalRow11').attr('onclick', "go123('d1',1)");
+            $('#dragModalRow16').attr('onclick', "go123('e1',1)");
+            $('#dragModalRow21').attr('onclick', "go123('a1',1)");
+
+            $('#dragModalRow2').attr('onclick', "go123('b2',2)");
+            $('#dragModalRow7').attr('onclick', "go123('c2',2)");
+            $('#dragModalRow12').attr('onclick', "go123('d2',2)");
+            $('#dragModalRow17').attr('onclick', "go123('e2',2)");
+            $('#dragModalRow22').attr('onclick', "go123('a2',2)");
+
+            $('#dragModalRow3').attr('onclick', "go123('b3',3)");
+            $('#dragModalRow8').attr('onclick', "go123('c3',3)");
+            $('#dragModalRow13').attr('onclick', "go123('d3',3)");
+            $('#dragModalRow18').attr('onclick', "go123('e3',3)");
+            $('#dragModalRow23').attr('onclick', "go123('a3',3)");
+
+            $('#dragModalRow4').attr('onclick', "go123('b4',4)");
+            $('#dragModalRow9').attr('onclick', "go123('c4',4)");
+            $('#dragModalRow14').attr('onclick', "go123('d4',4)");
+            $('#dragModalRow19').attr('onclick', "go123('e4',4)");
+            $('#dragModalRow24').attr('onclick', "go123('a4',4)");
+
+
+            $('#dragModalRow5').attr('onclick', "go123('b5',5)");
+            $('#dragModalRow10').attr('onclick', "go123('c5',5)");
+            $('#dragModalRow15').attr('onclick', "go123('d5',5)");
+            $('#dragModalRow20').attr('onclick', "go123('e5',5)");
+            $('#dragModalRow25').attr('onclick', "go123('a5',5)");
+
+        }
+
+        else {
+            $('#dragRow1').attr('src', '/Content/assets/images/c1.png');
+            $('#dragRow6').attr('src', '/Content/assets/images/d1.png');
+            $('#dragRow11').attr('src', '/Content/assets/images/e1.png');
+            $('#dragRow16').attr('src', '/Content/assets/images/a1.png');
+            $('#dragRow21').attr('src', '/Content/assets/images/b1.png');
+
+            $('#dragRow2').attr('src', '/Content/assets/images/c2.png');
+            $('#dragRow7').attr('src', '/Content/assets/images/d2.png');
+            $('#dragRow12').attr('src', '/Content/assets/images/e2.png');
+            $('#dragRow17').attr('src', '/Content/assets/images/a2.png');
+            $('#dragRow22').attr('src', '/Content/assets/images/b2.png');
+
+            $('#dragRow3').attr('src', '/Content/assets/images/c3.png');
+            $('#dragRow8').attr('src', '/Content/assets/images/d3.png');
+            $('#dragRow13').attr('src', '/Content/assets/images/e3.png');
+            $('#dragRow18').attr('src', '/Content/assets/images/a3.png');
+            $('#dragRow23').attr('src', '/Content/assets/images/b3.png');
+
+            $('#dragRow4').attr('src', '/Content/assets/images/c4.png');
+            $('#dragRow9').attr('src', '/Content/assets/images/d4.png');
+            $('#dragRow14').attr('src', '/Content/assets/images/e4.png');
+            $('#dragRow19').attr('src', '/Content/assets/images/a4.png');
+            $('#dragRow24').attr('src', '/Content/assets/images/b4.png');
+
+
+            $('#dragRow5').attr('src', '/Content/assets/images/c5.png');
+            $('#dragRow10').attr('src', '/Content/assets/images/d5.png');
+            $('#dragRow15').attr('src', '/Content/assets/images/e5.png');
+            $('#dragRow20').attr('src', '/Content/assets/images/a5.png');
+            $('#dragRow25').attr('src', '/Content/assets/images/b5.png');
+
+
+
+            $('#dragRow1').attr('ondblclick', "myFunction('c1',1)");
+            $('#dragRow6').attr('ondblclick', "myFunction('d1',1)");
+            $('#dragRow11').attr('ondblclick', "myFunction('e1',1)");
+            $('#dragRow16').attr('ondblclick', "myFunction('a1',1)");
+            $('#dragRow21').attr('ondblclick', "myFunction('b1',1)");
+
+            $('#dragRow2').attr('ondblclick', "myFunction('c2',2)");
+            $('#dragRow7').attr('ondblclick', "myFunction('d2',2)");
+            $('#dragRow12').attr('ondblclick', "myFunction('e2',2)");
+            $('#dragRow17').attr('ondblclick', "myFunction('a2',2)");
+            $('#dragRow22').attr('ondblclick', "myFunction('b2',2)");
+
+            $('#dragRow3').attr('ondblclick', "myFunction('c3',3)");
+            $('#dragRow8').attr('ondblclick', "myFunction('d3',3)");
+            $('#dragRow13').attr('ondblclick', "myFunction('e3',3)");
+            $('#dragRow18').attr('ondblclick', "myFunction('a3',3)");
+            $('#dragRow23').attr('ondblclick', "myFunction('b3',3)");
+
+            $('#dragRow4').attr('ondblclick', "myFunction('c4',4)");
+            $('#dragRow9').attr('ondblclick', "myFunction('d4',4)");
+            $('#dragRow14').attr('ondblclick', "myFunction('e4',4)");
+            $('#dragRow19').attr('ondblclick', "myFunction('a4',4)");
+            $('#dragRow24').attr('ondblclick', "myFunction('b4',4)");
+
+
+            $('#dragRow5').attr('ondblclick', "myFunction('c5',5)");
+            $('#dragRow10').attr('ondblclick', "myFunction('d5',5)");
+            $('#dragRow15').attr('ondblclick', "myFunction('e5',5)");
+            $('#dragRow20').attr('ondblclick', "myFunction('a5',5)");
+            $('#dragRow25').attr('ondblclick', "myFunction('b5',5)");
+
+
+
+            ///modal click
+
+            $('#dragModalRow1').attr('onclick', "go123('c1',1)");
+            $('#dragModalRow6').attr('onclick', "go123('d1',1)");
+            $('#dragModalRow11').attr('onclick', "go123('e1',1)");
+            $('#dragModalRow16').attr('onclick', "go123('a1',1)");
+            $('#dragModalRow21').attr('onclick', "go123('b1',1)");
+
+            $('#dragModalRow2').attr('onclick', "go123('c2',2)");
+            $('#dragModalRow7').attr('onclick', "go123('d2',2)");
+            $('#dragModalRow12').attr('onclick', "go123('e2',2)");
+            $('#dragModalRow17').attr('onclick', "go123('a2',2)");
+            $('#dragModalRow22').attr('onclick', "go123('b2',2)");
+
+            $('#dragModalRow3').attr('onclick', "go123('c3',3)");
+            $('#dragModalRow8').attr('onclick', "go123('d3',3)");
+            $('#dragModalRow13').attr('onclick', "go123('e3',3)");
+            $('#dragModalRow18').attr('onclick', "go123('a3',3)");
+            $('#dragModalRow23').attr('onclick', "go123('b3',3)");
+
+            $('#dragModalRow4').attr('onclick', "go123('c4',4)");
+            $('#dragModalRow9').attr('onclick', "go123('d4',4)");
+            $('#dragModalRow14').attr('onclick', "go123('e4',4)");
+            $('#dragModalRow19').attr('onclick', "go123('a4',4)");
+            $('#dragModalRow24').attr('onclick', "go123('b4',4)");
+
+
+            $('#dragModalRow5').attr('onclick', "go123('c5',5)");
+            $('#dragModalRow10').attr('onclick', "go123('d5',5)");
+            $('#dragModalRow15').attr('onclick', "go123('e5',5)");
+            $('#dragModalRow20').attr('onclick', "go123('a5',5)");
+            $('#dragModalRow25').attr('onclick', "go123('b5',5)");
+        }
+
+    }
+
+
+        setInterval(function () {
+
+           var to = '@Request.RequestContext.HttpContext.Session["UserId"]';
+
+            if (to != "") {
+                CheckUserActiveOrNot();
+
+            }
+
+        }, 60000);
+
+
+</script>
+
+@*Script Start*@
+
+
+

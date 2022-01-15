@@ -1,0 +1,117 @@
+﻿@using DRAGINWIN.Models
+@model RegistrationViewModel
+
+@{
+    ViewBag.Title = "Registration";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<div class="row justify-content-center">
+
+    <div class="col-xl-5 col-lg-6 col-md-6">
+
+        <div class="card o-hidden border-0 shadow-lg my-5">
+            <div class="card-body p-0">
+                <!-- Nested Row within Card Body -->
+                @using (Html.BeginForm(null, null, new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { @class = "form-horizontal", role = "form", style = "margin-top:20px;" }))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <div class="row justify-content-center">
+
+                        <div class="col-lg-12">
+                            <div class="p-5">
+                                <div class="text-center">
+                                  
+                                    <a href="/"><img src="~/Content/assets/images/logo.png" alt="Fjords" style="width:70%; height: 70px"></a>
+                                    <h1 class="h4 text-gray-900 mb-4">Create an Account!</h1>
+                                </div>
+
+                                <div class="form-group row">
+                                    <div class="col-sm-12 mb-3 mb-sm-0">
+                                        @Html.LabelFor(m => m.UserName, new { @class = "col-md-4 control-label" })
+
+                                        <div class="col-sm-12">
+                                            @Html.TextBoxFor(m => m.UserName, new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(m => m.UserName, "", new { @class = "text-danger" })
+
+                                        </div>
+                                    </div>
+
+                                </div>
+                                <div class="form-group">
+                                    @Html.LabelFor(m => m.Email, new { @class = "col-md-4 control-label" })
+
+                                    <div class="col-sm-12">
+                                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control" }) @ViewBag.unique
+                                        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+
+                                    </div>
+
+                                </div>
+                                <div class="form-group">
+                                    @Html.LabelFor(m => m.Password, new { @class = "col-md-6 control-label" })
+
+                                    <div class="col-sm-12">
+                                        @Html.PasswordFor(m => m.Password, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+
+                                    </div>
+
+                                </div>
+
+                                <div class="form-group">
+                                    @Html.LabelFor(m => m.RetypePassword, new { @class = "col-md-6 control-label" })
+
+                                    <div class="col-sm-12">
+                                        @Html.PasswordFor(m => m.RetypePassword, new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(m => m.RetypePassword, "", new { @class = "text-danger" })
+
+                                    </div>
+                                    <p id="Valid" style="color: deepskyblue"></p>
+                                </div>
+
+
+                                <button class="btn btn-primary btn-user btn-block"
+                                        type="submit">
+                                    Join
+                                </button>
+
+
+
+
+                                @*<div class="text-center">
+                                    <a href="/NicoAccount/ForgotPassword" class="small">Forgot Password?</a>
+                                </div>
+                                <div class="text-center">
+                                    <a href="/NicoAccount/Login" class="small">Already have an NicoAccount? Login!</a>
+
+                                </div>*@
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+ 
+
+<script>
+    $("#RetypePassword").keyup(function () {
+        var k = $("#Password").val();
+
+        debugger;
+        var Input = this.value;
+
+        if (k == Input) {
+            $("#Valid").html("Your password is matched");
+        }
+        else {
+            $("#Valid").html("Your password didn't matched");
+        }
+
+    });
+</script>

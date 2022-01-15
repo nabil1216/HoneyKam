@@ -1,0 +1,364 @@
+﻿
+@{
+    Layout = null;
+}
+﻿
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="shortcut icon" href="~/Images/log1452.jpg?v=2">
+
+
+
+
+    <!-- CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-giJF6kkoqNQ00vy+HMDP7azOuL0xtbfIcaT9wjKHr8RbDVddVHyTfAAsrekwKmP1" crossorigin="anonymous">
+    <link rel="stylesheet" href="~/Content/assets/css/style.css">
+
+    <!-- font -->
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap"
+          rel="stylesheet">
+
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js" integrity="sha512-AA1Bzp5Q0K1KanKKmvN/4d3IRKVlv9PYgwFPvm32nPO6QS8yH1HO7LbgB1pgiOxPtfeg5zEn2ba64MUcqJx6CA==" crossorigin="anonymous"></script>
+
+    <link rel="stylesheet" type="text/css" href="~/Content/assets/slick/slick/slick.css" />
+    <script src="https://code.jquery.com/jquery-3.2.1.min.js"></script>
+
+    <style>
+
+        html, body {
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            height: 100%
+        }
+
+        body {
+            min-height: 100%
+        }
+    </style>
+
+
+    <title>DragInWin…  Keep Playing!</title>
+
+
+
+</head>
+
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light" style="padding-top:-10px; margin-top:-25px">
+            <div class="container-fluid px-2">
+                <a class="advertise-now-btn" onclick="GotoAds()">
+                    <lottie-player src="https://assets4.lottiefiles.com/packages/lf20_lwxxzi5o.json"
+                                   background="transparent" speed="1" style="max-width: 70px; height: 50px;" loop autoplay>
+                    </lottie-player>
+
+                </a>
+                <a class="navbar-brand d-flex flex-column" href="/">
+                    <img src="~/Content/assets/images/logo.png" alt="logo">
+                    <!-- <small class="pt-1" style="font-size: 13px; text-transform: capitalize;">for education purpose only!</small> -->
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#navbarToggleranimation02" aria-controls="navbarToggleranimation02"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarToggleranimation02">
+                    <ul class="navbar-nav ml-auto mb-2 mb-lg-0">
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle dots" href="#" id="navbarDropdownMenuLink" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                ...
+                            </a>
+                            <ul class="dots-dropdown-menu dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+                                <li><a class="dropdown-item" href="/Advertise" id="Adsbutton" style="display: block;">Advertise</a></li>
+                                <li><a class="dropdown-item" href="#" id="Enterbutton" onclick="Enterpageclick()" style="display: none;">Enter</a></li>
+                                <li><a class="dropdown-item" href="/Help" id="helpbutton" style="display: none;">Help</a></li>
+                                <li><a class="dropdown-item" href="/Instructions" id="Instructionsbutton">Instructions</a></li>
+                                <li> <a class="dropdown-item" href="#" onclick="Joinpageclick()" id="Login11" style="display: none;">Join</a></li>
+
+
+                                <li><a class="dropdown-item" id="logoutbutton" href="~/NicoAccount/Logout" style="display: none;">LogOut</a></li>
+                                <li><a class="dropdown-item" href="/">Play</a></li>
+
+                            </ul>
+                        </li>
+                    </ul>
+                    <ul class="navbar-nav ml-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            @*<a class="nav-link login-btn" href="#" data-bs-toggle="modal" id="Login" style="display: none"
+                                data-bs-target="#loginModal">Join</a>*@
+                            <a class="nav-link login-btn" href="#" onclick="Joinpageclick()" id="Login" style="display: none;">Join</a>
+                        </li>
+                        <li class="nav-item">
+                            <a id="usersname"></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link profile-link" href="#" id="profilelog" style="display: none">
+
+                                <img src="~/Content/assets/images/profile.jpg" alt="" class="rounded-circle Propic">
+
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+
+
+    <div class="bd-content" style="padding: 5%">
+
+        @*<h1>Privacy</h1>
+        <p>The above example creates three equal-width columns across all devices and viewports using our predefined grid classes. Those columns are centered in the page with the parent <code>.container</code>.</p>
+        <h2 id="how-it-works">How it works<a class="anchorjs-link " aria-label="Anchor" data-anchorjs-icon="#" href="#how-it-works" style="padding-left: 0.375em;"></a></h2>
+        <p>Breaking it down, here’s how the grid system comes together:</p>
+        <ul>
+            <li>
+                <p><strong>Our grid supports <a href="/docs/5.0/layout/breakpoints/">six responsive breakpoints</a>.</strong>  Breakpoints are based on <code>min-width</code> media queries, meaning they affect that breakpoint and all those above it (e.g., <code>.col-sm-4</code> applies to <code>sm</code>, <code>md</code>, <code>lg</code>, <code>xl</code>, and <code>xxl</code>). This means you can control container and column sizing and behavior by each breakpoint.</p>
+            </li>
+            <li>
+                <p><strong>Containers center and horizontally pad your content.</strong> Use <code>.container</code> for a responsive pixel width, <code>.container-fluid</code> for <code>width: 100%</code> across all viewports and devices, or a responsive container (e.g., <code>.container-md</code>) for a combination of fluid and pixel widths.</p>
+            </li>
+            <li>
+                <p><strong>Rows are wrappers for columns.</strong> Each column has horizontal <code>padding</code> (called a gutter) for controlling the space between them. This <code>padding</code> is then counteracted on the rows with negative margins to ensure the content in your columns is visually aligned down the left side. Rows also support modifier classes to <a href="#row-columns">uniformly apply column sizing</a> and <a href="/docs/5.0/layout/gutters/">gutter classes</a> to change the spacing of your content.</p>
+            </li>
+            <li>
+                <p><strong>Columns are incredibly flexible.</strong> There are 12 template columns available per row, allowing you to create different combinations of elements that span any number of columns. Column classes indicate the number of template columns to span (e.g., <code>col-4</code> spans four). <code>width</code>s are set in percentages so you always have the same relative sizing.</p>
+            </li>
+            <li>
+                <p><strong>Gutters are also responsive and customizable.</strong> <a href="/docs/5.0/layout/gutters/">Gutter classes are available</a> across all breakpoints, with all the same sizes as our <a href="/docs/5.0/utilities/spacing/">margin and padding spacing</a>. Change horizontal gutters with <code>.gx-*</code> classes, vertical gutters with <code>.gy-*</code>, or all gutters with <code>.g-*</code> classes. <code>.g-0</code> is also available to remove gutters.</p>
+            </li>
+            <li>
+                <p><strong>Sass variables, maps, and mixins power the grid.</strong> If you don’t want to use the predefined grid classes in Bootstrap, you can use our <a href="#sass">grid’s source Sass</a> to create your own with more semantic markup. We also include some CSS custom properties to consume these Sass variables for even greater flexibility for you.</p>
+            </li>
+        </ul>*@
+        <h3>General Policies and Terms of Use</h3>
+        <h5>Privacy Policy last updated: 8/8/2021.</h5>
+
+        <p>
+            My Company: DragInWin.com (&quot;us&quot;, &quot;we&quot;, or &quot;our&quot;) operates https://DragInWin.com/ the “Site and or Page&quot;. This
+            page informs you of our policies regarding the collection, use and disclosure of Personal Information we receive from
+            users of the Site. We use your Personal Information only for providing and improving the Site. By using the Site, you
+            agree to the collection and use of information in accordance with this policy.
+        </p>
+        <p>
+            Information Collection And Use: While using our Site, we may ask you to provide us with certain personally
+            identifiable information that can be used to contact or identify you. Personally identifiable information may include,
+            but is not limited to your name (&quot;Personal Information&quot;).
+        </p>
+        <p>
+            Log Data: Like many site operators, we collect information that your browser sends whenever you visit our Site (&quot;Log
+            Data&quot;). This Log Data may include information such as your computer&#39;s Internet Protocol (&quot;IP&quot;) address, browser
+            type, browser version, the pages of our Site that you visit, the time and date of your visit, the time spent on those
+            pages and other statistics. In addition, we may use third party services such as Google Analytics that collect, monitor
+            and analyze this ... The Log Data section is for businesses that use analytics or tracking services in websites or apps,
+            like Google Analytics. For the full disclosure section, create your own Privacy Policy.
+        </p>
+        <p>
+            Communications: We may use your Personal Information to contact you with newsletters, marketing or promotional
+            materials and other information that ... The Communications section is for businesses that may contact users via
+            email (email newsletters) or other methods. For the full disclosure section, create your own Privacy Policy.
+            Cookies: Cookies are files with small amount of data, which may include an anonymous unique identifier. Cookies
+            are sent to your browser from a web site and stored on your computer&#39;s hard drive. Like many sites, we use
+            &quot;cookies&quot; to collect information. You can instruct your browser to refuse all cookies or to indicate when a cookie is
+            being sent. However, if you do not accept cookies, you may not be able to use some portions of our Site.
+            Security: The security of your Personal Information is important to us, but remember that no method of
+            transmission over the Internet, or method of electronic storage, is 100% secure. While we strive to use commercially
+            acceptable means to protect your Personal Information, we cannot guarantee its absolute security.
+        </p>
+        <p>
+            Changes To This Privacy Policy: This Privacy Policy is effective as of tonight and will remain in effect except with
+            respect to any changes in its provisions in the future, which will be in effect immediately after being posted on this
+            page. We reserve the right to update or change our Privacy Policy at any time and you should check this Privacy
+            Policy periodically. Your continued use of the Service after we post any modifications to the Privacy Policy on this
+            page will constitute your acknowledgment of the modifications and your consent to abide and be bound by the
+            modified Privacy Policy. If we make any material changes to this Privacy Policy, we will notify you either through the
+            email address you have provided us, or by placing a prominent notice on our website.
+
+
+        </p>
+        <p> Contact Us: If you have any questions about this Privacy Policy, please <a class="small" href="mailto:DragInWin@gmail.com">
+    contact us.</a>
+    @*@Html.Raw("@")<a class="small" href="mailto:DragInWin@gmail.com">DragInWin@gmail.com.</a>*@
+</p>
+       
+
+
+    </div>
+
+
+    <footer class="mt-3">
+        <p>
+            Created with <img src="~/Content/assets/images/heart.png" width="20" alt=""> by DragInWin.com since 2021 for purpose of
+            education only.
+        </p>
+    </footer>
+
+</body>
+</html>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-ygbV9kiqUc6oa4msXn9868pTtWMgiQaeYH7/t7LECLbyPA2x65Kgf80OJFdroafW"
+        crossorigin="anonymous"></script>
+<script type="text/javascript" src="~/Content/assets/slick/slick/slick.min.js"></script>
+
+<script src="~/Content/dist/js/Lottie.js"></script>
+
+
+<script src="~/Scripts/jquery.signalR-2.4.2.min.js"></script>
+
+<script src="~/signalr/hubs"></script>
+
+<script>
+    function GotoAds() {
+
+
+        var linked = "/Advertise";
+
+        // window.location.href = linked;
+        window.open(linked, '_blank');
+    }
+    function Enterpageclick() {
+
+        localStorage.setItem("ClickfromHelp", "Enter");
+        window.location.href = "/";
+    }
+    function Joinpageclick() {
+        localStorage.setItem("ClickfromHelp", "Join");
+        window.location.href = "/";
+
+    }
+        $(document).ready(function () {
+
+               //
+
+              var click = localStorage.getItem("ClickfromHelp");
+
+              if (click == "Enter") {
+                  $('#loginModal').modal('show');
+                  localStorage.removeItem("ClickfromHelp");
+
+                  EnterClick();
+              }
+              else if (click == "Join") {
+                  $('#loginModal').modal('show');
+                  localStorage.removeItem("ClickfromHelp");
+
+                  JoinClick();
+              }
+
+
+             //   newvideo();
+
+                setTimeout(function () {
+
+
+                    var Id = $('.slick-active').attr('id');
+
+                    if ( typeof Id != "undefined") {
+                        var oldSrc = $("#" + Id).attr("src"); //Get the src of the iframe
+                        var newSrc = oldSrc.replace('autoplay=false', 'autoplay=true'); //Replace "autoplay=1" by "autoplay=0"
+
+                        newSrc = newSrc.replace('muted=false', 'muted=true');
+                        newSrc = newSrc.replace('mute=0', 'mute=1');
+
+
+                        $("#" + Id).attr("src", newSrc);
+                    }
+
+
+
+                    $("#PlayBoard").show();
+                    $("#PlayBoard12").hide();
+                    $("#PlayBoardDrag12").hide();
+
+
+                    var to = '@Request.RequestContext.HttpContext.Session["UserId"]';
+                    var ttt = '@Request.RequestContext.HttpContext.Session["UserId"]';
+                     var IsNull = '@Session["CallType"]' != null;
+
+
+                    var timestamp = new Date().getTime();
+
+                    var uurl = window.location.origin + "/Images/ProfileImage/" + to + ".jpeg?" + timestamp;
+
+                    $(".Propic").attr("src", uurl);
+
+                    if (to != "") {
+
+                        //fetch(uurl, { method: 'HEAD' })
+                        //    .then(res => {
+                        //        if (res.ok) {
+                        //        }
+                        //    }).catch(err => console.log('Error:', err));
+
+                        var name = '@Request.RequestContext.HttpContext.Session["UserName"]';
+
+                        var linked = "/" + name;
+                        var Channellinked = "/Channel/" + name;
+
+                   //   var st=  window.location.href.match(/^.*\//)+ name;
+
+                        $("#profilelog").attr("href", linked);
+                        $("#usersname").attr("href", Channellinked);
+
+
+                        $("#profile").show();
+                        $("#registration").hide();
+                        $("#loginButton").hide();
+                        $("#logoutbutton").show();
+                        $("#Adsbutton").show();
+                        $("#profilelog").show();
+                        $("#Login").hide();
+                     
+                        $("#usersname").text(name);
+                        $("#helpbutton").hide();
+                        $("#Enterbutton").hide();
+                        $("#Login11").hide();
+
+
+
+                    }
+                    else {
+                        $("#profile").hide();
+                        $("#registration").show();
+                        $("#loginButton").show();
+                        $("#logoutbutton").hide();
+                        $("#helpbutton").show();
+                        $("#profilelog").hide();
+                        $("#Login").show();
+                        $("#Login11").show();
+
+                        $("#Enterbutton").show();
+
+
+
+                    }
+
+                GetallChat();
+
+                }, 500);
+
+                  });
+
+
+
+</script>

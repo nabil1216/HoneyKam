@@ -1,0 +1,120 @@
+﻿@model DRAGINWIN.Models.VideosModel
+
+@{
+    ViewBag.Title = "Videos";
+    Layout = "~/Views/Shared/_MainLayout.cshtml";
+}
+
+<div class="content-page">
+    <!-- Start content -->
+    <div class="content">
+        <div class="container-fluid">
+
+            <div class="row">
+
+
+                <div style="text-align: center; width: 100%;">
+                    <iframe style="height: 200px; width: 50%;" src="https://www.youtube.com/embed/zpOULjyy-n8?rel=0"></iframe>
+                    @*<iframe class="embed-responsive-item" src="..."></iframe>*@
+                </div>
+
+            </div><!-- end row -->
+            @using (Html.BeginForm("Videos", "User", new { ReturnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { @class = "form-horizontal", role = "form", style = "margin-top:20px;" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="row">
+                    <div class="container-fluid">
+                        <div class="form-group row">
+                            <label for="example-text-input" class="col-sm-2 col-form-label">Upload Link</label>
+                            <div class="col-sm-6">
+                                @Html.EditorFor(model => model.Link, new { htmlAttributes = new { @class = "form-control" } })
+                                @Html.ValidationMessageFor(model => model.Link, "", new { @class = "text-danger" })
+                            </div>
+
+                            @*<div class="col-sm-6">
+                                    <input class="form-control" type="text" value="" id="example-text-input">
+
+                                </div>*@
+                            <div class="col-sm-2">
+                               @* <input type="submit" value="Upload" class="btn btn-default" />*@
+                                <button class="btn btn-primary btn-user btn-block"
+                                        type="submit">
+                                    Upload
+                                </button>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+
+            }
+
+
+            <div class="row">
+                <div class="container-fluid">
+
+                    <!-- Page Heading -->
+                    @*<h1 class="h3 mb-2 text-gray-800">Play History</h1>*@
+
+                    <!-- DataTales Example -->
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">History</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                                    <thead>
+                                        <tr>
+                                            <th>SL</th>
+                                            <th>User Name</th>
+                                            <th>Status</th>
+                                            <th>Date</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tfoot>
+                                        <tr>
+                                            <th>SL</th>
+                                            <th>User Name</th>
+                                            <th>Status</th>
+                                            <th>Date</th>
+
+                                        </tr>
+                                    </tfoot>
+                                    <tbody>
+
+                                        <tr>
+                                            <td>PlayId</td>
+                                            <td>UserName</td>
+                                            <td>Status</td>
+                                            <td>CreateDate</td>
+
+
+                                        </tr>
+
+
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div><!-- end row -->
+            <!-- end row -->
+            <!-- end row -->
+        </div><!-- container-fluid -->
+    </div><!-- content -->
+    <footer class="footer">
+        ©  2020 Draginwin - <span class="d-none d-sm-inline-block">
+            Crafted with <i class="mdi mdi-heart text-danger"></i> by Draginwin
+        </span>.
+
+    </footer>
+</div>
+
+
