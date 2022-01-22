@@ -130,6 +130,13 @@
             width: 0em;
            
         }
+        .after_modal_appended {
+            position: relative;
+        }
+
+        .modal, .modal-backdrop {
+            position: absolute !important;
+        }
     </style>
 
 
@@ -270,7 +277,7 @@
 
 
 
-            <div class="col-md-7">
+            <div class="col-md-7" id="GameDiv">
                 <div class="photo-area">
 
                     <div class="top-row custom-modal1" id="PlayBoard12">
@@ -715,8 +722,8 @@
 
 
                     <div class="top-row custom-modal" id="PlayBoard" style="display: none">
-                        
-                     
+
+
 
 
                     </div>
@@ -729,6 +736,136 @@
                         <div class="img-box" id="divplay5" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
                     </div>
                 </div>
+
+
+
+                <!-- login modals-->
+                <div class="modal fade" id="FailedModal" tabindex="-1" aria-labelledby="FailedModal" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+
+                            <div class="modal-body px-4">
+
+                                <div class="tab-content" id="FailedModala">
+
+
+                                    <div class="mb-2" style="text-align: center">
+                                        <p>
+                                            <h3>Apologies Mate...</h3><br />
+                                            @*<h5>Seems your Email and/or Password didn’t match.</h5>*@
+                                            <h5>Email/Password didn’t match.</h5>
+
+                                        </p>
+                                    </div>
+
+                                    <div class="mb-2">
+                                        <a href="/Help">Forgot Password?</a>
+
+                                        <button type="button" data-bs-target="#loginModal" data-bs-toggle="modal" data-bs-dismiss="modal"
+                                                style="float: right; margin-bottom: 30px" class="btn btn-secondary text-center">
+                                            OK
+                                        </button>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Login Modal -->
+                <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header px-4 " style="padding-bottom: 5px">
+                                <h5 class="modal-title text-center w-100" id="loginModalLabel">
+                                    <img width="130" src="~/Content/assets/images/logo.png" alt="logo">
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div style="align-self: center;">
+
+                                <h5 style="padding-right: 15px">Keep Playing!</h5>
+                            </div>
+
+                            <div class="modal-body px-4">
+
+                                <ul class="nav nav-tabs" id="myTab" role="tablist">
+                                    <li class="nav-item" role="presentation">
+                                        <a class="nav-link" id="login-tab" data-bs-toggle="tab" role="tab" onclick="EnterClick()"
+                                           aria-controls="home" aria-selected="true">Enter</a>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <a class="nav-link active" id="register-tab" data-bs-toggle="tab" role="tab" onclick="JoinClick()"
+                                           aria-controls="profile" aria-selected="false">Join</a>
+                                    </li>
+                                </ul>
+                                <div class="tab-content" id="myTabContent">
+                                    <div class="tab-pane fade show py-4" id="Login1" role="tabpanel"
+                                         aria-labelledby="login-tab">
+                                        <form>
+                                            <div class="mb-2">
+                                                <label for="username" class="form-label">Email</label>
+                                                <input type="email" class="form-control" id="UserName" aria-describedby="emailHelp">
+                                            </div>
+                                            <div class="mb-2" style="position: relative;">
+
+                                                <label for="password" class="form-label">Password</label>
+
+                                                <input id="password" type="password" class="form-control" name="password">
+                                                <span toggle="#password" class="fa fa-fw fa-eye field-icon toggle-password"></span>
+
+                                                @*<label for="password" class="form-label">Password</label>
+                                        <input type="password" class="form-control" id="password">*@
+
+                                                @*<i class="bi bi-eye-slash toggle-password" id="togglePassword"></i>*@
+                                                @*<span toggle="#password-field" class="fa fa-fw field-icon toggle-password"></span>*@
+                                            </div>
+                                            <div class="mb-2">
+                                                <a href="/Help">Forgot Password?</a>
+                                            </div>
+
+                                            <button type="button" class="btn btn-secondary w-100 text-center" id="EnterloginTab" onclick="LoginSubmit()">Enter</button>
+                                        </form>
+                                    </div>
+                                    <div class="tab-pane fade show active py-4" id="register" role="tabpanel" aria-labelledby="register-tab">
+                                        <form>
+                                            <div class="mb-2">
+                                                <label for="email" class="form-label">Email</label>
+                                                <input type="email" class="form-control" id="Email" required>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label for="username1" class="form-label">UserName</label>
+                                                <input type="text" class="form-control" id="UserName1" required>
+
+                                            </div>
+                                            <div class="mb-2" style="position: relative;">
+                                                <label for="password1" class="form-label">Password</label>
+                                                <input type="password" class="form-control" id="Password1" required>
+                                                <span toggle="#Password1" class="fa fa-fw fa-eye field-icon toggle-password1"></span>
+
+                                            </div>
+                                            <div class="mb-2" style="position: relative;">
+                                                <label for="confirmPassword" class="form-label">Password Retype</label>
+                                                <input type="password" class="form-control" id="RetypePassword" required>
+                                                <span toggle="#RetypePassword" class="fa fa-fw fa-eye field-icon toggle-password2"></span>
+
+                                                <span id="Valid" style="color: deepskyblue"></span>
+                                            </div>
+
+                                            <div id="passwordHelpBlock" class="form-text mb-3">
+                                                By clicking Join, you are indicating that you have read and acknowledge our <a href="/Privacy" target="_blank"> General Policies and Terms of Use.</a>.
+
+                                            </div>
+                                            <button type="button" class="btn btn-secondary w-100 text-center" onclick="RegisterUser()">Join</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
     </section>
@@ -749,131 +886,7 @@
     <!-- Modal -->
     
 
-    <div class="modal fade" id="FailedModal" tabindex="-1" aria-labelledby="FailedModal" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-
-                <div class="modal-body px-4">
-
-                    <div class="tab-content" id="FailedModala">
-                      
-
-                            <div class="mb-2" style="text-align: center">
-                                <p>
-                                    <h3>Apologies Mate...</h3><br />
-                                    @*<h5>Seems your Email and/or Password didn’t match.</h5>*@
-                                    <h5>Email/Password didn’t match.</h5>
-
-                                </p>
-                            </div>
-
-                            <div class="mb-2">
-                                <a href="/Help">Forgot Password?</a>
-                              
-                                <button type="button" data-bs-target="#loginModal" data-bs-toggle="modal" data-bs-dismiss="modal"
-                                        style="float: right; margin-bottom: 30px" class="btn btn-secondary text-center">
-                                    OK
-                                </button>
-
-                            </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Login Modal -->
-    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header px-4 " style="padding-bottom: 5px">
-                    <h5 class="modal-title text-center w-100" id="loginModalLabel">
-                        <img width="130" src="~/Content/assets/images/logo.png" alt="logo">
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div style="align-self: center;">
-
-                    <h5 style="padding-right: 15px">Keep Playing!</h5>
-                </div>
-
-                <div class="modal-body px-4">
-
-                    <ul class="nav nav-tabs" id="myTab" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <a class="nav-link" id="login-tab" data-bs-toggle="tab" role="tab" onclick="EnterClick()"
-                               aria-controls="home" aria-selected="true">Enter</a>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <a class="nav-link active" id="register-tab" data-bs-toggle="tab" role="tab" onclick="JoinClick()"
-                               aria-controls="profile" aria-selected="false">Join</a>
-                        </li>
-                    </ul>
-                    <div class="tab-content" id="myTabContent">
-                        <div class="tab-pane fade show py-4" id="Login1" role="tabpanel"
-                             aria-labelledby="login-tab">
-                            <form>
-                                <div class="mb-2">
-                                    <label for="username" class="form-label">Email</label>
-                                    <input type="email" class="form-control" id="UserName" aria-describedby="emailHelp">
-                                </div>
-                                <div class="mb-2" style="position: relative;">
-
-                                    <label for="password" class="form-label">Password</label>
-
-                                    <input id="password" type="password" class="form-control" name="password">
-                                    <span toggle="#password" class="fa fa-fw fa-eye field-icon toggle-password"></span>
-
-                                    @*<label for="password" class="form-label">Password</label>
-                                        <input type="password" class="form-control" id="password">*@
-
-                                    @*<i class="bi bi-eye-slash toggle-password" id="togglePassword"></i>*@
-                                    @*<span toggle="#password-field" class="fa fa-fw field-icon toggle-password"></span>*@
-                                </div>
-                                <div class="mb-2">
-                                    <a href="/Help">Forgot Password?</a>
-                                </div>
-
-                                <button type="button" class="btn btn-secondary w-100 text-center" id="EnterloginTab" onclick="LoginSubmit()">Enter</button>
-                            </form>
-                        </div>
-                        <div class="tab-pane fade show active py-4" id="register" role="tabpanel" aria-labelledby="register-tab">
-                            <form>
-                                <div class="mb-2">
-                                    <label for="email" class="form-label">Email</label>
-                                    <input type="email" class="form-control" id="Email" required>
-                                </div>
-                                <div class="mb-2">
-                                    <label for="username1" class="form-label">UserName</label>
-                                    <input type="text" class="form-control" id="UserName1" required>
-
-                                </div>
-                                <div class="mb-2" style="position: relative;">
-                                    <label for="password1" class="form-label">Password</label>
-                                    <input type="password" class="form-control" id="Password1" required>
-                                    <span toggle="#Password1" class="fa fa-fw fa-eye field-icon toggle-password1"></span>
-
-                                </div>
-                                <div class="mb-2" style="position: relative;">
-                                    <label for="confirmPassword" class="form-label">Password Retype</label>
-                                    <input type="password" class="form-control" id="RetypePassword" required>
-                                    <span toggle="#RetypePassword" class="fa fa-fw fa-eye field-icon toggle-password2"></span>
-
-                                    <span id="Valid" style="color: deepskyblue"></span>
-                                </div>
-                               
-                                <div id="passwordHelpBlock" class="form-text mb-3">
-                                    By clicking Join, you are indicating that you have read and acknowledge our <a href="/Privacy" target="_blank"> General Policies and Terms of Use.</a>.
-
-                                </div>
-                                <button type="button" class="btn btn-secondary w-100 text-center" onclick="RegisterUser()">Join</button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    
 
 
 
@@ -1073,14 +1086,29 @@
 
     function enterclickfrom() {
 
-            $('#loginModal').modal('show');
+        loginModalShow();
             EnterClick();
     }
 
     function joinclickfrom() {
 
-        $('#loginModal').modal('show');
+        loginModalShow();
         JoinClick();
+    }
+
+    function loginModalShow() {
+
+        $('#loginModal').modal('show');
+
+        $("#GameDiv").addClass("after_modal_appended");
+
+        //appending modal background inside the blue div
+        $('.modal-backdrop').appendTo('#GameDiv');
+
+        //remove the padding right and modal-open class from the body tag which bootstrap adds when a modal is shown
+
+        $('body').removeClass("modal-open")
+        $('body').css("padding-right", "");
     }
 
 
@@ -1430,13 +1458,13 @@
                         var click = localStorage.getItem("ClickfromHelp");
 
                         if (click == "Enter") {
-                            $('#loginModal').modal('show');
+                            loginModalShow();
                             localStorage.removeItem("ClickfromHelp");
 
                             EnterClick();
                         }
                         else if (click == "Join") {
-                            $('#loginModal').modal('show');
+                            loginModalShow();
                             localStorage.removeItem("ClickfromHelp");
 
                             JoinClick();
@@ -2599,7 +2627,7 @@
                            }).then((value) => {
                                //RefreshFullPage();
                                 //location.reload();
-                               $('#loginModal').modal('show');
+                               loginModalShow();
 
                             });
                         }
@@ -2618,7 +2646,7 @@
                             }).then((value) => {
                                 //RefreshFullPage();
                                 // location.reload();
-                                $('#loginModal').modal('show');
+                                loginModalShow();
 
                              });
                         }
