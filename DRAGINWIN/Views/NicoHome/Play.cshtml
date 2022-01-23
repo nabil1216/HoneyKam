@@ -240,15 +240,15 @@
                 <div class="video-area">
                     <div class="video single-item">
                         @*<div class="slider-item">
-                                <iframe src="https://www.youtube.com/embed/ZulwKDO-6B4" frameborder="0"
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                        allowfullscreen></iframe>
-                            </div>
-                            <div class="slider-item">
-                                <iframe src="https://www.youtube.com/embed/ZulwKDO-6B4" frameborder="0"
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                        allowfullscreen></iframe>
-                            </div>*@
+                <iframe src="https://www.youtube.com/embed/ZulwKDO-6B4" frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen></iframe>
+            </div>
+            <div class="slider-item">
+                <iframe src="https://www.youtube.com/embed/ZulwKDO-6B4" frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen></iframe>
+            </div>*@
 
                         @foreach (var p in video.Take(6))
                         {
@@ -274,10 +274,18 @@
                         }
 
                     </div>
+                    <div style="display:inline-flex;position:relative;width:100%">
+                        <img src="~/Images/logo/facebook.png" style="height:25px;width:auto;padding:3px">
+                        <img src="~/Images/logo/instagram.png" style="height: 25px; width: auto; padding: 3px">
+                        <img src="~/Images/logo/twitter.png" style="height: 25px; width: auto; padding: 3px">
+                        <img src="~/Images/logo/youtube.png" style="height: 25px; width: auto; padding: 3px">
+                        <img src="~/Images/logo/twitch.png" style="height: 25px; width: auto; padding: 3px">
+                    </div>
                     <div class="comments" id="allchat" style="margin-top: 30px;">
                         <ul id="newmessage" style="overflow-y: scroll">
                         </ul>
                     </div>
+
                     <div class="massege-area">
                         @if (Session["UserId"] != null)
                         {
@@ -1164,6 +1172,11 @@
         loginModalShow();
             EnterClick();
     }
+    function moreclickfrom() {
+
+        loginModalShow();
+        MoreClick();
+    }
 
     function joinclickfrom() {
 
@@ -1549,7 +1562,7 @@
                             JoinClick();
                         }
                         else {
-                            enterclickfrom();
+                            moreclickfrom();
                         }
 
 
@@ -1571,7 +1584,7 @@
 
 
         var html = `<div class="overly-row success-row modal product-modal px-3" id="custommainmodal">
-                            <div class="modal-content">
+                            <div class="modal-content dynamicModal">
                                 <div class="modal-body">
                                     <h3>Product Title:</h3>
                                     <div class="video-content">
