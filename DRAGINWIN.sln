@@ -15,6 +15,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DRAGINWIN.Service", "DRAGIN
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DRAGINWIN.API", "DRAGINWIN.API\DRAGINWIN.API.csproj", "{AFE5850C-B59F-4C08-8DE4-EB664AD2FB18}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DRAGINWIN.WEB", "DRAGINWIN.WEB\DRAGINWIN.WEB.csproj", "{F7E37048-7821-4B83-878F-3009B01CC3B7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -45,6 +47,10 @@ Global
 		{AFE5850C-B59F-4C08-8DE4-EB664AD2FB18}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{AFE5850C-B59F-4C08-8DE4-EB664AD2FB18}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{AFE5850C-B59F-4C08-8DE4-EB664AD2FB18}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F7E37048-7821-4B83-878F-3009B01CC3B7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F7E37048-7821-4B83-878F-3009B01CC3B7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F7E37048-7821-4B83-878F-3009B01CC3B7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F7E37048-7821-4B83-878F-3009B01CC3B7}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
