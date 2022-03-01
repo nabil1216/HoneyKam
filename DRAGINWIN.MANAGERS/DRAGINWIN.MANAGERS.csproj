@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net5.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DRAGINWIN.ENTITIES\DRAGINWIN.ENTITIES.csproj" />
+    <ProjectReference Include="..\DRAGINWIN.GATEWAY\DRAGINWIN.GATEWAY.csproj" />
+  </ItemGroup>
+
+</Project>

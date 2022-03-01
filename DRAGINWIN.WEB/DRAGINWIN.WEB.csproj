@@ -9,7 +9,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\DRAGINWIN.Manager\DRAGINWIN.Manager.csproj" />
+    <ProjectReference Include="..\DRAGINWIN.ENTITIES\DRAGINWIN.ENTITIES.csproj" />
+    <ProjectReference Include="..\DRAGINWIN.Entity\DRAGINWIN.Entity.csproj" />
+    <ProjectReference Include="..\DRAGINWIN.MANAGERS\DRAGINWIN.MANAGERS.csproj" />
     <ProjectReference Include="..\DRAGINWIN.Service\DRAGINWIN.Service.csproj" />
   </ItemGroup>
 

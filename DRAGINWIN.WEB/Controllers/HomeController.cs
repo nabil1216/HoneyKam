@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using DRAGINWIN.MANAGERS;
 
 namespace DRAGINWIN.WEB.Controllers
 {
@@ -18,8 +19,10 @@ namespace DRAGINWIN.WEB.Controllers
         public IPlayManager _playManager;
         public VideoManager _videoManager;
         public IAdvertisementManager _advertisementManager;
-
         
+        ChatManager _chatManager= new ChatManager();
+        UserManager _userManager=new UserManager();
+
         public HomeController(IUserManager userService, IPlayManager playManager, VideoManager videoManager, IAdvertisementManager advertisementManager, ILogger<HomeController> logger)
         {
             _userService = userService;
@@ -31,9 +34,11 @@ namespace DRAGINWIN.WEB.Controllers
 
         public IActionResult Index()
         {
-            var chats = _playManager.GetAllChat();
+            //var chats = _playManager.GetAllChat();
+            var chats = _chatManager.GetAllChat();
 
-            var users = _userService.GetAllUser();
+            //var users = _userService.GetAllUser();
+            var users = _userManager.GetAllUser();
 
             var ChatList = (from user in users
                             join chat in chats
