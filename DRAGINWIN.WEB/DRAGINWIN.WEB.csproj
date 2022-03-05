@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net5.0</TargetFramework>
@@ -10,9 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DRAGINWIN.ENTITIES\DRAGINWIN.ENTITIES.csproj" />
-    <ProjectReference Include="..\DRAGINWIN.Entity\DRAGINWIN.Entity.csproj" />
     <ProjectReference Include="..\DRAGINWIN.MANAGERS\DRAGINWIN.MANAGERS.csproj" />
-    <ProjectReference Include="..\DRAGINWIN.Service\DRAGINWIN.Service.csproj" />
   </ItemGroup>
 
 </Project>

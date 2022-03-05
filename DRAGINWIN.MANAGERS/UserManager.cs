@@ -4,15 +4,18 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using DRAGINWIN.ENTITIES;
+using DRAGINWIN.GATEWAY;
 
 namespace DRAGINWIN.MANAGERS
 {
   public  class UserManager
     {
-        public List<User> GetAllChat()
+        UserGateway _userGateway = new UserGateway();
+
+        public List<User> GetAllUser()
         {
 
-            List<User> chats = _chatGateway.GetAllChat();
+            List<User> chats = _userGateway.GetAllUser();
 
             return chats;
         }

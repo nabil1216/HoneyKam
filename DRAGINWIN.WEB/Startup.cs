@@ -1,5 +1,3 @@
-using DRAGINWIN.Manager;
-using DRAGINWIN.Service;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.HttpsPolicy;
@@ -31,11 +29,6 @@ namespace DRAGINWIN.WEB
                 options.IdleTimeout = TimeSpan.FromMinutes(30);//You can set Time   
             });
 
-            
-            services.AddTransient<IUserManager, UserService>();
-            services.AddTransient<IPlayManager, PlayService>();
-            services.AddTransient<VideoManager, VideoService>();
-            services.AddTransient<IAdvertisementManager, AdvertisementService>();
             services.AddMvc();
         }
 

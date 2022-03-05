@@ -1,6 +1,4 @@
-﻿using DRAGINWIN.Entity;
-using DRAGINWIN.Manager;
-using DRAGINWIN.WEB.Models;
+﻿using DRAGINWIN.WEB.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -9,26 +7,23 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using DRAGINWIN.MANAGERS;
+using DRAGINWIN.ENTITIES;
 
 namespace DRAGINWIN.WEB.Controllers
 {
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
-        public IUserManager _userService;
-        public IPlayManager _playManager;
-        public VideoManager _videoManager;
-        public IAdvertisementManager _advertisementManager;
+        //public IUserManager _userService;
+        //public IPlayManager _playManager;
+        //public VideoManager _videoManager;
+        //public IAdvertisementManager _advertisementManager;
         
         ChatManager _chatManager= new ChatManager();
         UserManager _userManager=new UserManager();
 
-        public HomeController(IUserManager userService, IPlayManager playManager, VideoManager videoManager, IAdvertisementManager advertisementManager, ILogger<HomeController> logger)
+        public HomeController( ILogger<HomeController> logger)
         {
-            _userService = userService;
-            _playManager = playManager;
-            _videoManager = videoManager;
-            _advertisementManager = advertisementManager;
             _logger = logger;
         }
 
@@ -66,9 +61,10 @@ namespace DRAGINWIN.WEB.Controllers
             }
 
 
-            List<Videos> videos = _videoManager.GetAllUser().Where(x => x.PrivacyStatus == 0).OrderBy(x => x.Rank).ToList();
+            //List<Videos> videos = _videoManager.GetAllUser().Where(x => x.PrivacyStatus == 0).OrderBy(x => x.Rank).ToList();
+            List<Videos> videos = new List<Videos>();
 
-            ViewBag.Advertisement = _advertisementManager.GetAllUser().OrderBy(x => Guid.NewGuid()).ToList();
+            ViewBag.Advertisement = new List<Advertisement>();
 
             ViewBag.Video = videos.OrderBy(x => x.AdminRank).ToList();
 
