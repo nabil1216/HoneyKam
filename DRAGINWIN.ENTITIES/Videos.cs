@@ -22,6 +22,8 @@ namespace DRAGINWIN.ENTITIES
 
 
         public int UserId { get; set; }
+        public string UserName { get; set; }
+
         /// <summary>
         /// 1st video of user
         /// </summary>
@@ -41,5 +43,9 @@ namespace DRAGINWIN.ENTITIES
         public int AutoMute { get; set; }
         public int AutoPlay { get; set; }
 
+        public static implicit operator List<object>(Videos v)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

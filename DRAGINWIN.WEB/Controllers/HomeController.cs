@@ -21,7 +21,7 @@ namespace DRAGINWIN.WEB.Controllers
         
         ChatManager _chatManager= new ChatManager();
         UserManager _userManager=new UserManager();
-
+        VideoManager _videoManager=new VideoManager();
         public HomeController( ILogger<HomeController> logger)
         {
             _logger = logger;
