@@ -15,7 +15,7 @@ namespace DRAGINWIN.GATEWAY
         {
             try
             {
-                Query = @"SELECT   isnull(u.UserName,'') as UserName,isnull(v.Id,0) as Id,
+                Query = @"SELECT  v.UserId, isnull(u.UserName,'') as UserName,isnull(v.Id,0) as Id,
                         isnull(v.Status,0) as  Status,isnull(v.PrimaryStatus,0) as  PrimaryStatus,
                         isnull( v.AutoMute,0) as AutoMute,isnull( v.AutoPlay,0) as AutoPlay , 
                         isnull(v.Title,'') as  Title,ISNULL(v.Link, '') as Link,
@@ -38,7 +38,6 @@ namespace DRAGINWIN.GATEWAY
                     videos = new Videos()
                     {
                          Id= (int)Reader["Id"],
-                        UserId = (int)Reader["UserId"],
                         Status = (int)Reader["Status"],
                         UserName = Reader["UserName"].ToString(),
                         Title = Reader["Title"].ToString(),

@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="css/slick.css">
     <link rel="stylesheet" href="css/default.css">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/video.css">
     <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
@@ -39,18 +40,13 @@
         <!-- preloader-end -->
 
     <!-- header-area -->
-        <header>
-            <div class="header-top-area d-none d-sm-block">
+        <header style="box-shadow:1px 3px 5px #282828">
+            @*<div class="header-top-area d-none d-sm-block">
                 <div class="container-fluid container-full-padding">
                     <div class="row align-items-center">
                         <div class="col-sm-3 d-none d-sm-block">
                             <div class="header-top-offer">
-                                <a class="advertise-now-btn" style="background:#E4A101" onclick="GotoAds()">
-                                    <lottie-player src="https://assets4.lottiefiles.com/packages/lf20_lwxxzi5o.json"
-                                                   background="transparent" speed="1" style="max-width: 70px; height: 50px;" loop autoplay>
-                                    </lottie-player>
-
-                                </a>
+                                
                             </div>
                         </div>
                         <div class="col-sm-9">
@@ -68,42 +64,41 @@
                         </div>
                     </div>
                 </div>
-            </div>
-            <div id="sticky-header" class="main-header">
+            </div>*@
+            <div id="sticky-header shadow p-3 mb-5 bg-white rounded" class="main-header">
                 <div class="container-fluid container-full-padding">
                     <div class="row">
                         <div class="col-12">
                             <div class="main-menu">
                                 <nav>
+                                    <img src="img/logo/adv.jpeg" style="max-height: 50px;border-radius: 5px;margin-right: 10px;" onclick="GotoAds()"/>
                                     <div class="logo">
-                                        <a href="/"><img src="img/logo/logo.png" style="width:300px;border-radius:25px" alt="Logo"></a>
+                                        <a href="/"><img src="img/logo/logo.png" style="width:180px;border-radius:10px" alt="Logo"></a>
                                     </div>
                                     <div id="mobile-menu" class="navbar-wrap d-none d-lg-flex">
-                                        <ul>
+                                        <ul style="box-shadow:-3px 8px 5px -5px #E4A101">
                                             <li class="@(routeUrl == "/"? "show":"" )"><a href="/">Home</a>
                                             </li>
-                                            <li><a href="#">Pages</a>
+                                            @*<li><a href="#">Pages</a>
                                                 <ul class="submenu">
                                                     <li class="active"><a href="about-us.html">About Story</a></li>
                                                     <li><a href="upcoming-games.html">Upcoming Games</a></li>
                                                     <li><a href="game-single.html">Game Single</a></li>
                                                 </ul>
-                                            </li>
-                                            <li><a href="game-overview.html">Overview</a></li>
-                                            <li><a href="community.html">Community</a></li>
-                                            <li><a href="shop.html">Store</a></li>
-                                            <li><a href="#">Blog</a>
-                                                <ul class="submenu">
-                                                    <li><a href="blog.html">News Page</a></li>
-                                                    <li><a href="blog-details.html">News Details</a></li>
-                                                </ul>
-                                            </li>
-                                            <li><a href="contact.html">contact</a></li>
+                                            </li>*@
+                                            <li><a href="#">Advertise</a></li>
+                                            <li><a href="#">Instructions</a></li>
+                                            <li><a href="#">Help</a></li>
                                         </ul>
                                     </div>
                                     <div class="header-action">
                                         <ul>
-                                            <li class="header-shop-cart"><a href="#"><i class="fas fa-shopping-basket"></i><span>0</span></a>
+                                            <li>
+                                                <div class="header-user-login">
+                                                    <a href="#"><i class="fas fa-user"></i>Join</a>
+                                                </div>
+                                            </li>
+                                            @*<li class="header-shop-cart"><a href="#"><i class="fas fa-shopping-basket"></i><span>0</span></a>
                                                 <ul class="minicart">
                                                     <li class="d-flex align-items-start">
                                                         <div class="cart-img">
@@ -142,7 +137,7 @@
                                                     </li>
                                                 </ul>
                                             </li>
-                                            <li class="header-search"><a href="#" data-toggle="modal" data-target="#search-modal"><i class="fas fa-search"></i></a></li>
+                                            <li class="header-search"><a href="#" data-toggle="modal" data-target="#search-modal"><i class="fas fa-search"></i></a></li>*@
                                         </ul>
                                     </div>
                                 </nav>
@@ -168,7 +163,7 @@
 
 
     <div class="container-fluid">
-        <main role="main" class="pb-3">
+        <main role="main" class="pb-3 pt-2">
             @RenderBody()
         </main>
     </div>

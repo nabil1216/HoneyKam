@@ -522,7 +522,7 @@ ul.minicart .cart-content a:hover,
 	font-weight: 700;
 	text-transform: uppercase;
 	color: #edeaea;
-	padding: 43px 26px;
+	padding: 18px 20px;
 	display: block;
 	line-height: 1;
 	position: relative;
@@ -734,7 +734,7 @@ ul.minicart .cart-price .new {
 	padding: 9px 25px;
 }
 .menu-style-two .navbar-wrap ul li a {
-	padding: 15px 23px;
+	padding: 18px 20px;
 }
 .menu-style-two .navbar-wrap ul li.show a::before,
 .menu-style-two .navbar-wrap ul li a::before {
@@ -4870,6 +4870,7 @@ ul.minicart .cart-price .new {
 	margin-top: 0px;
 	top: 0px;
 	z-index: 99;
+	opacity: .8;
 }
 #loading-center{
 	width: 100%;

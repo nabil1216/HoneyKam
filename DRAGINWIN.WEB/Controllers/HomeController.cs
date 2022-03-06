@@ -29,10 +29,8 @@ namespace DRAGINWIN.WEB.Controllers
 
         public IActionResult Index()
         {
-            //var chats = _playManager.GetAllChat();
             var chats = _chatManager.GetAllChat();
 
-            //var users = _userService.GetAllUser();
             var users = _userManager.GetAllUser();
 
             var ChatList = (from user in users
@@ -61,8 +59,7 @@ namespace DRAGINWIN.WEB.Controllers
             }
 
 
-            //List<Videos> videos = _videoManager.GetAllUser().Where(x => x.PrivacyStatus == 0).OrderBy(x => x.Rank).ToList();
-            List<Videos> videos = new List<Videos>();
+            List<Videos> videos = _videoManager.GetAllVideos().Where(x => x.PrivacyStatus == 0).OrderBy(x => x.Rank).ToList();
 
             ViewBag.Advertisement = new List<Advertisement>();
 
