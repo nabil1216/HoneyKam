@@ -65,11 +65,48 @@ namespace DRAGINWIN.WEB.Controllers
 
             ViewBag.Video = videos.OrderBy(x => x.AdminRank).ToList();
 
-
             ChatModel m = new ChatModel();
 
             return View(m);
         }
+
+        public JsonResult GetAllChatSubmit()
+        {
+            var chats = _chatManager.GetAllChat();
+            var users = _userManager.GetAllUser();
+            var ChatList = (from user in users
+                            join chat in chats
+
+                            on user.UserId equals chat.UserId
+                            orderby chat.ChatId descending
+                            select new ChatModel
+                            {
+                                UserName = user.UserName,
+                                Message = chat.Message,
+                                CreateDate = chat.CreateDate,
+                                UserId = user.UserId,
+                                ChatId = chat.ChatId
+                            }).Take(15).ToList();
+
+
+            //if (File.Exists("MyFile.txt"))
+            //{
+            //}
+            //    if (File.Exists(Server.MapPath("/images/items/" + item.Name + ".jpg")))
+
+            //foreach(var t in ChatList)
+            //{
+            //    if (File.Exists(Server.MapPath("/images/items/" + item.Name + ".jpg")))
+            //    {
+
+            //    }
+            //        ImageURL
+            //}
+
+
+            return Json(ChatList);
+        }
+
 
         public IActionResult Privacy()
         {

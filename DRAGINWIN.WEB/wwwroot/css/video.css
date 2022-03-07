@@ -4,7 +4,7 @@
 
 body {
     font-family: Verdana, sans-serif;
-    margin: 0
+    margin: 0;
 }
 
 .mySlides {
@@ -72,17 +72,20 @@ img {
 /* The dots/bullets/indicators */
 .dot {
     cursor: pointer;
-    height: 6px;
+    height: 5px;
     width: 5px;
     margin: 0 2px;
     background-color: #454444;
-    border-radius: 50%;
+    border-radius: 100%;
     display: inline-block;
     transition: background-color 0.6s ease;
 }
 
-    .active, .dot:hover {
-        background-color: #ddd9d9;
+    span.active{
+        background-color: #FFC000;
+    }
+    .dot:hover {
+        background-color: #FFC000;
     }
 
 /* Fading animation */
@@ -99,3 +102,147 @@ img {
         font-size: 11px
     }
 }
+
+
+.comments ul {
+    padding-left: 0;
+    list-style: none;
+}
+
+.comments ul li {
+    padding: 2px 0;
+    display: flex;
+    color: #FFFFFF;
+    font-size: 13px;
+}
+
+.comments ul li a {
+    display: inline-block;
+    text-decoration: none;
+}
+
+.comments ul li img {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid #FFFFFF;
+    margin-right: 6px;
+}
+
+.comments ul li .badge {
+    color: #2EACFF;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 5px 0 0;
+}
+.comments ul li p {
+    margin-bottom: 0;
+    padding-top: 8px;
+}
+
+@media (max-width: 991.98px) {
+    .comments {
+        width: 95%;
+    }
+    .comments ul li img {
+        width: 30px;
+        height: 30px;
+    }
+    .comments ul li p {
+        padding-top: 0;
+        font-size: 12px;
+        font-weight: 300;
+    }
+}
+
+.massege-area {
+    position: relative;
+    width: 95%;
+    /*padding-top: 15px;*/
+}
+
+    .massege-area .typing-flag {
+        position: absolute;
+        top: -13px;
+        padding-top: 10px;
+        left: 30px;
+        opacity: 0.5;
+        font-family: Poppins;
+        font-size: 12px;
+        font-weight: normal;
+        font-stretch: normal;
+        font-style: italic;
+        line-height: 1.67;
+        letter-spacing: normal;
+        text-align: left;
+        color: #ffffff;
+    }
+
+    .massege-area .massege-input {
+        width: 100%;
+        height: 40px;
+        padding: 5px 30px;
+        padding-right: 120px;
+        border-radius: 36px;
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+        border: solid 1px #e1e1e1;
+        background-color: #504a4a;
+        outline: 0;
+        font-family: Poppins;
+        font-size: 16px;
+        font-weight: normal;
+        font-stretch: normal;
+        font-style: normal;
+        line-height: 1.25;
+        letter-spacing: normal;
+        text-align: left;
+        color: #ffffff;
+    }
+
+    .massege-area .send-btn {
+        position: absolute;
+        top: 2.5px;
+        right: 2px;
+        padding: 0 20px;
+        height: 35px;
+        line-height: 50px;
+        box-shadow: 0 3px 12px 0 rgb(0 0 0 / 16%);
+        background-color: #ffc000;
+        font-family: Poppins;
+        font-size: 20px;
+        font-weight: 500;
+        font-stretch: normal;
+        font-style: normal;
+        line-height: 1.5;
+        letter-spacing: normal;
+        text-align: center;
+        color: #323232;
+        border-radius: 120px;
+        outline: 0;
+        border: 0;
+        width: 85px;
+    }
+
+.massege-area {
+    width: 100%;
+}
+
+.scroll {
+    overflow-y: scroll;
+    line-height: 0px;
+    scrollbar-width: thin;
+    scrollbar-color: #FFC000 #1E1623;
+}
+
+    .scroll::-webkit-scrollbar {
+        width: 7px;
+    }
+
+    .scroll::-webkit-scrollbar-track {
+        background: #1E1623;
+    }
+
+    .scroll::-webkit-scrollbar-thumb {
+        background: #FFC000;
+    }

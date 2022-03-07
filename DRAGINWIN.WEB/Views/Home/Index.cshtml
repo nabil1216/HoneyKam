@@ -1,12 +1,36 @@
 ﻿@using DRAGINWIN.ENTITIES
+@using Microsoft.AspNetCore.Http
 @{
     ViewData["Title"] = "Home Page";
     List<Videos> video = ViewBag.Video;
+    //var asd = HttpContextAccessor.HttpContext.Session.GetString("asad");
+    //var adsd = Session["asas"];
 }
-
+<style>
+    .gameCard{
+        width: auto;min-height: 12.73vh;border-radius:15px;box-shadow:4px 4px 6px #2f2f2f
+    }
+    .gameImg{
+        max-height:11vh;width:100%;object-fit: contain;padding-top:10px;
+    }
+    .gamePanel{
+        box-shadow: 0 0 5px rgb(228, 161, 1);
+    -webkit-box-shadow: 0 0 5px rgb(228, 161, 1); 
+    -moz-box-shadow: 0 0 5px rgb(228, 161, 1);
+    border:1.2px groove rgb(255, 192, 0);border-radius:15px;padding-top:10px
+    }
+    .selectBoard{
+        background: transparent linear-gradient(180deg, #FFD863 0%, #FFBF00 100%) 0% 0% no-repeat padding-box;
+box-shadow: 0px -2px 20px #00000029;
+border-radius: 12px;
+    }
+    .streamView{
+        background-color:#1D1D1D;border-radius:15px;box-shadow: 2px 3px 4px #E4A101;
+    }
+</style>
     <div class="row">
         <div class="col-sm-5">
-            <div style="background-color:#1D1D1D;border-radius:15px">
+            <div class="streamView">
                 <div class="slideshow-container">
                     @foreach (var p in video.Take(6))
                     {
@@ -14,7 +38,7 @@
                         {
                             <div class="mySlides">
                                 <div class="embed-responsive embed-responsive-16by9" style="border-radius: 10px;">
-                                    <iframe class="embed-responsive-item" src="https://player.twitch.tv/?channel=@p.Link&parent=www.draginwin.com&parent=draginwin.com&autoplay=0&muted=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                    <iframe class="embed-responsive-item" src="https://player.twitch.tv/?channel=@p.Link&parent=www.draginwin.com&parent=draginwin.com&autoplay=0&muted=1" frameborder="0" allowfullscreen></iframe>
                                 </div>
                             </div>
                         }
@@ -42,21 +66,108 @@
                     }
                     </div>
                     <div class="container-fluid" style="margin-top:-20px">
-                        <div class="header-social">
+                        <div class="header-social" st>
                             <ul>
-                                <li><a href="#"><i class="fab fa-facebook-f"></i></a></li>
-                                <li><a href="#"><i class="fab fa-instagram"></i></a></li>
-                                <li><a href="#"><i class="fab fa-twitter"></i></a></li>
-                                <li><a href="#"><i class="fab fa-youtube"></i></a></li>
-                                <li><a href="#"><i class="fab fa-twitch"></i></a></li>
+                                <li><a href="#"><i class="fab fa-facebook-f" style="color:#FFC000"></i></a></li>
+                                <li><a href="#"><i class="fab fa-instagram" style="color:#FFC000"></i></a></li>
+                                <li><a href="#"><i class="fab fa-twitter" style="color:#FFC000"></i></a></li>
+                                <li><a href="#"><i class="fab fa-youtube" style="color:#FFC000"></i></a></li>
+                                <li><a href="#"><i class="fab fa-twitch" style="color:#FFC000"></i></a></li>
                             </ul>
                         </div>
+                        <div class="comments" id="allchat" style="margin-top: 10px;">
+                            <ul class="scroll" id="newmessage">
+                            </ul>
+                        </div>
+                        <div class="massege-area">
+                        @if(video != null)
+                        {
+                            @*<div class="footer-newsletter">
+                                <form action="#">
+                                    <input type="text" placeholder="Enter your email">
+                                    <button><i class="fas fa-rocket"></i></button>
+                                </form>
+                            </div>*@
+
+                            <input type="text" placeholder="Enter message" class="massege-input" id="SendMsg1">
+
+                            <input type="text" class="massege-input" id="chatIDDDD" style="display: none">
+
+
+                            <button class="send-btn .massege-input12" type="button" onclick="ChatSubmit()" id="sendmessagetoserver">Send</button>
+                            <button class="send-btn" type="button" id="target12" style="display: none"></button>
+
+                        }
+                        else
+                        {
+
+
+                            <input type="text" placeholder="Enter message" class="massege-input" id="SendMsg">
+                            <button class="send-btn" type="button" id="sendmessagetoserver" onclick="enterclickfrom()">Send</button>
+                        }
+                    </div>
                     </div>
                     
             </div>
         </div>
         <div class="col">
+            <div class="gamePanel">
+                <div class="container-fluid">
+                    <div class="row" style="padding-bottom: 7px;">
+                        <div class="col-2">
+                            <div class="card gameCard">
+                                <img class="gameImg" src="img/images/featured_game_thumb01.jpg">
+                                <a href="#"></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" style="padding-bottom: 7px;">
+                        <div class="col-2">
+                            <div class="card gameCard">
+                                <img class="gameImg" src="img/images/featured_game_thumb01.jpg">
+                                <a href="#"></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" style="padding-bottom: 7px;">
+                        <div class="col-2">
+                            <div class="card gameCard">
+                                <img class="gameImg" src="img/images/featured_game_thumb01.jpg">
+                                <a href="#"></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" style="padding-bottom: 7px;">
+                        <div class="col-2">
+                            <div class="card gameCard">
+                                <img class="gameImg" src="img/images/featured_game_thumb01.jpg">
+                                <a href="#"></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row" style="padding-bottom: 7px;">
+                        <div class="col-2">
+                            <div class="card gameCard">
+                                <img class="gameImg" src="img/images/featured_game_thumb01.jpg">
+                                <a href="#"></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row selectBoard" style="padding-bottom:7px;padding-top:7px">
+                        <div class="col-2">
+                            <div class="card gameCard">
+                                <img class="gameImg" src="img/images/featured_game_thumb01.jpg">
+                                <a href="#"></a>
+                            </div>
+                        </div>
+                    </div>
 
+                </div>
+            </div>
+
+                
+
+            </div>
         </div>
 
     </div>
@@ -65,9 +176,10 @@
 @section Scripts
 {
   <script>
-      var slideIndex = 1;
+      
+    var slideIndex = 1;
     showSlides(slideIndex);
-
+    GetallChat();
     function plusSlides(n) {
       showSlides(slideIndex += n);
     }
@@ -100,6 +212,88 @@
       iframe.src = isrc;
       dots[slideIndex-1].className += " active";
     }
+    function chatBoxResize(){
+        let height = screen.height;
+        var p = $("#newmessage").position().top;
+        height = ((68/100)*height)-p;
+        $("#newmessage").css("max-height", height+"px");
+        scrollToBottom("newmessage");
+    }
 
+    window.onresize = chatBoxResize;
+
+    function scrollToBottom (id) {
+        var div = document.getElementById(id);
+        div.scrollTop = div.scrollHeight - div.clientHeight;
+    }
+    function GetallChat() {
+
+            //$('#newmessage').empty();
+
+              var PColors = ["#2EFFAB", "#FF2EE3", " #2c0b85", " #bb7b1c", "#26e430", " #26e4da", " #801e46","#dd0e61"]
+
+               $.ajax({
+                url: '@Url.Action("GetAllChatSubmit", "Home")',
+                type: "get", //send it through get method
+
+                   success: function (response) {
+                       //var matches = response.map(item => item.UserId)
+                       //    .filter((value, index, self) => self.indexOf(value) === index)
+
+                       response.forEach((item, index) => {
+
+                           if ($("#newmessage #" + item.chatId + "").length == 0) {
+
+                               var timestamp = new Date().getTime();
+
+
+                               var uurl = window.location.origin + "/img/ProfileImage/" + item.userId + ".jpg?" + timestamp;
+
+                               $("#newmessage").prepend(
+                                   "<li id= " + item.chatId + ">" +
+
+                                   //"<li id=" + item.ChatId + ">" +
+                                   //"<a href='/Profile/" + item.UserName + "'>" +
+
+                                   "<img style='height:30px;width:auto;' onclick='GotoProfile2(\"" + item.userName + "\")' src=" + uurl + " " +
+                                   " alt=''>" +
+                                   //"</a>" +
+                                   "<p style='margin:0;padding:0;font-size:12px' >" +
+                                   "<span class='badge' style='font-size:13px;color: " + PColors[item.userId] + "'>" + item.userName + "</span>" +
+                                   item.message
+                                   + "</p>" +
+                                   "</li>"
+                               ).fadeIn('slow');
+
+                               chatBoxResize();
+                               //document.getElementById('newmessage').style.display = 'none';
+                               //setTimeout(function () {
+                               //    document.getElementById('newmessage').style.display = 'block';
+                                   //     }, 1500);
+
+                           }
+
+                    });
+
+
+
+
+
+
+                    //Do Something
+                },
+                error: function (xhr) {
+
+
+                    //Do Something to handle error
+                }
+               });
+            //$("#allchat").animate({
+            //    scrollTop: $('#allchat')[0].scrollHeight - $('#allchat')[0].clientHeight
+            //}, 1000);
+            //$("#newmessage").animate({ scrollTop: $('#newmessage').prop("scrollHeight") }, 1000);
+            //$('#newmessage').scrollTop($('#newmessage')[0].scrollHeight);
+
+    }
   </script>
 }
