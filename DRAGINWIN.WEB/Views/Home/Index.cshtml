@@ -8,10 +8,49 @@
 }
 <style>
     .gameCard{
-        width: auto;min-height: 12.73vh;border-radius:15px;box-shadow:4px 4px 6px #2f2f2f
+        width: auto;
+        height: 12.5vh;border-radius:15px;box-shadow:4px 4px 6px #2f2f2f;
+        margin-bottom: 7px;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: contain;
+        position: relative;
+        padding: 4px 5px 4px 5px;
+        background-origin: content-box;
+        opacity: 85%;
     }
-    .gameImg{
-        max-height:11vh;width:100%;object-fit: contain;padding-top:10px;
+
+    .gameCard > i{
+        display: none;
+    }
+    .gameCard:hover > i{
+        display: block;
+        color: grey;
+        text-align: end;
+        font-size: 30px;
+        margin-top: -8px;
+        margin-right: -10px;
+    }
+    .gameCard:hover{
+        border: 1px solid #e4a101;
+        background-color: #ffc827;
+        box-shadow: 0px 0px 20px #e4a101;
+        opacity: 100%;
+        cursor: pointer;
+        z-index: 1;
+        transform: scale(1.12)
+    }
+    .gameCard-selected{
+        width: auto;border-radius:15px;box-shadow:4px 4px 6px #2f2f2f;height: 10vh;
+        margin-top: 5px;
+        margin-bottom: 10px;
+
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: contain;
+        position: relative;
+        padding: 4px 5px 4px 5px;
+        background-origin: content-box;
     }
     .gamePanel{
         box-shadow: 0 0 5px rgb(228, 161, 1);
@@ -113,51 +152,123 @@ border-radius: 12px;
         <div class="col">
             <div class="gamePanel">
                 <div class="container-fluid">
-                    <div class="row" style="padding-bottom: 7px;">
-                        <div class="col-2">
-                            <div class="card gameCard">
-                                <img class="gameImg" src="img/images/featured_game_thumb01.jpg">
-                                <a href="#"></a>
+                    <div class="row">
+                        <div class="col" style="padding-right:10px;padding-left:10px;">
+                            <div>
+<div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                    <i class="fas fa-info-circle"></i>
+
+                            </div>
+                            </div>
+                            
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
                             </div>
                         </div>
-                    </div>
-                    <div class="row" style="padding-bottom: 7px;">
-                        <div class="col-2">
-                            <div class="card gameCard">
-                                <img class="gameImg" src="img/images/featured_game_thumb01.jpg">
-                                <a href="#"></a>
+                        <div class="col" style="padding-right:10px;padding-left:10px;">
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
                             </div>
                         </div>
-                    </div>
-                    <div class="row" style="padding-bottom: 7px;">
-                        <div class="col-2">
-                            <div class="card gameCard">
-                                <img class="gameImg" src="img/images/featured_game_thumb01.jpg">
-                                <a href="#"></a>
+                        <div class="col" style="padding-right:10px;padding-left:10px;">
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
                             </div>
                         </div>
-                    </div>
-                    <div class="row" style="padding-bottom: 7px;">
-                        <div class="col-2">
-                            <div class="card gameCard">
-                                <img class="gameImg" src="img/images/featured_game_thumb01.jpg">
-                                <a href="#"></a>
+                        <div class="col" style="padding-right:10px;padding-left:10px;">
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
                             </div>
                         </div>
-                    </div>
-                    <div class="row" style="padding-bottom: 7px;">
-                        <div class="col-2">
-                            <div class="card gameCard">
-                                <img class="gameImg" src="img/images/featured_game_thumb01.jpg">
-                                <a href="#"></a>
+                        <div class="col" style="padding-right:10px;padding-left:10px;">
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
                             </div>
                         </div>
+
                     </div>
-                    <div class="row selectBoard" style="padding-bottom:7px;padding-top:7px">
-                        <div class="col-2">
-                            <div class="card gameCard">
-                                <img class="gameImg" src="img/images/featured_game_thumb01.jpg">
-                                <a href="#"></a>
+
+                    <div class="row selectBoard" style="padding-top:10px">
+                        <div class="col" style="padding-right:10px;padding-left:10px;">
+                            <div class="card gameCard-selected" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                        </div>
+                        <div class="col" style="padding-right:10px;padding-left:10px;">
+                            <div class="card gameCard-selected" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                        </div>
+                        <div class="col" style="padding-right:10px;padding-left:10px;">
+                            <div class="card gameCard-selected" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                        </div>
+                        <div class="col" style="padding-right:10px;padding-left:10px;">
+                            <div class="card gameCard-selected" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
+                            </div>
+                        </div>
+                        <div class="col" style="padding-right:10px;padding-left:10px;">
+                            <div class="card gameCard-selected" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                
                             </div>
                         </div>
                     </div>
@@ -169,8 +280,6 @@ border-radius: 12px;
 
             </div>
         </div>
-
-    </div>
 
 
 @section Scripts
