@@ -8,6 +8,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using AutoMapper;
+using DRAGINWIN.WEB.Mappings;
+using Microsoft.AspNetCore.Http;
 
 namespace DRAGINWIN.WEB
 {
@@ -23,12 +26,21 @@ namespace DRAGINWIN.WEB
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
+            var mappingConfig = new MapperConfiguration(mc =>
+            {
+                mc.AddProfile(new MappingProfile());
+            });
+            IMapper mapper = mappingConfig.CreateMapper();
+            services.AddSingleton(mapper);
+
+
+            services.AddHttpClient();
             services.AddControllersWithViews();
             services.AddDistributedMemoryCache();
             services.AddSession(options => {
                 options.IdleTimeout = TimeSpan.FromMinutes(30);//You can set Time   
             });
-
+            services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
             services.AddMvc();
         }
 
@@ -58,6 +70,51 @@ namespace DRAGINWIN.WEB
                     name: "default",
                     pattern: "{controller=Home}/{action=Index}/{id?}");
             });
+
+            #region For  includes Area
+
+            app.UseEndpoints(endpoints =>
+            {
+
+                endpoints.MapAreaControllerRoute(
+                name: "areas", "Admin",
+                pattern: "{area:exists}/{controller=Dashboard}/{action=Dashboard}");
+                endpoints.MapRazorPages();
+
+              
+
+                //endpoints.MapAreaControllerRoute(
+                // name: "areas", "JobSector",
+                // pattern: "{area:exists}/{controller=Sector}/{action=SectorList}/{id?}");
+                //endpoints.MapRazorPages();
+
+                //endpoints.MapAreaControllerRoute(
+                //  name: "areas", "JobDivision",
+                //  pattern: "{area:exists}/{controller=Division}/{action=DivisionList}");
+                //endpoints.MapRazorPages();
+
+                //endpoints.MapAreaControllerRoute(
+                //    name: "areas", "JobDivision",
+                //    pattern: "{area:exists}/{controller=Division}/{action=DivisionList}/{id?}");
+                //endpoints.MapRazorPages();
+
+                //endpoints.MapAreaControllerRoute(
+                //    name: "areas", "BloodGroup",
+                //    pattern: "{area:exists}/{controller=BloodGroup}/{action=BloodGroupList}/{id?}");
+                //endpoints.MapRazorPages();
+
+                //endpoints.MapAreaControllerRoute(
+                //  name: "areas", "State",
+                //  pattern: "{area:exists}/{controller=State}/{action=StateEntry}/{id?}");
+                //endpoints.MapRazorPages();
+
+                //endpoints.MapAreaControllerRoute(
+                //    name: "areas", "BloodBank",
+                //    pattern: "{area:exists}/{controller=BloodBank}/{action=BloodBankEntry}/{id?}");
+                //endpoints.MapRazorPages();
+            });
+
+            #endregion
         }
     }
 }

@@ -26,18 +26,12 @@ namespace DRAGINWIN.GATEWAY
 						    isnull(FirstName,'') as FirstName,
 						    isnull(Lastname,'') as Lastname,
 
-						    isnull(ShipTo,'') as ShipTo, 
-                            isnull(Number,'') as Number,
-						    isnull(Street,'') as Street, 
-						    isnull(Ext,'') as Ext, 
-						    isnull(City,'') as City, 
+						   isnull(Active,0) as Active,
+                            isnull(Role,0) as Role
 
-
-                            isnull(Zip,0) as Zip
-                             
                            
                        
-                            from Users ";
+                            from tbl_UserInfo ";
 
                 Command.CommandText = Query;
                 Command.Parameters.Clear();
@@ -56,16 +50,14 @@ namespace DRAGINWIN.GATEWAY
                         Gender = Reader["Gender"].ToString(),
                         FirstName = Reader["FirstName"].ToString(),
                         Lastname = Reader["Lastname"].ToString(),
-                        ShipTo = Reader["ShipTo"].ToString(),
-                        Number = Reader["Number"].ToString(),
-                        Street = Reader["Street"].ToString(),
+                       
                         Email = Reader["Email"].ToString(),
-                        Ext = Reader["Ext"].ToString(),
+                       
                         Password = Reader["Password"].ToString(),
-                        City = Reader["City"].ToString(),
-                        Zip = Reader["Zip"].ToString(),
+                        Role = (int)Reader["Role"],
+                        Active =  (int)Reader ["Active"],
 
-                        CreateDate = Convert.ToDateTime(Reader["CreateDate"]),
+                        CreateDate = Convert.ToDateTime(Reader["CreateDate"])
 
 
 

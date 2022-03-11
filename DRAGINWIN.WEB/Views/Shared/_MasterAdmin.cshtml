@@ -1,0 +1,594 @@
+﻿
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewBag.Title</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=0,minimal-ui">
+    <meta content="Admin Dashboard" name="description">
+    <meta content="Themesbrand" name="author">
+    @*<img src="~/Content/assets/images/favicon.ico"/>*@
+    <link rel="stylesheet" href="~/Content/assets/plugins/morris/morris.css">
+    <link href="~/Content/assets/css/bootstrap.min.css" rel="stylesheet" type="text/css">
+    <link href="~/Content/assets/css/metismenu.min.css" rel="stylesheet" type="text/css">
+    <link href="~/Content/assets/css/icons.css" rel="stylesheet" type="text/css">
+    <link href="~/Content/assets/css/style.css" rel="stylesheet" />
+    <!-- Sweet Alert -->
+    <link href="~/Content/assets/plugins/sweet-alert2/sweetalert2.min.css" rel="stylesheet" />
+    <!-- Multiple select From dropdown  -->
+    <link href="~/Content/assets/plugins/bootstrap-select/css/bootstrap-select.min.css" rel="stylesheet" />
+    <!-- Datatable  -->
+    <link href="~/Content/assets/plugins/datatables/dataTables.bootstrap4.min.css" rel="stylesheet" />
+    <link href="~/Content/assets/plugins/datatables/buttons.bootstrap4.min.css" rel="stylesheet" />
+    <link href="~/Content/assets/plugins/datatables/responsive.bootstrap4.min.css" rel="stylesheet" />
+
+
+    <link href="~/AdminUI/plugins/select2/css/select2.min.css" rel="stylesheet" />
+    <link href="~/AdminUI/assets/css/style.css" rel="stylesheet" />
+
+
+
+    <link href="~/Content/assets/plugins/bootstrap-datepicker/dist/css/bootstrap-datepicker.min.css" rel="stylesheet" />
+
+    <link href="~/WebsiteUI/css/font-awesome.css" rel="stylesheet" />
+    <link href="~/Content/assets/css/icons.css" rel="stylesheet" />
+    <link href="~/AdminUI/assets/css/icons.css" rel="stylesheet" />
+
+    <script src="~/Content/assets/js/jquery.min.js"></script>
+    <style>
+        #datatable thead {
+            background-color: #3eb7ba;
+            color: white
+        }
+        #datatableButton thead {
+            background-color: #3eb7ba;
+            color: white
+        }
+        #datatableButtonPrint thead {
+            background-color: #3eb7ba;
+            color: white
+        }
+        .btn-group{
+            display: inline-block;
+        }
+        .logoSize{
+            width: 100px;
+            height: 60px;
+        }
+        @@media only screen and (max-width: 1024px) {
+            .logoSize {
+                width: 50px;
+                height: 30px;
+            }
+
+        }
+    </style>
+
+
+</head>
+<body>
+
+    <div id="wrapper">
+        <div class="topbar">
+            <!-- LOGO -->
+            <div class="topbar-left">
+                <a href="/User/UserList" class="logo">
+                    @*<i class="mdi mdi-certificate"></i>*@
+                    <span style="background-color: white;">
+                        <a href="/User/UserList"><img src="~/images/Logo.png" alt="logo" class="logoSize"></a>
+                    </span>
+                </a>
+            </div>
+
+            <nav class="navbar-custom">
+                <ul class="navbar-right d-flex list-inline float-right mb-0">
+                    <li>
+                        <h6 class="text-primary text-center" style="padding-top : 10px;">
+                            UserFullName
+                        </h6>
+                        <p class="text-dark text-center" style="margin-top : -10px;">login.UserType</p>
+                    </li>
+                    <li class="dropdown notification-list">
+
+                        <div class="dropdown notification-list nav-pro-img">
+                            <a class="dropdown-toggle nav-link arrow-none waves-effect nav-user" data-toggle="dropdown"
+                               href="#" role="button" aria-haspopup="false" aria-expanded="false">
+
+                                <img src="~/Content/assets/images/users/user.jpg" alt="user" class="rounded-circle" />
+                            </a>
+
+                            <div class="dropdown-menu dropdown-menu-right profile-dropdown">
+
+                                <a class="dropdown-item" href="@Url.Action("", "Home")">
+                                    <i class="mdi mdi-account-circle m-r-5"></i> Profile
+                                </a>
+                                <a class="dropdown-item d-block" href="@Url.Action("", "Home")">
+                                    <i class="mdi mdi-settings m-r-5"></i> Change Password
+                                </a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item text-danger" href="@Url.Action("", "Home")">
+                                    <i class="mdi mdi-power text-danger"></i> Logout
+                                </a>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+                <ul class="list-inline menu-left mb-0">
+                    <li class="float-left">
+                        <button class="button-menu-mobile open-left waves-effect">
+                            <i class="mdi mdi-menu"></i>
+                        </button>
+                    </li>
+
+                </ul>
+            </nav>
+        </div>
+
+        <div class="left side-menu">
+            <div class="slimscroll-menu" id="remove-scroll">
+                <!--- Sidemenu -->
+                <div id="sidebar-menu">
+                    <!-- Left Menu Start -->
+                    <ul class="metismenu" id="side-menu">
+
+
+                        @*<li>
+            <a href="/Dashboard/Dashboard" class="waves-effect">
+                <i class="mdi mdi-view-dashboard"></i><span class="badge badge-primary badge-pill float-right"></span>
+                <span>Dashboard</span>
+            </a>
+        </li>*@
+                        <li>
+                            <div class="d-block d-sm-none p-1" style="text-align: center">
+                                <a href="/User/UserList" class=" ">
+                                    @*<i class="mdi mdi-certificate"></i>*@
+                                    <span style="background-color: white;">
+                                        <a href="/User/UserList"><img src="~/images/Logo.png" alt="logo" style="width: 100px; height: 60px"></a>
+                                    </span>
+                                </a>
+
+                            </div>
+
+                        </li>
+                        <li>
+                            <a href="/User/UserList" class="waves-effect">
+                                <i class="mdi mdi-account-multiple-plus"></i>
+                                <span>
+                                    User Management <span class="float-right menu-arrow">
+                                        @*<i class="mdi mdi-chevron-right"></i>*@
+                                    </span>
+                                </span>
+                            </a>
+
+                        </li>
+
+
+
+                        <li>
+                            <a href="javascript:void(0);" class="waves-effect">
+                                <i class="fa fa-list-alt"></i>
+                                <span>
+                                    Product <span class="float-right menu-arrow">
+                                        <i class="mdi mdi-chevron-right"></i>
+                                    </span>
+                                </span>
+                            </a>
+                            <ul class="submenu">
+
+                                <li><a href="~/Product/ProductType"><i class=""></i>Product Type</a></li>
+                                <li><a href="~/Product/ProductType_Map"><i class=""></i>Product Type Map</a></li>
+                                <li><a href="~/Product/ProductList"><i class=""></i>Product List</a></li>
+                                <li><a href="~/Product/BuyerRequestList"><i class=""></i>Buyer Request List</a></li>
+
+                                @*<li><a href="~/ParentAttribute/ParentAttribute/ParentAttributeEntry">Parent Attribute</a></li>
+
+                <li><a href="/Attribute/Attribute/AttributeEntry">Attribute</a></li>
+                <li><a href="/LayerSet/LayerSet/LayerSetEntry">Layer Set Entry</a></li>*@
+                                @*<li><a href="/Merchant/MerchantEntry">Merchant Entry</a></li>
+                <li><a href="/SellerApproval/ApprovalEntry">Approval Entry</a></li>*@
+
+
+
+
+
+
+                                @*<li>
+                    <a href="~/JobSector/Sector/SectorList" class="waves-effect"><i class="md md-brightness-low"></i> <span> Sector </span></a>
+
+                </li>
+                <li>
+                    <a href="~/BloodGroup/BloodGroup/BloodGroupEntry" class="waves-effect"><i class="md md-account-circle"></i> <span> BloodGroup</span></a>
+
+                </li>*@
+                            </ul>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0);" class="waves-effect">
+                                <i class="mdi fa-object-group"></i>
+                                <span>
+                                    Others <span class="float-right menu-arrow">
+                                        <i class="mdi mdi-chevron-right"></i>
+                                    </span>
+                                </span>
+                            </a>
+                            <ul class="submenu">
+                                <li><a href="~/Merchant/MerchantEntry">Merchant Entry</a></li>
+                                <li><a href="~/SellerApproval/ApprovalEntry">Seller Approval Entry</a></li>
+                                <li><a href="~/Notice/NoticeEntry">Post Notice</a></li>
+                                <li><a href="~/Image/Post">Images</a></li>
+                                <li><a href="~/Admin/MachineType">Machine Type</a></li>
+                                <li><a href="~/Admin/Unit">Unit Type</a></li>
+                            </ul>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0);" class="waves-effect">
+                                <i class="mdi fa-user"></i>
+                                <span>
+                                    Admin <span class="float-right menu-arrow">
+                                        <i class="mdi mdi-chevron-right"></i>
+                                    </span>
+                                </span>
+                            </a>
+                            <ul class="submenu">
+
+                                <li><a href="~/AdminList/AdminListEntry">Admin Entry</a></li>
+                                <li><a href="~/Admin/FeaturedProducts">Featured Products</a></li>
+
+                                <li><a href="~/Admin/Commision">Commission</a></li>
+
+                                <li><a href="~/AdminList/UserListEntry">User List</a></li>
+                            </ul>
+                        </li>
+                        <li>
+                            <a href="javascript:void(0);" class="waves-effect">
+                                <i class="mdi ion-person-add"></i>
+                                <span>Job<span class="float-right menu-arrow"><i class="mdi mdi-chevron-right"></i></span>
+                                </span>
+                            </a>
+                            <ul class="submenu">
+                                <li>
+                                    <a href="javascript:void(0);" class="waves-effect">
+                                        <i class="mdi mdi-settings"></i>
+                                        <span>Setup<span class="float-right menu-arrow"><i class="mdi mdi-chevron-right"></i></span></span>
+                                    </a>
+                                    <ul class="submenu">
+                                        <li>
+                                            <a href="~/HireSetup/MainCategory">Main Category</a>
+                                        </li>
+                                        <li>
+                                            <a href="~/HireSetup/FirstSubCategory">First Sub Category</a>
+                                        </li>
+                                        <li>
+                                            <a href="~/HireSetup/SecondSubCategory">Second Sub Category</a>
+                                        </li>
+                                        <li>
+                                            <a href="~/HireSetup/HireCategoryMap">Mapping Job Category</a>
+                                        </li>
+                                    </ul>
+                                </li>
+
+                                <li>
+                                    <a href="javascript:void(0);" class="waves-effect">
+                                        <i class="mdi mdi-message"></i>
+                                        <span>SMS Panel<span class="float-right menu-arrow"><i class="mdi mdi-chevron-right"></i></span></span>
+                                    </a>
+                                    <ul class="submenu">
+                                        <li>
+                                            <a href="~/SMSPanel/MessageCharge">Message Charge</a>
+                                        </li>
+                                        @*<li>
+                                            <a href="~/SMSPanel/PayThreshold">Pay Threshold</a>
+                                        </li>*@
+                                        <li>
+                                            <a href="~/SMSPanel/SetFreeSMS">Package</a>
+                                        </li>
+                                    </ul>
+                                </li>
+
+                                <li>
+                                    <a href="javascript:void(0);" class="waves-effect">
+                                        <i class="mdi ion-person"></i>
+                                        <span>Employee<span class="float-right menu-arrow"><i class="mdi mdi-chevron-right"></i></span></span>
+                                    </a>
+                                    <ul class="submenu">
+                                        <li>
+                                            <a href="~/Employee/Registration">Add Employee</a>
+                                        </li>
+                                        @*<li>
+                            <a href="#">Bulk Entry</a>
+                        </li>*@
+                                        <li>
+                                            <a href="~/Employee/Details">Employee List</a>
+                                        </li>
+                                    </ul>
+                                </li>
+
+                                <li>
+                                    <a href="javascript:void(0);" class="waves-effect">
+                                        <i class="mdi fa fa-hire-a-helper"></i>
+                                        <span>Employer<span class="float-right menu-arrow"><i class="mdi mdi-chevron-right"></i></span></span>
+                                    </a>
+                                    <ul class="submenu">
+                                        <li>
+                                            <a href="~/Employer/Registration">Add Employer</a>
+                                        </li>
+                                        <li>
+                                            <a href="~/Employer/Details">Employer List</a>
+                                        </li>
+                                    </ul>
+                                </li>
+
+
+                            </ul>
+                        </li>
+
+
+                        <li>
+                            <a href="javascript:void(0);" class="waves-effect">
+                                <i class="mdi fa-chart-area"></i>
+                                <span>
+                                    Report <span class="float-right menu-arrow">
+                                        <i class="mdi mdi-chevron-right"></i>
+                                    </span>
+                                </span>
+                            </a>
+                            <ul class="submenu">
+                                <li><a href="~/Admin/SalesReport">Sales Report</a></li>
+
+
+                                <li><a href="~/Admin/BuyerReport">Monthly Earning Report</a></li>
+
+                                <li><a href="~/Admin/SellerReport">Top Sellers</a></li>
+
+                                <li><a href="~/Admin/CommissionReport">Commission Report</a></li>
+
+
+                                <li><a href="~/Admin/SMSLog">SMS Report</a></li>
+                                <li><a href="~/Admin/TransactionReport">Transaction Report</a></li>
+                            </ul>
+                        </li>
+
+
+
+
+                        @*<li>
+            <a href="javascript:void(0);" class="waves-effect">
+                <i class="mdi mdi-star-half"></i>
+                <span>
+                    User <span class="float-right menu-arrow">
+                        <i class="mdi mdi-chevron-right"></i>
+                    </span>
+                </span>
+            </a>
+            <ul class="submenu">
+                <li><a href="/User/UserList">User List</a></li>
+
+            </ul>
+        </li>*@
+                        @*<li>
+            <a href="/ListManagement/ListManagement" class="waves-effect">
+                <i class="mdi mdi-format-list-numbers"></i>
+                <span>
+                    List Management <span class="float-right menu-arrow">
+                    </span>
+                </span>
+            </a>
+
+        </li>
+
+        <li>
+            <a href="javascript:void(0);" class="waves-effect">
+                <i class="mdi mdi-arrange-bring-forward"></i>
+                <span>
+                    Ad Management <span class="float-right menu-arrow">
+                        <i class="mdi mdi-chevron-right"></i>
+                    </span>
+                </span>
+            </a>
+            <ul class="submenu">
+                <li><a href="/AdManagement/BannerAd">Banner Ads</a></li>
+                <li><a href="/AdManagement/ListAd">List Ads</a></li>
+            </ul>
+        </li>
+        <li>
+            <a href="javascript:void(0);" class="waves-effect">
+                <i class="mdi mdi-message-reply-text"></i>
+                <span>
+                    Notifications <span class="float-right menu-arrow">
+                        <i class="mdi mdi-chevron-right"></i>
+                    </span>
+                </span>
+            </a>
+            <ul class="submenu">
+                <li><a href="/Notifications/Campaigns">Campaigns</a></li>
+                <li><a href="/Notifications/CustomGroups">Custom Group</a></li>
+                <li><a href="/Notifications/CampaignsHistory">Campaign History</a></li>
+            </ul>
+        </li>
+        <li>
+            <a href="/SetupConfiguration/SetupConfiguration" class="waves-effect">
+                <i class="mdi mdi-settings"></i>
+                <span>
+                    Setup & Configuration <span class="float-right menu-arrow">
+                    </span>
+                </span>
+            </a>
+            <ul class="submenu">
+                <li><a href="/Setup/AddArea">Add Area</a></li>
+                <li><a href="/Setup/AddQuestion">Add Question</a></li>
+            </ul>
+        </li>
+
+
+
+        <li>
+            <a href="/Rewards/Rewards" class="waves-effect">
+                <i class="mdi mdi-trophy-variant"></i>
+                <span>
+                    Rewards <span class="float-right menu-arrow">
+                    </span>
+                </span>
+            </a>
+
+        </li>
+        <li>
+            <a href="/Home/ComingSoon" class="waves-effect">
+                <i class="mdi mdi-check-all"></i>
+                <span>
+                    Promotions <span class="float-right menu-arrow">
+                    </span>
+                </span>
+            </a>
+
+        </li>
+
+        <li>
+            <a href="/Home/ComingSoon" class="waves-effect">
+                <i class="mdi mdi-chart-histogram"></i>
+                <span>
+                    Marketplace <span class="float-right menu-arrow">
+                    </span>
+                </span>
+            </a>
+
+        </li>
+
+
+        <li>
+            <a href="/Home/ComingSoon" class="waves-effect">
+                <i class="mdi mdi-access-point-network"></i>
+                <span>
+                    News <span class="float-right menu-arrow">
+                    </span>
+                </span>
+            </a>
+
+        </li>
+
+        <li>
+            <a href="/Home/ComingSoon" class="waves-effect">
+                <i class="mdi mdi-forum"></i>
+                <span>
+                    Forum <span class="float-right menu-arrow">
+                    </span>
+                </span>
+            </a>
+
+        </li>
+
+        <li>
+            <a href="/Home/ComingSoon" class="waves-effect">
+                <i class="mdi mdi-book-open-page-variant"></i>
+                <span>
+                    Form Management <span class="float-right menu-arrow">
+                    </span>
+                </span>
+            </a>
+
+        </li>
+        <li>
+            <a href="/Home/ComingSoon" class="waves-effect">
+                <i class="mdi mdi-checkbox-multiple-marked-outline"></i>
+                <span>
+                    Reports <span class="float-right menu-arrow">
+                    </span>
+                </span>
+            </a>
+
+        </li>
+        <li>
+            <a href="/Home/ComingSoon" class="waves-effect">
+                <i class="mdi mdi-help"></i>
+                <span>
+                    Help <span class="float-right menu-arrow">
+                    </span>
+                </span>
+            </a>
+
+        </li>*@
+
+
+
+                    </ul>
+                </div><!-- Sidebar -->
+                <div class="clearfix"></div>
+            </div><!-- Sidebar -left -->
+        </div>
+        <div class="content-page">
+            <!-- Start content -->
+            <div class="content">
+                <div class="container-fluid">
+                    @RenderBody()
+                </div><!-- container-fluid -->
+            </div><!-- content -->
+            <footer class="footer">
+                © Copyright  @DateTime.Now.Year <span class="d-none d-sm-inline-block">
+                    Developed <i class="mdi mdi-heart text-danger"></i> by <a href="https://www.mindfork.tech/">Mindfork Tech Ltd.</a>
+                </span>
+            </footer>
+        </div><!-- ============================================================== -->
+        <!-- End Right content here -->
+        <!-- ============================================================== -->
+    </div>
+
+
+
+
+    <script src="~/Content/assets/js/jquery.min.js"></script>
+    <script src="~/Content/assets/js/bootstrap.bundle.min.js"></script>
+    <script src="~/Content/assets/js/metisMenu.min.js"></script>
+    <script src="~/Content/assets/js/jquery.slimscroll.js"></script>
+    <script src="~/Content/assets/js/waves.min.js"></script>
+    <script src="~/Content/assets/plugins/jquery-sparkline/jquery.sparkline.min.js"></script>
+
+    <!--Morris Chart-->
+    <script src="~/Content/assets/plugins/morris/morris.min.js"></script>
+    <script src="~/Content/assets/plugins/raphael/raphael-min.js"></script>
+    <script src="~/Content/assets/pages/dashboard.js"></script>
+
+    <!-- Sweet-Alert  -->
+    <script src="~/Content/assets/plugins/sweet-alert2/sweetalert2.min.js"></script>
+    <script src="~/Content/assets/pages/sweet-alert.init.js"></script>
+    <!-- Asterisk Sign for required field  -->
+    <script src="~/Content/assets/js/Asterisk_Sign.js"></script>
+
+    <!-- Multiple select From dropdown  -->
+    @*<script src="~/Content/assets/plugins/bootstrap-select/js/bootstrap-select.min.js"></script>*@
+
+    <!-- Datatable  -->
+    <script src="~/Content/assets/plugins/datatables/jquery.dataTables.min.js"></script>
+    <script src="~/Content/assets/plugins/datatables/dataTables.bootstrap4.min.js"></script>
+    <script src="~/Content/assets/plugins/datatables/dataTables.buttons.min.js"></script>
+    <script src="~/Content/assets/plugins/datatables/buttons.bootstrap4.min.js"></script>
+
+    <script src="~/Content/assets/plugins/datatables/jszip.min.js"></script>
+    <script src="~/Content/assets/plugins/datatables/pdfmake.min.js"></script>
+    <script src="~/Content/assets/plugins/datatables/vfs_fonts.js"></script>
+    <script src="~/Content/assets/plugins/datatables/buttons.html5.min.js"></script>
+    <script src="~/Content/assets/plugins/datatables/buttons.print.min.js"></script>
+    <script src="~/Content/assets/plugins/datatables/buttons.colVis.min.js"></script>
+
+    <script src="~/Content/assets/plugins/datatables/dataTables.responsive.min.js"></script>
+    <script src="~/Content/assets/plugins/datatables/responsive.bootstrap4.min.js"></script>
+
+    <!-- Datatable init js -->
+    <script src="~/Content/assets/pages/datatables.init.js"></script>
+    <script src="~/Content/assets/js/app.js"></script>
+
+    <script src="~/AdminUI/plugins/select2/js/select2.min.js"></script>
+    <script src="~/AdminUI/plugins/bootstrap-filestyle/js/bootstrap-filestyle.min.js"></script>
+
+    <script src="~/Content/assets/plugins/bootstrap-datepicker/js/bootstrap-datepicker.js"></script>
+    <script src="~/Content/assets/plugins/bootstrap-select/js/bootstrap-select.min.js"></script>
+
+
+    @RenderSection("Scripts", required: false)
+    @*<div>
+            @RenderBody()
+        </div>*@
+</body>
+
+</html>

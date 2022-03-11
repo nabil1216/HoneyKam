@@ -10,6 +10,9 @@ namespace DRAGINWIN.ENTITIES
     public class User
     {
         public int UserId { get; set; }
+        public int Active { get; set; }
+        public int Role { get; set; }
+
         public string UserName { get; set; }
         public string FirstName { get; set; }
         public string Lastname { get; set; }

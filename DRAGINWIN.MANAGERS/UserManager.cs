@@ -19,5 +19,12 @@ namespace DRAGINWIN.MANAGERS
 
             return chats;
         }
+
+        public List<User> GetAll()
+        {
+            List<User> users = _userGateway.GetAllUser();
+
+            return users;
+        }
     }
 }

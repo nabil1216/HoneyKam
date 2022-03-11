@@ -1,5 +1,9 @@
-﻿@{ 
+﻿@using DRAGINWIN.ENTITIES
+@using Microsoft.AspNetCore.Http
+@using Newtonsoft.Json
+@{ 
     var routeUrl = Url.RouteUrl(ViewContext.RouteData.Values);
+    //User userLog = JsonConvert.DeserializeObject<User>(@Context.Session.GetString("LoginCred"));
 }
 <!DOCTYPE html>
 <html class="no-js" lang="en">
@@ -88,7 +92,7 @@
                                             </li>*@
                                             <li><a href="#">Advertise</a></li>
                                             <li><a href="#">Instructions</a></li>
-                                            <li><a href="#">Help</a></li>
+                                            <li><a href="~/Dashboard/Dashboard">Help</a></li>
                                         </ul>
                                     </div>
                                     <div class="header-action">
