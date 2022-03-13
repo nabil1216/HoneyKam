@@ -8,56 +8,67 @@ using DRAGINWIN.ENTITIES;
 
 namespace DRAGINWIN.GATEWAY
 {
-   public class ChatGateway : ConnectionGateway
+   public class ChatGateway : RepositoryBase
     {
-        public List<Chat> GetAllChat()
+        public async Task<List<Chat>> GetAllChatAsync()
         {
-            try
-            {
-                Query = @"SELECT isnull(ChatId,0) as ChatId, 
-                            isnull(UserId,0) as UserId, 
-                            isnull(Message,'') as Message, 
+            var query = @"SELECT isnull(ChatId,0) as ChatId, 
+                              isnull(UserId,0) as UserId, 
+                              isnull(Message,'') as Message, 
+
+
+
+            isnull(CreateDate,'') as CreateDate
+
+                              from chats ";
+            var chats = await GetEntities<Chat>(query);
+            return chats.ToList();
+          //  try
+          //  {
+          //      Query = @"SELECT isnull(ChatId,0) as ChatId, 
+          //                  isnull(UserId,0) as UserId, 
+          //                  isnull(Message,'') as Message, 
                            
 
                             
-						    isnull(CreateDate,'') as CreateDate
+						    //isnull(CreateDate,'') as CreateDate
                        
-                            from chats ";
+          //                  from chats ";
 
-                Command.CommandText = Query;
-                Command.Parameters.Clear();
-                Connection.Open();
-                Reader = Command.ExecuteReader();
-                Chat chat = null;
+          //      Command.CommandText = Query;
+          //      Command.Parameters.Clear();
+          //      Connection.Open();
+          //      Reader = Command.ExecuteReader();
+          //      Chat chat = null;
 
-                List<Chat> chats = new List<Chat>();
-                while (Reader.Read())
-                {
-                    chat = new Chat()
-                    {
-                        ChatId = (int)Reader["ChatId"],
-                        UserId = (int)Reader["UserId"],
-                        Message = Reader["Message"].ToString(),
+          //      List<Chat> chats = new List<Chat>();
+          //      while (Reader.Read())
+          //      {
+          //          chat = new Chat()
+          //          {
+          //              ChatId = (int)Reader["ChatId"],
+          //              UserId = (int)Reader["UserId"],
+          //              Message = Reader["Message"].ToString(),
                       
-                        CreateDate = Convert.ToDateTime(Reader["CreateDate"]),
+          //              CreateDate = Convert.ToDateTime(Reader["CreateDate"]),
 
 
 
-                    };
+          //          };
 
-                    chats.Add(chat);
-                }
-                Reader.Close();
-                return chats;
+          //          chats.Add(chat);
+          //      }
+          //      Reader.Close();
+          //      return chats;
 
-            }
-            finally
-            {
-                if (Connection != null && Connection.State != ConnectionState.Closed)
-                {
-                    Connection.Close();
-                }
-            }
+          //  }
+          //  finally
+          //  {
+          //      if (Connection != null && Connection.State != ConnectionState.Closed)
+          //      {
+          //          Connection.Close();
+          //      }
+          //  }
         }
     }
 }

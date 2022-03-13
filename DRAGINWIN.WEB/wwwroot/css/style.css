@@ -550,7 +550,7 @@ ul.minicart .cart-content a:hover,
 	position: absolute;
 	height: 3px;
 	background: #e4a101;
-	right: 40px;
+
 	left: 0;
 	bottom: 0;
 }
@@ -4471,12 +4471,8 @@ ul.minicart .cart-price .new {
 	border-color: #e9a301;
 }
 .contact-form input {
-	width: 100%;
-	border: none;
-	font-size: 14px;
+	margin-bottom: 15px;
 	border-bottom: 2px solid #eeeeee;
-	margin-bottom: 50px;
-	padding: 0 0 20px;
 	transition: .3s linear;
 }
 .contact-form button {

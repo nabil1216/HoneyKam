@@ -23,6 +23,7 @@
     .gameCard > i{
         display: none;
     }
+
     .gameCard:hover > i{
         display: block;
         color: grey;
@@ -32,7 +33,7 @@
         margin-right: -10px;
     }
     .gameCard:hover{
-        border: 1px solid #e4a101;
+        border: 2px solid #e4a101;
         background-color: #ffc827;
         box-shadow: 0px 0px 20px #e4a101;
         opacity: 100%;
@@ -41,7 +42,7 @@
         transform: scale(1.12)
     }
     .gameCard-selected{
-        width: auto;border-radius:15px;box-shadow:4px 4px 6px #2f2f2f;height: 10vh;
+        width: auto;border-radius:15px;box-shadow:4px 4px 6px #2f2f2f;height: 12vh;
         margin-top: 5px;
         margin-bottom: 10px;
 
@@ -51,6 +52,11 @@
         position: relative;
         padding: 4px 5px 4px 5px;
         background-origin: content-box;
+    }
+    .gameCard-selected:hover{
+        cursor: pointer;
+        z-index: 1;
+        transform: scale(1.12)
     }
     .gamePanel{
         box-shadow: 0 0 5px rgb(228, 161, 1);
@@ -66,6 +72,115 @@ border-radius: 12px;
     .streamView{
         background-color:#1D1D1D;border-radius:15px;box-shadow: 2px 3px 4px #E4A101;
     }
+
+    .modal, .modal-backdrop {
+        position: absolute !important;
+        border-radius:15px
+    }
+    .after_modal_appended
+    {  
+      position:relative;
+    }
+    .badge-pill{
+        padding: .4em 1em .4em 1em;
+        font-weight: 500;
+        font-family: Poppins;
+    }
+
+
+
+    .modal-nav-tabs {
+    border: 0;
+    padding: 15px 0.7rem;
+    background: transparent linear-gradient(180deg, #FFD863 0%, #FFBF00 100%) 0% 0% no-repeat padding-box;
+}
+
+.modal-card-header a {
+    -webkit-transition: all 150ms ease 0s;
+    -moz-transition: all 150ms ease 0s;
+    -o-transition: all 150ms ease 0s;
+    -ms-transition: all 150ms ease 0s;
+    transition: all 150ms ease 0s;
+}
+
+
+.modal-nav-tabs>.modal-nav-item>.modal-nav-link {
+    color: #888888;
+    margin: 0;
+    margin-right: 5px;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 30px;
+    padding: 11px 23px;
+    line-height: 1.5;
+
+    font-family: Poppins;
+    font-size: 14px;
+    font-weight: 500;
+    font-stretch: normal;
+    font-style: normal;
+}
+
+
+
+.modal-nav-tabs.modal-nav-tabs-neutral>.modal-nav-item>.modal-nav-link {
+    color: black;
+}
+
+.modal-nav-tabs.modal-nav-tabs-neutral>.modal-nav-item>.modal-nav-link.active {
+    background-color: #E4A101;
+    color: black;
+}
+
+
+
+/*media screen and (max-width: 768px) {
+
+    .modal-nav-tabs {
+        display: inline-block;
+        width: 100%;
+        padding-left: 100px;
+        padding-right: 100px;
+        text-align: center;
+    }
+
+    .modal-nav-tabs .modal-nav-item>.modal-nav-link {
+        margin-bottom: 5px;
+    }
+}*/
+
+
+.form-control{
+    color: #333;
+    background: #ecf0f3;
+    font-size: 15px;
+    height: 50px;
+    padding: 20px;
+    letter-spacing: 1px;
+    border: none;
+    border-radius: 50px;
+    box-shadow: inset 6px 6px 6px #cbced1, inset -6px -6px 6px #fff;
+    display: inline-block;
+    transition: all 0.3s ease 0s;
+}
+.form-control:focus{
+    box-shadow: inset 6px 6px 6px #cbced1, inset -6px -6px 6px #fff;
+    outline: none;
+}
+
+
+.keep-playing{
+    font-family: Poppins;
+    color: black;
+    font-weight: 500;
+    font-stretch: normal;
+    font-style: normal;
+    font-size: 27px;
+}
+
+
+
+
 </style>
     <div class="row">
         <div class="col-sm-5">
@@ -98,14 +213,14 @@ border-radius: 12px;
                     <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
                     <a class="next" onclick="plusSlides(1)">&#10095;</a>
                     </div>
-                    <div style="text-align:right;margin-right:10px">
+                    <div class="mr-10" style="text-align:right">
                     @for(int i = 0;i<6;i++)
                     {
                         <span class="dot" onclick="currentSlide(i)"></span>
                     }
                     </div>
-                    <div class="container-fluid" style="margin-top:-20px">
-                        <div class="header-social" st>
+                    <div class="container-fluid mt-20">
+                        <div class="header-social">
                             <ul>
                                 <li><a href="#"><i class="fab fa-facebook-f" style="color:#FFC000"></i></a></li>
                                 <li><a href="#"><i class="fab fa-instagram" style="color:#FFC000"></i></a></li>
@@ -114,7 +229,7 @@ border-radius: 12px;
                                 <li><a href="#"><i class="fab fa-twitch" style="color:#FFC000"></i></a></li>
                             </ul>
                         </div>
-                        <div class="comments" id="allchat" style="margin-top: 10px;">
+                        <div class="comments mt-10" id="allchat" style="margin-top: 10px;">
                             <ul class="scroll" id="newmessage">
                             </ul>
                         </div>
@@ -153,130 +268,111 @@ border-radius: 12px;
             <div class="gamePanel">
                 <div class="container-fluid">
                     <div class="row">
-                        <div class="col" style="padding-right:10px;padding-left:10px;">
-                            <div>
-<div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                    <i class="fas fa-info-circle"></i>
-
-                            </div>
-                            </div>
-                            
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
+                    @for(int i = 0; i < 5; i++)
+                    {
+                        <div class="col pr-10 pl-10">
+                            @for(int j = 0; j < 5; j++)
+                            {
+                                <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                        <i class="fas fa-info-circle"></i>
+                                </div>    
+                            }
                         </div>
-                        <div class="col" style="padding-right:10px;padding-left:10px;">
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                        </div>
-                        <div class="col" style="padding-right:10px;padding-left:10px;">
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                        </div>
-                        <div class="col" style="padding-right:10px;padding-left:10px;">
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                        </div>
-                        <div class="col" style="padding-right:10px;padding-left:10px;">
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                            <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                        </div>
-
+                    }
                     </div>
 
-                    <div class="row selectBoard" style="padding-top:10px">
-                        <div class="col" style="padding-right:10px;padding-left:10px;">
+                    <div class="row selectBoard pt-10">
+                    @for(int k = 0; k < 5; k++)
+                    {
+                        <div class="col pr-10 pl-10 pb-9">
                             <div class="card gameCard-selected" style="background-image: url('img/images/featured_game_thumb01.jpg');">
                                 
                             </div>
                         </div>
-                        <div class="col" style="padding-right:10px;padding-left:10px;">
-                            <div class="card gameCard-selected" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                        </div>
-                        <div class="col" style="padding-right:10px;padding-left:10px;">
-                            <div class="card gameCard-selected" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                        </div>
-                        <div class="col" style="padding-right:10px;padding-left:10px;">
-                            <div class="card gameCard-selected" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                        </div>
-                        <div class="col" style="padding-right:10px;padding-left:10px;">
-                            <div class="card gameCard-selected" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
-                            </div>
-                        </div>
+                    }
                     </div>
 
                 </div>
             </div>
 
                 
+            <!-- Modal -->
+            <div class="modal fade pr-17 pl-22" id="loginModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="border-radius:25px">
+                  <div class="modal-header">
+                    <div class="modal-title w-100 text-center">
+                         <a class="pl-30" href="/"><img src="assets/images/logo.png" style="width:180px;border-radius:10px" alt="Logo"></a>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                        <h5 style="align-self: center" class="keep-playing">Keep Playing!</h5>
+                    </div>
+                  </div>
+                  <ul class="nav modal-nav-tabs modal-nav-tabs-neutral justify-content-center" role="tablist">
+                        <li class="modal-nav-item">
+                          <a class="modal-nav-link active" data-toggle="tab" href="#enter" role="tab">Enter</a>
+                        </li>
+                        <li class="modal-nav-item">
+                          <a class="modal-nav-link" data-toggle="tab" href="#join" role="tab">Join</a>
+                        </li>
+                        <li class="modal-nav-item">
+                          <a class="modal-nav-link" data-toggle="tab" href="#more" role="tab">More</a>
+                        </li>
+                      </ul>
+                  <div class="modal-body">
+                        <div class="card-body" style="color:black">
+                          <!-- Tab panes -->
+                          <div class="tab-content text-center">
+                            <div class="tab-pane active" id="enter" role="tabpanel">
+                                <div class="contact-form">
+                                    <form action="#">
+                                        <div class="row">
+                                            <input class="form-control" type="email" data-toggle="tooltip" title="Enter Email" placeholder="Enter your email...">
+                                            <input class="form-control" type="password" data-toggle="tooltip" title="Enter Password" placeholder="Enter your password...">
+                                            &emsp;<a href="#">Forgot Password?</a>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="text-center">
+                                    <button class="badge-pill btn-warning">Login</button>
+                                    <button class="badge-pill btn-danger" data-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+
+                            <div class="tab-pane" id="join" role="tabpanel">
+                                <div class="contact-form">
+                                    <form action="#">
+                                        <div class="row">
+                                            <input class="form-control" type="email" data-toggle="tooltip" title="Enter Email" placeholder="Enter your email...">
+                                            <input class="form-control" type="text" data-toggle="tooltip" title="Enter Username" placeholder="Enter your Username...">
+                                            <input class="form-control" type="password" data-toggle="tooltip" title="Enter Password" placeholder="Enter your password...">
+                                            <input class="form-control" type="password" data-toggle="tooltip" title="Confirm Password" placeholder="Confirm your password...">
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="text-center">
+                                    <button class="badge-pill btn-warning">Join</button>
+                                    <button class="badge-pill btn-danger" data-dismiss="modal">Close</button>
+                                </div>                            
+                            </div>
+
+                            <div class="tab-pane" id="more" role="tabpanel">
+                              <div class="embed-responsive embed-responsive-16by9" style="border-radius: 10px;">
+                                   <video controls>
+                                    <source src="/video/join.mp4" type="video/mp4">
+                                    Your browser does not support the video tag.
+                                    </video> 
+                               </div>
+                            </div>
+                          </div>
+                        </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Modal -->
+
 
             </div>
         </div>
@@ -322,9 +418,9 @@ border-radius: 12px;
       dots[slideIndex-1].className += " active";
     }
     function chatBoxResize(){
-        let height = screen.height;
+        let height = window.innerHeight;
         var p = $("#newmessage").position().top;
-        height = ((68/100)*height)-p;
+        height = ((80/100)*height)-p;
         $("#newmessage").css("max-height", height+"px");
         scrollToBottom("newmessage");
     }
@@ -404,5 +500,22 @@ border-radius: 12px;
             //$('#newmessage').scrollTop($('#newmessage')[0].scrollHeight);
 
     }
+
+
+
+
+    $(".login-button").on('click', function(event){
+        $("#loginModal").modal("show");
+        
+    	$(".gamePanel").addClass("after_modal_appended");
+    
+    	//appending modal background inside the blue div
+    	$('.modal-backdrop').appendTo('.gamePanel');   
+    
+    	//remove the padding right and modal-open class from the body tag which bootstrap adds when a modal is shown
+    
+    	//$('body').removeClass("modal-open")
+   	 	//$('body').css("padding-right",""); 
+    });
   </script>
 }

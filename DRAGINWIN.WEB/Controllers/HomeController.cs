@@ -8,6 +8,7 @@ using System.Diagnostics;
 using System.Linq;
 using DRAGINWIN.MANAGERS;
 using DRAGINWIN.ENTITIES;
+using System.Threading.Tasks;
 
 namespace DRAGINWIN.WEB.Controllers
 {
@@ -27,9 +28,9 @@ namespace DRAGINWIN.WEB.Controllers
             _logger = logger;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> IndexAsync()
         {
-            var chats = _chatManager.GetAllChat();
+            var chats = await _chatManager.GetAllChatAsync();
 
             var users = _userManager.GetAllUser();
 
@@ -70,9 +71,9 @@ namespace DRAGINWIN.WEB.Controllers
             return View(m);
         }
 
-        public JsonResult GetAllChatSubmit()
+        public async Task<JsonResult> GetAllChatSubmitAsync()
         {
-            var chats = _chatManager.GetAllChat();
+            var chats = await _chatManager.GetAllChatAsync();
             var users = _userManager.GetAllUser();
             var ChatList = (from user in users
                             join chat in chats

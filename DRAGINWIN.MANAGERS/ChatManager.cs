@@ -11,10 +11,10 @@ namespace DRAGINWIN.MANAGERS
   public  class ChatManager
     {
         ChatGateway _chatGateway= new ChatGateway();
-        public List<Chat> GetAllChat()
+        public async Task<List<Chat>> GetAllChatAsync()
         {
 
-            List<Chat> chats = _chatGateway.GetAllChat();
+            List<Chat> chats = await _chatGateway.GetAllChatAsync();
 
             return chats;
         }

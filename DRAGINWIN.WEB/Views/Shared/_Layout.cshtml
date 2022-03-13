@@ -81,7 +81,7 @@
                                     </div>
                                     <div id="mobile-menu" class="navbar-wrap d-none d-lg-flex">
                                         <ul style="box-shadow:-3px 8px 5px -5px #E4A101">
-                                            <li class="@(routeUrl == "/"? "show":"" )"><a href="/">Home</a>
+                                            <li class="@(routeUrl == "/"? "active":"" )"><a href="/">Home</a>
                                             </li>
                                             @*<li><a href="#">Pages</a>
                                                 <ul class="submenu">
@@ -99,7 +99,7 @@
                                         <ul>
                                             <li>
                                                 <div class="header-user-login">
-                                                    <a href="#"><i class="fas fa-user"></i>Join</a>
+                                                    <a href="#" class="login-button"><i class="fas fa-user"></i>Join</a>
                                                 </div>
                                             </li>
                                             @*<li class="header-shop-cart"><a href="#"><i class="fas fa-shopping-basket"></i><span>0</span></a>
@@ -203,7 +203,14 @@
         <script src="js/plugins.js"></script>
         <script src="js/main.js"></script>
         <script src="js/Lottie.js"></script>
-
+        <script>
+            $(function () {
+                $('input[data-toggle="tooltip"]').tooltip({
+                    placement: "top",
+                     trigger: "focus"
+                })
+            })
+        </script>
         @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
