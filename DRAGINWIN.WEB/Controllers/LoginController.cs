@@ -44,25 +44,6 @@ namespace DRAGINWIN.WEB.Controllers
         // POST: LoginController/Delete/5
        
 
-        [HttpPost]
-        public async Task<IActionResult> LoginAsync(LoginVm loginVM)
-        {
-
-            List<User> users = _userManager.GetAll();
-
-            //role 1 means admin
-            User userList = users.Find(x => x.UserName == loginVM.Email && x.Password == loginVM.Password && x.Active==1 && x.Role==1);
-            if (userList != null)
-            {
-                return RedirectToAction("Dashboard", "Dashboard");
-
-               
-               
-
-
-            }
-
-            return new EmptyResult();
-        }
+        
     }
 }

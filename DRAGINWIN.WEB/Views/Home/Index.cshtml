@@ -182,60 +182,60 @@ border-radius: 12px;
 
 
 </style>
-    <div class="row">
-        <div class="col-sm-5">
-            <div class="streamView">
-                <div class="slideshow-container">
-                    @foreach (var p in video.Take(6))
+<div class="row">
+    <div class="col-sm-5">
+        <div class="streamView">
+            <div class="slideshow-container">
+                @foreach (var p in video.Take(6))
+                {
+                    if (p.Status == 0)
                     {
-                        if (p.Status == 0)
+                        <div class="mySlides">
+                            <div class="embed-responsive embed-responsive-16by9" style="border-radius: 10px;">
+                                <iframe class="embed-responsive-item" src="https://player.twitch.tv/?channel=@p.Link&parent=www.draginwin.com&parent=draginwin.com&autoplay=0&muted=1" frameborder="0" allowfullscreen></iframe>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        if (p.Link != "Admin")
                         {
                             <div class="mySlides">
                                 <div class="embed-responsive embed-responsive-16by9" style="border-radius: 10px;">
-                                    <iframe class="embed-responsive-item" src="https://player.twitch.tv/?channel=@p.Link&parent=www.draginwin.com&parent=draginwin.com&autoplay=0&muted=1" frameborder="0" allowfullscreen></iframe>
+                                    <iframe class="embed-responsive-item" src="@p.Link?rel=0&autoplay=0&mute=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                                 </div>
                             </div>
                         }
-                        else
-                        {
-                            if (p.Link != "Admin")
-                            {
-                                <div class="mySlides">
-                                    <div class="embed-responsive embed-responsive-16by9" style="border-radius: 10px;">
-                                        <iframe class="embed-responsive-item" src="@p.Link?rel=0&autoplay=0&mute=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-                                    </div>
-                                </div>
-                            }
-
-                        }
 
                     }
-                    <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
-                    <a class="next" onclick="plusSlides(1)">&#10095;</a>
-                    </div>
-                    <div class="mr-10" style="text-align:right">
-                    @for(int i = 0;i<6;i++)
+
+                }
+                <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
+                <a class="next" onclick="plusSlides(1)">&#10095;</a>
+            </div>
+            <div class="mr-10" style="text-align: right">
+                @for (int i = 0; i < 6; i++)
+                {
+                    <span class="dot" onclick="currentSlide(i)"></span>
+                }
+            </div>
+            <div class="container-fluid mt-20">
+                <div class="header-social">
+                    <ul>
+                        <li><a href="#"><i class="fab fa-facebook-f" style="color: #FFC000"></i></a></li>
+                        <li><a href="#"><i class="fab fa-instagram" style="color: #FFC000"></i></a></li>
+                        <li><a href="#"><i class="fab fa-twitter" style="color: #FFC000"></i></a></li>
+                        <li><a href="#"><i class="fab fa-youtube" style="color: #FFC000"></i></a></li>
+                        <li><a href="#"><i class="fab fa-twitch" style="color: #FFC000"></i></a></li>
+                    </ul>
+                </div>
+                <div class="comments mt-10" id="allchat" style="margin-top: 10px;">
+                    <ul class="scroll" id="newmessage">
+                    </ul>
+                </div>
+                <div class="massege-area">
+                    @if (video != null)
                     {
-                        <span class="dot" onclick="currentSlide(i)"></span>
-                    }
-                    </div>
-                    <div class="container-fluid mt-20">
-                        <div class="header-social">
-                            <ul>
-                                <li><a href="#"><i class="fab fa-facebook-f" style="color:#FFC000"></i></a></li>
-                                <li><a href="#"><i class="fab fa-instagram" style="color:#FFC000"></i></a></li>
-                                <li><a href="#"><i class="fab fa-twitter" style="color:#FFC000"></i></a></li>
-                                <li><a href="#"><i class="fab fa-youtube" style="color:#FFC000"></i></a></li>
-                                <li><a href="#"><i class="fab fa-twitch" style="color:#FFC000"></i></a></li>
-                            </ul>
-                        </div>
-                        <div class="comments mt-10" id="allchat" style="margin-top: 10px;">
-                            <ul class="scroll" id="newmessage">
-                            </ul>
-                        </div>
-                        <div class="massege-area">
-                        @if(video != null)
-                        {
                             @*<div class="footer-newsletter">
                                 <form action="#">
                                     <input type="text" placeholder="Enter your email">
@@ -243,139 +243,139 @@ border-radius: 12px;
                                 </form>
                             </div>*@
 
-                            <input type="text" placeholder="Enter message" class="massege-input" id="SendMsg1">
+                        <input type="text" placeholder="Enter message" class="massege-input" id="SendMsg1">
 
-                            <input type="text" class="massege-input" id="chatIDDDD" style="display: none">
-
-
-                            <button class="send-btn .massege-input12" type="button" onclick="ChatSubmit()" id="sendmessagetoserver">Send</button>
-                            <button class="send-btn" type="button" id="target12" style="display: none"></button>
-
-                        }
-                        else
-                        {
+                        <input type="text" class="massege-input" id="chatIDDDD" style="display: none">
 
 
-                            <input type="text" placeholder="Enter message" class="massege-input" id="SendMsg">
-                            <button class="send-btn" type="button" id="sendmessagetoserver" onclick="enterclickfrom()">Send</button>
-                        }
-                    </div>
-                    </div>
-                    
+                        <button class="send-btn .massege-input12" type="button" onclick="ChatSubmit()" id="sendmessagetoserver">Send</button>
+                        <button class="send-btn" type="button" id="target12" style="display: none"></button>
+
+                    }
+                    else
+                    {
+
+
+                        <input type="text" placeholder="Enter message" class="massege-input" id="SendMsg">
+                        <button class="send-btn" type="button" id="sendmessagetoserver" onclick="enterclickfrom()">Send</button>
+                    }
+                </div>
             </div>
+
         </div>
-        <div class="col">
-            <div class="gamePanel">
-                <div class="container-fluid">
-                    <div class="row">
-                    @for(int i = 0; i < 5; i++)
+    </div>
+    <div class="col">
+        <div class="gamePanel">
+            <div class="container-fluid">
+                <div class="row">
+                    @for (int i = 0; i < 5; i++)
                     {
                         <div class="col pr-10 pl-10">
-                            @for(int j = 0; j < 5; j++)
+                            @for (int j = 0; j < 5; j++)
                             {
                                 <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                        <i class="fas fa-info-circle"></i>
-                                </div>    
+                                    <i class="fas fa-info-circle"></i>
+                                </div>
                             }
                         </div>
                     }
-                    </div>
+                </div>
 
-                    <div class="row selectBoard pt-10">
-                    @for(int k = 0; k < 5; k++)
+                <div class="row selectBoard pt-10">
+                    @for (int k = 0; k < 5; k++)
                     {
                         <div class="col pr-10 pl-10 pb-9">
                             <div class="card gameCard-selected" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-                                
+
                             </div>
                         </div>
                     }
-                    </div>
-
                 </div>
-            </div>
-
-                
-            <!-- Modal -->
-            <div class="modal fade pr-17 pl-22" id="loginModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-              <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="border-radius:25px">
-                  <div class="modal-header">
-                    <div class="modal-title w-100 text-center">
-                         <a class="pl-30" href="/"><img src="assets/images/logo.png" style="width:180px;border-radius:10px" alt="Logo"></a>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                        <h5 style="align-self: center" class="keep-playing">Keep Playing!</h5>
-                    </div>
-                  </div>
-                  <ul class="nav modal-nav-tabs modal-nav-tabs-neutral justify-content-center" role="tablist">
-                        <li class="modal-nav-item">
-                          <a class="modal-nav-link active" data-toggle="tab" href="#enter" role="tab">Enter</a>
-                        </li>
-                        <li class="modal-nav-item">
-                          <a class="modal-nav-link" data-toggle="tab" href="#join" role="tab">Join</a>
-                        </li>
-                        <li class="modal-nav-item">
-                          <a class="modal-nav-link" data-toggle="tab" href="#more" role="tab">More</a>
-                        </li>
-                      </ul>
-                  <div class="modal-body">
-                        <div class="card-body" style="color:black">
-                          <!-- Tab panes -->
-                          <div class="tab-content text-center">
-                            <div class="tab-pane active" id="enter" role="tabpanel">
-                                <div class="contact-form">
-                                    <form action="#">
-                                        <div class="row">
-                                            <input class="form-control" type="email" data-toggle="tooltip" title="Enter Email" placeholder="Enter your email...">
-                                            <input class="form-control" type="password" data-toggle="tooltip" title="Enter Password" placeholder="Enter your password...">
-                                            &emsp;<a href="#">Forgot Password?</a>
-                                        </div>
-                                    </form>
-                                </div>
-                                <div class="text-center">
-                                    <button class="badge-pill btn-warning">Login</button>
-                                    <button class="badge-pill btn-danger" data-dismiss="modal">Close</button>
-                                </div>
-                            </div>
-
-                            <div class="tab-pane" id="join" role="tabpanel">
-                                <div class="contact-form">
-                                    <form action="#">
-                                        <div class="row">
-                                            <input class="form-control" type="email" data-toggle="tooltip" title="Enter Email" placeholder="Enter your email...">
-                                            <input class="form-control" type="text" data-toggle="tooltip" title="Enter Username" placeholder="Enter your Username...">
-                                            <input class="form-control" type="password" data-toggle="tooltip" title="Enter Password" placeholder="Enter your password...">
-                                            <input class="form-control" type="password" data-toggle="tooltip" title="Confirm Password" placeholder="Confirm your password...">
-                                        </div>
-                                    </form>
-                                </div>
-                                <div class="text-center">
-                                    <button class="badge-pill btn-warning">Join</button>
-                                    <button class="badge-pill btn-danger" data-dismiss="modal">Close</button>
-                                </div>                            
-                            </div>
-
-                            <div class="tab-pane" id="more" role="tabpanel">
-                              <div class="embed-responsive embed-responsive-16by9" style="border-radius: 10px;">
-                                   <video controls>
-                                    <source src="/video/join.mp4" type="video/mp4">
-                                    Your browser does not support the video tag.
-                                    </video> 
-                               </div>
-                            </div>
-                          </div>
-                        </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <!-- Modal -->
-
 
             </div>
         </div>
+
+
+        <!-- Modal -->
+        <div class="modal fade pr-17 pl-22" id="loginModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="border-radius: 25px">
+                    <div class="modal-header">
+                        <div class="modal-title w-100 text-center">
+                            <a class="pl-30" href="/"><img src="assets/images/logo.png" style="width: 180px; border-radius: 10px" alt="Logo"></a>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                            <h5 style="align-self: center" class="keep-playing">Keep Playing!</h5>
+                        </div>
+                    </div>
+                    <ul class="nav modal-nav-tabs modal-nav-tabs-neutral justify-content-center" role="tablist">
+                        <li class="modal-nav-item">
+                            <a class="modal-nav-link active" data-toggle="tab" href="#enter" role="tab">Enter</a>
+                        </li>
+                        <li class="modal-nav-item">
+                            <a class="modal-nav-link" data-toggle="tab" href="#join" role="tab">Join</a>
+                        </li>
+                        <li class="modal-nav-item">
+                            <a class="modal-nav-link" data-toggle="tab" href="#more" role="tab">More</a>
+                        </li>
+                    </ul>
+                    <div class="modal-body">
+                        <div class="card-body" style="color: black">
+                            <!-- Tab panes -->
+                            <div class="tab-content text-center">
+                                <div class="tab-pane active" id="enter" role="tabpanel">
+                                    <div class="contact-form">
+                                        <form action="#">
+                                            <div class="row">
+                                                <input class="form-control" id="email" type="email" data-toggle="tooltip" title="Enter Email" placeholder="Enter your email">
+                                                <input class="form-control" id="password" type="password" data-toggle="tooltip" title="Enter Password" placeholder="Enter your password...">
+                                                &emsp;<a href="#">Forgot Password?</a>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    <div class="text-center">
+                                        <button class="badge-pill btn-warning" onclick="clickLoginButton()">Login</button>
+                                        <button class="badge-pill btn-danger" data-dismiss="modal">Close</button>
+                                    </div>
+                                </div>
+
+                                <div class="tab-pane" id="join" role="tabpanel">
+                                    <div class="contact-form">
+                                        <form action="#">
+                                            <div class="row">
+                                                <input class="form-control" type="email" data-toggle="tooltip" title="Enter Email" placeholder="Enter your email...">
+                                                <input class="form-control" type="text" data-toggle="tooltip" title="Enter Username" placeholder="Enter your Username...">
+                                                <input class="form-control" type="password" data-toggle="tooltip" title="Enter Password" placeholder="Enter your password...">
+                                                <input class="form-control" type="password" data-toggle="tooltip" title="Confirm Password" placeholder="Confirm your password...">
+                                            </div>
+                                        </form>
+                                    </div>
+                                    <div class="text-center">
+                                        <button class="badge-pill btn-warning">Join</button>
+                                        <button class="badge-pill btn-danger" data-dismiss="modal">Close</button>
+                                    </div>
+                                </div>
+
+                                <div class="tab-pane" id="more" role="tabpanel">
+                                    <div class="embed-responsive embed-responsive-16by9" style="border-radius: 10px;">
+                                        <video controls>
+                                            <source src="/video/join.mp4" type="video/mp4">
+                                            Your browser does not support the video tag.
+                                        </video>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Modal -->
+
+
+    </div>
+</div>
 
 
 @section Scripts
@@ -517,5 +517,33 @@ border-radius: 12px;
     	//$('body').removeClass("modal-open")
    	 	//$('body').css("padding-right",""); 
     });
+
+      function clickLoginButton() {
+          
+          var email = $("#email").val();
+          var password = $("#password").val();
+
+          if (email != "" && password != "") {
+              var jsonData = { Email: email, Password: password }
+              $.ajax({
+                  url: '@Url.Action("LoginCred", "Home")',
+                  dataType: 'json',
+                  type: 'Get',
+                  contentType: 'application/json; charset=utf-8',
+                  data: jsonData,
+                  success: function(result) {
+                      console(result);
+                  },
+                  error: function (XMLHttpRequest, textStatus, errorThrown) {
+                      console(XMLHttpRequest);
+                      console(textStatus);
+                      console(errorThrown);
+                  },
+                  complete: function () {
+                      console("Checked from ajax");
+                  }
+          });
+          }
+      }
   </script>
 }

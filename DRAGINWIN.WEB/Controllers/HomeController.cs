@@ -9,6 +9,7 @@ using System.Linq;
 using DRAGINWIN.MANAGERS;
 using DRAGINWIN.ENTITIES;
 using System.Threading.Tasks;
+using Newtonsoft.Json;
 
 namespace DRAGINWIN.WEB.Controllers
 {
@@ -118,6 +119,25 @@ namespace DRAGINWIN.WEB.Controllers
         public IActionResult Error()
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        }
+
+        public JsonResult LoginCred(string Email, string Password)
+        {
+            List<User> users = _userManager.GetAll();
+
+            //role 1 means admin
+            User userList = users.FirstOrDefault(x => x.Email == Email && x.Password == Password && x.Active == 1 && x.Role == 1);
+            if (userList != null)
+            {
+                //session set
+                HttpContext.Session.SetString("LoginCred", JsonConvert.SerializeObject(userList));
+
+                //Get session Data
+                var getSession = HttpContext.Session.GetString("LoginCred");
+                User getUserFromSession = JsonConvert.DeserializeObject<User>(getSession);
+                //return RedirectToAction("Dashboard", "Dashboard");
+            }
+            return Json(userList);
         }
     }
 }
