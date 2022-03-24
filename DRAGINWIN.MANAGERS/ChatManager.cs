@@ -18,6 +18,11 @@ namespace DRAGINWIN.MANAGERS
 
             return chats;
         }
+        public async Task InsertChatAsync(Chat chat)
+        {
+            await _chatGateway.InsertChatAsync(chat);
+        }
+
 
     }
 }

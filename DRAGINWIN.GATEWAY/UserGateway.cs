@@ -61,6 +61,33 @@ isnull(Password,'') as Password,
             return user;
         }
 
+        public async Task<User> GetUserByIdAsync(int UserId)
+        {
+            string query = @"SELECT isnull(UserId,0) as UserId, 
+                        isnull(UserName,'') as UserName, 
+                        isnull(Email,'') as Email, 
+
+isnull(Password,'') as Password,
+						isnull(CreateDate,'') as CreateDate,
+
+                        isnull(DOB,'') as DOB, 
+						isnull(Gender,'') as Gender,
+						isnull(FirstName,'') as FirstName,
+						isnull(Lastname,'') as Lastname,
+
+						isnull(Active,0) as Active,
+                        isnull(Role,0) as Role
+
+                           
+                       
+                        from tbl_UserInfo
+                        where UserId = @UserId";
+            var user = await GetEntity<User>(query, new Dictionary<string, string>(){
+                            {"UserId", UserId.ToString()}
+                        });
+            return user;
+        }
+
 
     }
 }

@@ -4857,7 +4857,7 @@ ul.minicart .cart-price .new {
 }
 
 /* 27. Preloader */
-#preloader{
+.preloader{
 	background-color: #161417;
 	height: 100%;
 	width: 100%;
@@ -4868,12 +4868,12 @@ ul.minicart .cart-price .new {
 	z-index: 99;
 	opacity: .8;
 }
-#loading-center{
+.loading-center{
 	width: 100%;
 	height: 100%;
 	position: relative;
 }
-#loading-center-absolute {
+.loading-center-absolute {
     position: absolute;
     left: 50%;
     top: 50%;

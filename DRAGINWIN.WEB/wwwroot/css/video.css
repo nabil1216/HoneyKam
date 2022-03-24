@@ -246,3 +246,194 @@ img {
     .scroll::-webkit-scrollbar-thumb {
         background: #FFC000;
     }
+
+@media screen and (max-width: 768px) {
+
+    .modal-nav-tabs {
+        display: inline-block;
+        width: 100%;
+        padding-left: 100px;
+        padding-right: 100px;
+        text-align: center;
+    }
+
+        .modal-nav-tabs .modal-nav-item > .modal-nav-link {
+            margin-bottom: 5px;
+        }
+}
+
+
+.gameCard {
+    width: auto;
+    height: 12.5vh;
+    border-radius: 15px;
+    box-shadow: 4px 4px 6px #2f2f2f;
+    margin-bottom: 7px;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+    position: relative;
+    padding: 4px 5px 4px 5px;
+    background-origin: content-box;
+    opacity: 85%;
+}
+
+    .gameCard > i {
+        display: none;
+    }
+
+    .gameCard:hover > i {
+        display: block;
+        color: grey;
+        text-align: end;
+        font-size: 30px;
+        margin-top: -8px;
+        margin-right: -10px;
+    }
+
+    .gameCard:hover {
+        border: 2px solid #e4a101;
+        background-color: #ffc827;
+        box-shadow: 0px 0px 20px #e4a101;
+        opacity: 100%;
+        cursor: pointer;
+        z-index: 1;
+        transform: scale(1.12)
+    }
+
+.gameCard-selected {
+    width: auto;
+    border-radius: 15px;
+    box-shadow: 4px 4px 6px #2f2f2f;
+    height: 12vh;
+    margin-top: 5px;
+    margin-bottom: 10px;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+    position: relative;
+    padding: 4px 5px 4px 5px;
+    background-origin: content-box;
+}
+
+    .gameCard-selected:hover {
+        cursor: pointer;
+        z-index: 1;
+        transform: scale(1.12)
+    }
+
+.gamePanel {
+    box-shadow: 0 0 5px rgb(228, 161, 1);
+    -webkit-box-shadow: 0 0 5px rgb(228, 161, 1);
+    -moz-box-shadow: 0 0 5px rgb(228, 161, 1);
+    border: 1.2px groove rgb(255, 192, 0);
+    border-radius: 15px;
+    padding-top: 10px
+}
+
+.selectBoard {
+    background: transparent linear-gradient(180deg, #FFD863 0%, #FFBF00 100%) 0% 0% no-repeat padding-box;
+    box-shadow: 0px -2px 20px #00000029;
+    border-radius: 12px;
+}
+
+.streamView {
+    background-color: #1D1D1D;
+    border-radius: 15px;
+    box-shadow: 2px 3px 4px #E4A101;
+}
+
+.modal, .modal-backdrop {
+    position: absolute !important;
+    border-radius: 15px
+}
+
+.after_modal_appended {
+    position: relative;
+}
+
+.badge-pill {
+    padding: .4em 1em .4em 1em;
+    font-weight: 500;
+    font-family: Poppins;
+}
+
+
+
+.modal-nav-tabs {
+    border: 0;
+    padding: 15px 0.7rem;
+    background: transparent linear-gradient(180deg, #FFD863 0%, #FFBF00 100%) 0% 0% no-repeat padding-box;
+}
+
+.modal-card-header a {
+    -webkit-transition: all 150ms ease 0s;
+    -moz-transition: all 150ms ease 0s;
+    -o-transition: all 150ms ease 0s;
+    -ms-transition: all 150ms ease 0s;
+    transition: all 150ms ease 0s;
+}
+
+
+.modal-nav-tabs > .modal-nav-item > .modal-nav-link {
+    color: #888888;
+    margin: 0;
+    margin-right: 5px;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 30px;
+    padding: 11px 23px;
+    line-height: 1.5;
+    font-family: Poppins;
+    font-size: 14px;
+    font-weight: 500;
+    font-stretch: normal;
+    font-style: normal;
+}
+
+
+
+.modal-nav-tabs.modal-nav-tabs-neutral > .modal-nav-item > .modal-nav-link {
+    color: black;
+}
+
+    .modal-nav-tabs.modal-nav-tabs-neutral > .modal-nav-item > .modal-nav-link.active {
+        background-color: #E4A101;
+        color: black;
+    }
+
+
+
+
+
+
+.form-control {
+    color: #333;
+    background: #ecf0f3;
+    font-size: 15px;
+    height: 50px;
+    padding: 20px;
+    letter-spacing: 1px;
+    border: none;
+    border-radius: 50px;
+    box-shadow: inset 6px 6px 6px #cbced1, inset -6px -6px 6px #fff;
+    display: inline-block;
+    transition: all 0.3s ease 0s;
+}
+
+    .form-control:focus {
+        box-shadow: inset 6px 6px 6px #cbced1, inset -6px -6px 6px #fff;
+        outline: none;
+    }
+
+
+.keep-playing {
+    font-family: Poppins;
+    color: black;
+    font-weight: 500;
+    font-stretch: normal;
+    font-style: normal;
+    font-size: 27px;
+}
+
+

@@ -35,8 +35,8 @@
     <link rel="stylesheet" href="css/slick.css">
     <link rel="stylesheet" href="css/default.css">
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/video.css">
     <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/video.css">
 </head>
 <style>
     .profile-image{
@@ -55,9 +55,9 @@
 </style>
 <body>
         <!-- preloader -->
-        <div id="preloader">
-            <div id="loading-center">
-                <div id="loading-center-absolute">
+        <div id="preloader" class="preloader">
+            <div class="loading-center">
+                <div class="loading-center-absolute">
                     <img src="img/icon/preloader.svg" alt="">
                 </div>
             </div>
@@ -97,13 +97,16 @@
                             <div class="main-menu">
                                 <nav>
                                     <img src="img/logo/adv.jpeg" style="max-height: 50px;border-radius: 5px;margin-right: 10px;" onclick="GotoAds()"/>
-                                    <div class="logo">
+                                    <div class="logo" style="margin-right: 50px;">
                                         <a href="/"><img src="img/logo/logo.png" style="width:180px;border-radius:10px" alt="Logo"></a>
                                     </div>
                                     <div id="mobile-menu" class="navbar-wrap d-none d-lg-flex">
-                                        <ul style="box-shadow:-3px 8px 5px -5px #E4A101">
-                                            <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Home"? "active":"" )"><a href="/">Home</a>
-                                            </li>
+                                        <ul style="box-shadow:0px 8px 5px -5px #E4A101">
+                                            <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Home"? "show":"" )"><a target="_blank" href="/">Home</a></li>
+                                            <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Advertise"? "show":"" )"><a target="_blank" href="@Url.Action("index","Advertise")">Advertise</a></li>
+                                            <li><a href="#">Instructions</a></li>
+                                            <li><a href="~/Dashboard/Dashboard">Help</a></li>
+                                            
                                             @*<li><a href="#">Pages</a>
                                                 <ul class="submenu">
                                                     <li class="active"><a href="about-us.html">About Story</a></li>
@@ -111,9 +114,6 @@
                                                     <li><a href="game-single.html">Game Single</a></li>
                                                 </ul>
                                             </li>*@
-                                            <li><a href="#">Advertise</a></li>
-                                            <li><a href="#">Instructions</a></li>
-                                            <li><a href="~/Dashboard/Dashboard">Help</a></li>
                                         </ul>
                                     </div>
                                     <div class="header-action">
@@ -233,6 +233,8 @@
         <script src="js/plugins.js"></script>
         <script src="js/main.js"></script>
         <script src="js/Lottie.js"></script>
+        <script src="js/signalr/dist/browser/signalr.js"></script>
+        <script src="js/chat.js"></script>
         <script>
             $(function () {
                 $('input[data-toggle="tooltip"]').tooltip({

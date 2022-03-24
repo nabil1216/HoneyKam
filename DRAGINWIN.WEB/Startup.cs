@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using DRAGINWIN.WEB.Mappings;
 using Microsoft.AspNetCore.Http;
+using DRAGINWIN.WEB.Hubs;
 
 namespace DRAGINWIN.WEB
 {
@@ -33,7 +34,7 @@ namespace DRAGINWIN.WEB
             IMapper mapper = mappingConfig.CreateMapper();
             services.AddSingleton(mapper);
 
-
+            services.AddSignalR();
             services.AddHttpClient();
             services.AddControllersWithViews();
             services.AddDistributedMemoryCache();
@@ -69,6 +70,7 @@ namespace DRAGINWIN.WEB
                 endpoints.MapControllerRoute(
                     name: "default",
                     pattern: "{controller=Home}/{action=Index}/{id?}");
+                endpoints.MapHub<ChatHub>($"/{nameof(ChatHub)}");
             });
 
             #region For  includes Area
@@ -115,6 +117,7 @@ namespace DRAGINWIN.WEB
             });
 
             #endregion
+
         }
     }
 }

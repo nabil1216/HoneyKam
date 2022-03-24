@@ -32,6 +32,12 @@ namespace DRAGINWIN.MANAGERS
 
             return user;
         }
+        public User GetUserByIdAsync(int userId)
+        {
+            var user = _userGateway.GetUserByIdAsync(userId).GetAwaiter().GetResult();
+
+            return user;
+        }
 
     }
 }

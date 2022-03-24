@@ -116,7 +116,6 @@ namespace DRAGINWIN.WEB.Controllers
             return Json(ChatList);
         }
 
-
         public IActionResult Privacy()
         {
             return View();

@@ -24,5 +24,22 @@ namespace DRAGINWIN.GATEWAY
             var chats = await GetEntities<Chat>(query);
             return chats.ToList();
         }
+
+        public async Task InsertChatAsync(Chat chat)
+        {
+            var query = @"INSERT INTO [dbo].[Chats]
+                               ([UserId]
+                               ,[Message]
+                               ,[CreateDate])
+                         VALUES
+                               (@UserId
+                               ,@Message
+                               ,GETDATE())";
+            var resp = await InsertAsync(query, new Dictionary<string, string>()
+            {
+                { "UserId", chat.UserId.ToString() },
+                { "Message", chat.Message }
+            });
+        }
     }
 }
