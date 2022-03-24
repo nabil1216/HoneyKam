@@ -15,16 +15,23 @@ namespace DRAGINWIN.MANAGERS
         public List<User> GetAllUser()
         {
 
-            List<User> chats = _userGateway.GetAllUser();
+            List<User> chats = _userGateway.GetAllUserAsync().GetAwaiter().GetResult();
 
             return chats;
         }
 
         public List<User> GetAll()
         {
-            List<User> users = _userGateway.GetAllUser();
+            List<User> users = _userGateway.GetAllUserAsync().GetAwaiter().GetResult();
 
             return users;
         }
+        public User GetUserByEmail(string email)
+        {
+            var user = _userGateway.GetUserByEmailAsync(email).GetAwaiter().GetResult();
+
+            return user;
+        }
+
     }
 }

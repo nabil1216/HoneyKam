@@ -1,10 +1,16 @@
 ﻿@using DRAGINWIN.ENTITIES
 @using Microsoft.AspNetCore.Http
 @using Newtonsoft.Json
-@{ 
+@{
     var routeUrl = Url.RouteUrl(ViewContext.RouteData.Values);
-    //User userLog = JsonConvert.DeserializeObject<User>(@Context.Session.GetString("LoginCred"));
-}
+    string baseUrl = string.Format("{0}://{1}",ViewContext.HttpContext.Request.Scheme, ViewContext.HttpContext.Request.Host);
+    User LoginCred = null;
+    var getSession = ViewContext.HttpContext.Session.GetString("LoginCred");
+    if (getSession != null)
+    {
+        LoginCred = JsonConvert.DeserializeObject<User>(getSession);
+    }
+ }
 <!DOCTYPE html>
 <html class="no-js" lang="en">
 <head>
@@ -32,6 +38,21 @@
     <link rel="stylesheet" href="css/video.css">
     <link rel="stylesheet" href="css/responsive.css">
 </head>
+<style>
+    .profile-image{
+        height: 31px;
+        margin-right: 15px;
+        margin-top: -5px;
+        width: 31px;
+        object-fit: contain;
+        background-color:#E4A101;
+    }
+    .profile-button:hover{
+        transform: scale(1.12);
+        cursor: pointer;
+        color: #E4A101;
+    }
+</style>
 <body>
         <!-- preloader -->
         <div id="preloader">
@@ -81,7 +102,7 @@
                                     </div>
                                     <div id="mobile-menu" class="navbar-wrap d-none d-lg-flex">
                                         <ul style="box-shadow:-3px 8px 5px -5px #E4A101">
-                                            <li class="@(routeUrl == "/"? "active":"" )"><a href="/">Home</a>
+                                            <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Home"? "active":"" )"><a href="/">Home</a>
                                             </li>
                                             @*<li><a href="#">Pages</a>
                                                 <ul class="submenu">
@@ -99,7 +120,16 @@
                                         <ul>
                                             <li>
                                                 <div class="header-user-login">
-                                                    <a href="#" class="login-button"><i class="fas fa-user"></i>Join</a>
+                                                @if (LoginCred!=null)
+                                                {
+                                                    <a href="#" class="login-button"><img class="profile-image" onclick='' src="@($"{baseUrl}/img/ProfileImage/{LoginCred.UserId}.jpg")" alt=''>
+                                                        <span class="profile-button" onclick='window.location.replace("@Url.Action("logout","home")");'>Logout</span>
+                                                        </a>
+                                                }
+                                                else{
+                                                    <a href="#" class="login-button login"><i class="fas fa-user"></i><span class="profile-button">Join</span></a>
+
+                                                }
                                                 </div>
                                             </li>
                                             @*<li class="header-shop-cart"><a href="#"><i class="fas fa-shopping-basket"></i><span>0</span></a>

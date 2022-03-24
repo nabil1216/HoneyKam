@@ -10,6 +10,7 @@ using DRAGINWIN.MANAGERS;
 using DRAGINWIN.ENTITIES;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
+using System.ComponentModel.DataAnnotations;
 
 namespace DRAGINWIN.WEB.Controllers
 {
@@ -27,6 +28,12 @@ namespace DRAGINWIN.WEB.Controllers
         public HomeController( ILogger<HomeController> logger)
         {
             _logger = logger;
+        }
+
+        public IActionResult Logout()
+        {
+            HttpContext.Session.Clear();
+            return RedirectToAction("Index");
         }
 
         public async Task<IActionResult> IndexAsync()
@@ -124,20 +131,28 @@ namespace DRAGINWIN.WEB.Controllers
         public JsonResult LoginCred(string Email, string Password)
         {
             List<User> users = _userManager.GetAll();
-
-            //role 1 means admin
-            User userList = users.FirstOrDefault(x => x.Email == Email && x.Password == Password && x.Active == 1 && x.Role == 1);
-            if (userList != null)
+            if(string.IsNullOrEmpty(Email) || string.IsNullOrEmpty(Password) || !(new EmailAddressAttribute().IsValid(Email)))
             {
-                //session set
-                HttpContext.Session.SetString("LoginCred", JsonConvert.SerializeObject(userList));
-
-                //Get session Data
-                var getSession = HttpContext.Session.GetString("LoginCred");
-                User getUserFromSession = JsonConvert.DeserializeObject<User>(getSession);
-                //return RedirectToAction("Dashboard", "Dashboard");
+                return Json("Invalid Email or Password!");
             }
-            return Json(userList);
+            //role 1 means admin
+            var user = _userManager.GetUserByEmail(Email);
+            if(user == null)
+            {
+                return Json("Invalid Email!");
+            }
+            if(user.Password != Password)
+            {
+                return Json("Incorrect Password!");
+            }
+
+            //session set
+            HttpContext.Session.SetString("LoginCred", JsonConvert.SerializeObject(user));
+
+            //Get session Data
+            var getSession = HttpContext.Session.GetString("LoginCred");
+            User getUserFromSession = JsonConvert.DeserializeObject<User>(getSession);
+            return Json("success");
         }
     }
 }
