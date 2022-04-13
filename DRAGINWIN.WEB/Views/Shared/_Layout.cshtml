@@ -103,7 +103,7 @@
                                     <div id="mobile-menu" class="navbar-wrap d-none d-lg-flex">
                                         <ul style="box-shadow:0px 8px 5px -5px #E4A101">
                                             <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Home"? "show":"" )"><a target="_blank" href="/">Home</a></li>
-                                            <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Advertise"? "show":"" )"><a target="_blank" href="@Url.Action("index","Advertise")">Advertise</a></li>
+                                            <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Advertise"? "show":"" )"><a target="_blank" href="@Url.Action("Advertise","Advertise")">Advertise</a></li>
                                             <li><a href="#">Instructions</a></li>
                                             <li><a href="~/Dashboard/Dashboard">Help</a></li>
                                             

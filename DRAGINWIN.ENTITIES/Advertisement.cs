@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 
 namespace DRAGINWIN.ENTITIES
 {
@@ -15,5 +16,7 @@ namespace DRAGINWIN.ENTITIES
         public string VideoLink { get; set; }
         public string ProductInfo { get; set; }
         public string FullSpecification { get; set; }
+        public string ImageFile { get; set; }
+        public IFormFile ImageLogFile { get; set; }
     }
 }

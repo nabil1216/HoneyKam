@@ -13,7 +13,7 @@ namespace DRAGINWIN.Entity
         public string VideoLink { get; set; }
         public string ProductInfo { get; set; }
         public string FullSpecification { get; set; }
-
+        public string ImageLogFile { get; set; }
         //public HttpPostedFileBase imageFile { get; set; }
     }
 }

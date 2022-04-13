@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using DRAGINWIN.ENTITIES;
+using DRAGINWIN.WEB.Models;
 
 namespace DRAGINWIN.WEB.Mappings
 {
@@ -7,11 +8,11 @@ namespace DRAGINWIN.WEB.Mappings
     {
         public MappingProfile()
         {
-           
 
 
-            //CreateMap<User, RegistrationVm>();
-            //CreateMap<RegistrationVm, User>();
+
+            CreateMap<Advertisement, AdvertisementVM>();
+            CreateMap<AdvertisementVM, Advertisement>();
 
 
 
