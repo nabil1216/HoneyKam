@@ -24,19 +24,19 @@
     <!-- Place favicon.ico in the root directory -->
 
 	<!-- CSS here -->
-    <link rel="stylesheet" href="css/bootstrap.min.css">
-    <link rel="stylesheet" href="css/animate.min.css">
-    <link rel="stylesheet" href="css/magnific-popup.css">
-    <link rel="stylesheet" href="css/fontawesome-all.min.css">
-    <link rel="stylesheet" href="css/odometer.css">
-    <link rel="stylesheet" href="css/aos.css">
-    <link rel="stylesheet" href="css/owl.carousel.min.css">
-    <link rel="stylesheet" href="css/meanmenu.css">
-    <link rel="stylesheet" href="css/slick.css">
-    <link rel="stylesheet" href="css/default.css">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/responsive.css">
-    <link rel="stylesheet" href="css/video.css">
+    <link rel="stylesheet" href="@Url.Content("~/css/bootstrap.min.css")">
+    <link rel="stylesheet" href="@Url.Content("~/css/animate.min.css")">
+    <link rel="stylesheet" href="@Url.Content("~/css/magnific-popup.css")">
+    <link rel="stylesheet" href="@Url.Content("~/css/fontawesome-all.min.css")">
+    <link rel="stylesheet" href="@Url.Content("~/css/odometer.css")">
+    <link rel="stylesheet" href="@Url.Content("~/css/aos.css")">
+    <link rel="stylesheet" href="@Url.Content("~/css/owl.carousel.min.css")">
+    <link rel="stylesheet" href="@Url.Content("~/css/meanmenu.css")">
+    <link rel="stylesheet" href="@Url.Content("~/css/slick.css")">
+    <link rel="stylesheet" href="@Url.Content("~/css/default.css")">
+    <link rel="stylesheet" href="@Url.Content("~/css/style.css")">
+    <link rel="stylesheet" href="@Url.Content("~/css/responsive.css")">
+    <link rel="stylesheet" href="@Url.Content("~/css/video.css")">
 </head>
 <style>
     .profile-image{
@@ -58,7 +58,7 @@
         <div id="preloader" class="preloader">
             <div class="loading-center">
                 <div class="loading-center-absolute">
-                    <img src="img/icon/preloader.svg" alt="">
+                    <img src="@Url.Content("~/img/icon/preloader.svg")" alt="">
                 </div>
             </div>
         </div>
@@ -96,14 +96,15 @@
                         <div class="col-12">
                             <div class="main-menu">
                                 <nav>
-                                    <img src="img/logo/adv.jpeg" style="max-height: 50px;border-radius: 5px;margin-right: 10px;" onclick="GotoAds()"/>
+                                    <img src="@Url.Content("~/img/logo/adv.jpeg")" style="max-height: 50px;border-radius: 5px;margin-right: 10px;" onclick="GotoAds()"/>
                                     <div class="logo" style="margin-right: 50px;">
-                                        <a href="/"><img src="img/logo/logo.png" style="width:180px;border-radius:10px" alt="Logo"></a>
+                                        <a href="/"><img src="@Url.Content("~/img/logo/logo.png")" style="width:180px;border-radius:10px" alt="Logo"></a>
                                     </div>
                                     <div id="mobile-menu" class="navbar-wrap d-none d-lg-flex">
                                         <ul style="box-shadow:0px 8px 5px -5px #E4A101">
-                                            <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Home"? "show":"" )"><a target="_blank" href="/">Home</a></li>
-                                            <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Advertise"? "show":"" )"><a target="_blank" href="@Url.Action("Advertise","Advertise")">Advertise</a></li>
+                                            <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Home"? "active":"" )"><a target="_blank" href="/">Home</a></li>
+                                            <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Advertise"? "active":"" )"><a target="_blank" href="@Url.Action("Index","Advertise")">Advertise</a></li>
+                                            <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Admin"? "active":"" )"><a target="_blank" href="@Url.Action("Dashboard","Admin")">Admin</a></li>
                                             <li><a href="#">Instructions</a></li>
                                             <li><a href="~/Dashboard/Dashboard">Help</a></li>
                                             
@@ -197,44 +198,44 @@
 
 
     <div class="container-fluid">
-        <main role="main" class="pb-3 pt-2">
+        <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
 
     <!-- footer-area -->
 
-    <footer>
+    <footer style="position: relative;">
         <p style="margin-bottom:0px;color:black;text-align:center;margin-top:-10px;">
-            @routeUrl Created with <img src="img/heart.png" width="20" alt=""> by DragInWin.com since 2021 for purpose of
+            @routeUrl Created with <img src="@Url.Content("~/img/heart.png")" width="20" alt=""> by DragInWin.com since 2021 for purpose of
             education only.
         </p>
     </footer>
         <!-- footer-area-end -->
 
         <!-- JS here -->
-        <script src="js/vendor/jquery-3.4.1.min.js"></script>
-        <script src="js/popper.min.js"></script>
-        <script src="js/bootstrap.min.js"></script>
-        <script src="js/isotope.pkgd.min.js"></script>
-        <script src="js/slick.min.js"></script>
-        <script src="js/jquery.meanmenu.min.js"></script>
-        <script src="js/wow.min.js"></script>
-        <script src="js/aos.js"></script>
-        <script src="js/jquery.lettering.js"></script>
-        <script src="js/jquery.textillate.js"></script>
-        <script src="js/jquery.odometer.min.js"></script>
-        <script src="js/jquery.appear.js"></script>
-        <script src="js/owl.carousel.min.js"></script>
-        <script src="js/jquery.countdown.min.js"></script>
-        <script src="js/jquery.scrollUp.min.js"></script>
-        <script src="js/imagesloaded.pkgd.min.js"></script>
-        <script src="js/jquery.magnific-popup.min.js"></script>
-        <script src="js/plugins.js"></script>
-        <script src="js/main.js"></script>
-        <script src="js/Lottie.js"></script>
-        <script src="js/signalr/dist/browser/signalr.js"></script>
-        <script src="js/chat.js"></script>
+        <script src="@Url.Content("~/js/vendor/jquery-3.4.1.min.js")"></script>
+        <script src="@Url.Content("~/js/popper.min.js")"></script>
+        <script src="@Url.Content("~/js/bootstrap.min.js")"></script>
+        <script src="@Url.Content("~/js/isotope.pkgd.min.js")"></script>
+        <script src="@Url.Content("~/js/slick.min.js")"></script>
+        <script src="@Url.Content("~/js/jquery.meanmenu.min.js")"></script>
+        <script src="@Url.Content("~/js/wow.min.js")"></script>
+        <script src="@Url.Content("~/js/aos.js")"></script>
+        <script src="@Url.Content("~/js/jquery.lettering.js")"></script>
+        <script src="@Url.Content("~/js/jquery.textillate.js")"></script>
+        <script src="@Url.Content("~/js/jquery.odometer.min.js")"></script>
+        <script src="@Url.Content("~/js/jquery.appear.js")"></script>
+        <script src="@Url.Content("~/js/owl.carousel.min.js")"></script>
+        <script src="@Url.Content("~/js/jquery.countdown.min.js")"></script>
+        <script src="@Url.Content("~/js/jquery.scrollUp.min.js")"></script>
+        <script src="@Url.Content("~/js/imagesloaded.pkgd.min.js")"></script>
+        <script src="@Url.Content("~/js/jquery.magnific-popup.min.js")"></script>
+        <script src="@Url.Content("~/js/plugins.js")"></script>
+        <script src="@Url.Content("~/js/main.js")"></script>
+        <script src="@Url.Content("~/js/Lottie.js")"></script>
+        <script src="@Url.Content("~/js/signalr/dist/browser/signalr.js")"></script>
+        <script src="@Url.Content("~/js/chat.js")"></script>
         <script>
             $(function () {
                 $('input[data-toggle="tooltip"]').tooltip({

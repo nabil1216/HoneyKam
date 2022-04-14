@@ -27,15 +27,19 @@ connection.start().then(function () {
     return console.error(err.toString());
 });
 
-document.getElementById("sendmessagetoserver").addEventListener("click", function (event) {
-    var userId = document.getElementById("userId").value;
-    var message = document.getElementById("messageInput").value;
-    if (message != '') {
-        connection.invoke("SendMessage", userId, message).catch(function (err) {
-            return console.error(err.toString());
-        });
-        document.getElementById("messageInput").value = '';
-    }
-    event.preventDefault();
-});
+var sendMessageButton = document.getElementById("sendmessagetoserver");
+if (sendMessageButton) {
+    document.getElementById("sendmessagetoserver").addEventListener("click", function (event) {
+        var userId = document.getElementById("userId").value;
+        var message = document.getElementById("messageInput").value;
+        if (message != '') {
+            connection.invoke("SendMessage", userId, message).catch(function (err) {
+                return console.error(err.toString());
+            });
+            document.getElementById("messageInput").value = '';
+        }
+        event.preventDefault();
+    });
+}
+
 

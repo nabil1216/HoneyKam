@@ -34,7 +34,7 @@ namespace DRAGINWIN.WEB.Models
         [Required]
         [Display(Name = "Image File")]
        
-        public string ImageFile { get; set; }
         public IFormFile ImageLoFile { get; set; }
+        public string ImageFile { get; set; }
     }
 }

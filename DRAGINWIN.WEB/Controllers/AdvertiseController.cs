@@ -20,20 +20,24 @@ namespace DRAGINWIN.WEB.Controllers
     public class AdvertiseController : Controller
     {
         private readonly ILogger<AdvertiseController> _logger;
-        private readonly IWebHostEnvironment webHostEnvironment;
+        private readonly IWebHostEnvironment _webHostEnvironment;
         private readonly IMapper _mapper;
         private AdvertisementManager _advertisementManager;
         public SweetAlert.SweetAlert sweetAlert = new SweetAlert.SweetAlert();
 
-        public AdvertiseController(ILogger<AdvertiseController> logger)
+        public AdvertiseController(ILogger<AdvertiseController> logger, IMapper mapper, IWebHostEnvironment webHostEnvironment)
         {
             _logger = logger;
+            _mapper = mapper;
+            _webHostEnvironment = webHostEnvironment;
         }
         [HttpPost]
-        public IActionResult Advertise(AdvertisementVM model)
+        public IActionResult Index(AdvertisementVM model)
         {
             if (ModelState.IsValid)
             {
+                model.ImageFile = model.ImageLoFile.FileName;
+
                 Advertisement advertisement = _mapper.Map<Advertisement>(model);
                 if (advertisement.Id == 0)
                 {
@@ -82,11 +86,16 @@ namespace DRAGINWIN.WEB.Controllers
                 }
                 //model = new CoreLocationVm();
                 ModelState.Clear();
+                return View();
             }
             //Advertisement model1 = _advertisementManager.GetCoreLocation();
-           //AdvertisementVM viewModel = _mapper.Map<AdvertisementVM>(model1);
+            //AdvertisementVM viewModel = _mapper.Map<AdvertisementVM>(model1);
             //viewModel = viewModel ?? new AdvertisementVM();
 
+            return View(model);
+        }
+        public IActionResult Index()
+        {
             return View();
         }
 
@@ -98,7 +107,7 @@ namespace DRAGINWIN.WEB.Controllers
             string uniqueFileName = null;
             if (file != null)
             {
-                string uploadsFolder = Path.Combine(webHostEnvironment.WebRootPath, "Content/Advertisement");
+                string uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "Uploads/Advertisement");
                 if (!(Directory.Exists(uploadsFolder)))
                 {
                     Directory.CreateDirectory(uploadsFolder);
