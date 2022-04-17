@@ -467,11 +467,12 @@
 .main-header.sticky-menu {
 	/*padding: 25px 0 10px;*/
 }
-.main-menu nav {
-	justify-content: space-between;
-}
+	.main-menu nav {
+		justify-content: space-between;
+		margin-right: 80px;
+	}
 .header-action {
-	margin-right: 80px;
+	
 }
 .header-shop-cart:hover ul.minicart {
 	transform: translateY(-10px);

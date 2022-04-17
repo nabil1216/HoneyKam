@@ -3,8 +3,13 @@
 }
 
 body {
-    font-family: Verdana, sans-serif;
+    font-family: Poppins;
+    color: black;
+    font-stretch: normal;
+    font-style: normal;
     margin: 0;
+    overflow-x: hidden;
+    overflow-y: hidden;
 }
 
 .mySlides {
@@ -141,9 +146,6 @@ img {
 }
 
 @media (max-width: 991.98px) {
-    .comments {
-        width: 95%;
-    }
     .comments ul li img {
         width: 30px;
         height: 30px;
@@ -233,6 +235,9 @@ img {
     line-height: 0px;
     scrollbar-width: thin;
     scrollbar-color: #FFC000 #1E1623;
+    word-break: break-all;
+    word-wrap: break-word;
+    white-space: normal;
 }
 
     .scroll::-webkit-scrollbar {
@@ -246,11 +251,21 @@ img {
     .scroll::-webkit-scrollbar-thumb {
         background: #FFC000;
     }
+    .scroll::scrollbar {
+        width: 7px;
+    }
+
+    .scroll::scrollbar-track {
+        background: #1E1623;
+    }
+
+    .scroll::scrollbar-thumb {
+        background: #FFC000;
+    }
 
 @media screen and (max-width: 768px) {
 
     .modal-nav-tabs {
-        display: inline-block;
         width: 100%;
         padding-left: 100px;
         padding-right: 100px;
@@ -265,10 +280,9 @@ img {
 
 .gameCard {
     width: auto;
-    height: 12.5vh;
+    height: 78%;
     border-radius: 15px;
     box-shadow: 4px 4px 6px #2f2f2f;
-    margin-bottom: 7px;
     background-position: center;
     background-repeat: no-repeat;
     background-size: contain;
@@ -305,7 +319,7 @@ img {
     width: auto;
     border-radius: 15px;
     box-shadow: 4px 4px 6px #2f2f2f;
-    height: 12vh;
+    height: 10.5vh;
     margin-top: 5px;
     margin-bottom: 10px;
     background-position: center;
@@ -323,18 +337,20 @@ img {
     }
 
 .gamePanel {
-    box-shadow: 0 0 5px rgb(228, 161, 1);
+    /*box-shadow: 0 0 5px rgb(228, 161, 1);
     -webkit-box-shadow: 0 0 5px rgb(228, 161, 1);
     -moz-box-shadow: 0 0 5px rgb(228, 161, 1);
     border: 1.2px groove rgb(255, 192, 0);
     border-radius: 15px;
-    padding-top: 10px
+    padding-top: 10px*/
+
 }
 
 .selectBoard {
     background: transparent linear-gradient(180deg, #FFD863 0%, #FFBF00 100%) 0% 0% no-repeat padding-box;
     box-shadow: 0px -2px 20px #00000029;
     border-radius: 12px;
+    padding-top: 2px;
 }
 
 .streamView {
@@ -430,10 +446,11 @@ img {
 .keep-playing {
     font-family: Poppins;
     color: black;
-    font-weight: 500;
     font-stretch: normal;
     font-style: normal;
+    font-weight: 500;
     font-size: 27px;
 }
+
 
 

@@ -52,6 +52,12 @@
         cursor: pointer;
         color: #E4A101;
     }
+
+    @@media (max-width: 991.98px) and (min-width: 576px) {
+    .logo{
+        margin-left:70px;
+    }
+}
 </style>
 <body>
         <!-- preloader -->
@@ -96,15 +102,20 @@
                         <div class="col-12">
                             <div class="main-menu">
                                 <nav>
-                                    <img src="@Url.Content("~/img/logo/adv.jpeg")" style="max-height: 50px;border-radius: 5px;margin-right: 10px;" onclick="GotoAds()"/>
-                                    <div class="logo" style="margin-right: 50px;">
-                                        <a href="/"><img src="@Url.Content("~/img/logo/logo.png")" style="width:180px;border-radius:10px" alt="Logo"></a>
+                                    <a class="advertise-now-btn" onclick="GotoAds()" style="background: #FFF1C8;margin-right: 10px;">
+                                        <lottie-player src="https://assets4.lottiefiles.com/packages/lf20_lwxxzi5o.json"
+                                                        background="transparent" speed="1" style="max-width: 60px; height: 50px;" loop autoplay>
+                                        </lottie-player>
+
+                                    </a>                                    
+                                    <div class="logo">
+                                        <a href="/"><img src="@Url.Content("~/img/logo/logo.png")" style="width:150px;border-radius:10px" alt="Logo"></a>
                                     </div>
                                     <div id="mobile-menu" class="navbar-wrap d-none d-lg-flex">
                                         <ul style="box-shadow:0px 8px 5px -5px #E4A101">
-                                            <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Home"? "active":"" )"><a target="_blank" href="/">Home</a></li>
-                                            <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Advertise"? "active":"" )"><a target="_blank" href="@Url.Action("Index","Advertise")">Advertise</a></li>
-                                            <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Admin"? "active":"" )"><a target="_blank" href="@Url.Action("Dashboard","Admin")">Admin</a></li>
+                                            <li style="display:none" class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Home"? "show":"" )"><a target="_blank" href="@Url.Action("Index","Advertise")">Advertise</a></li>
+                                            <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Advertise"? "show":"" )"><a target="_blank" href="@Url.Action("Index","Advertise")">Advertise</a></li>
+                                            <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Admin"? "show":"" )"><a target="_blank" href="@Url.Action("Dashboard","Admin")">Admin</a></li>
                                             <li><a href="#">Instructions</a></li>
                                             <li><a href="~/Dashboard/Dashboard">Help</a></li>
                                             
@@ -198,14 +209,14 @@
 
 
     <div class="container-fluid">
-        <main role="main" class="pb-3">
+        <main role="main" class="pb-2">
             @RenderBody()
         </main>
     </div>
 
     <!-- footer-area -->
 
-    <footer style="position: relative;">
+    <footer style="position: fixed;bottom: 0;width: 100%;">
         <p style="margin-bottom:0px;color:black;text-align:center;margin-top:-10px;">
             @routeUrl Created with <img src="@Url.Content("~/img/heart.png")" width="20" alt=""> by DragInWin.com since 2021 for purpose of
             education only.
