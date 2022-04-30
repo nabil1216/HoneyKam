@@ -10,8 +10,27 @@
     {
         LoginCred = JsonConvert.DeserializeObject<User>(getSession);
     }
+    var hostName = ViewContext.HttpContext.Request.Host;
 }
 <style>
+    .input-icons i {
+            position: absolute;
+        }
+          
+        .input-icons {
+            width: 100%;
+        }
+          
+        .icon {
+            min-width: 40px;
+            padding-top: 20px;
+            padding-right: 20px;
+            padding-bottom: 20px;
+            right: 0;
+        }
+          
+
+
 .gameCol:hover {
     background-color: #D2D2D2;
     box-shadow: 0px 0px 20px #e4a101;
@@ -22,6 +41,11 @@
     color: #6c757d;
     font-family: 'Poppins', sans-serif;
     font-weight: 400;
+}
+.icon-rtl {
+  padding-right: 25px;
+  background: url("https://static.thenounproject.com/png/101791-200.png") no-repeat right;
+  background-size: 20px;
 }
 </style>
 <div class="row pt-2">
@@ -34,7 +58,7 @@
                     {
                         <div class="mySlides">
                             <div class="embed-responsive embed-responsive-16by9" style="border-radius: 10px;">
-                                <iframe class="embed-responsive-item" src="https://player.twitch.tv/?channel=@p.Link&parent=www.draginwin.com&parent=draginwin.com&autoplay=0&muted=1" frameborder="0" allowfullscreen></iframe>
+                                <iframe class="embed-responsive-item" src="https://player.twitch.tv/?channel=@p.Link&parent=@hostName&autoplay=0&muted=1" frameborder="0" allowfullscreen></iframe>
                             </div>
                         </div>
                     }
@@ -55,7 +79,7 @@
                 <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
                 <a class="next" onclick="plusSlides(1)">&#10095;</a>
             </div>
-            <div class="pr-20" style="text-align: right;margin-top:-5px">
+            <div class="pr-20" style="text-align: right;">
                 @for (int i = 0; i < 6; i++)
                 {
                     <span class="dot" onclick="currentSlide(@i+1)"></span>
@@ -71,11 +95,11 @@
                         <li><a href="#"><i class="fab fa-twitch" style="color: #FFC000"></i></a></li>
                     </ul>
                 </div>
-                <div class="comments" id="allchat">
+                <div class="comments" id="allchat" style="margin-top: 15px;">
                     <ul class="scroll" id="newmessage">
                     </ul>
                 </div>
-                <div class="massege-area pb-1">
+                <div class="massege-area" style="padding-bottom: 7px;margin-top: 7px;">
                     @*@if (video != null)
                     {
 
@@ -112,43 +136,45 @@
 
         </div>
     </div>
-    <div class="col">
-        <div class="gamePanel">
+    <div class="col" style="padding-right: 0">
+        <div class="gamePanel" style="display: flex;
+flex-direction: column;
+justify-content: space-between;
+align-items: stretch;">
             <div class="container-fluid">
-                <div class="row" style="height: calc(87.5vh - 90px)">
+                <div class="row gameChoosePanel" style="position: relative;display: flex;
+justify-content: space-between;
+height: calc(87vh - 74px);">
                     @for (int i = 0; i < 5; i++)
                     {
-                        <div class="col gameCol" style="padding-top: 5px;margin-bottom: 8px;">
+                        <div class="col gameCol" style="height: 100%;">
                             @for (int j = 0; j < 5; j++)
                             {
-                                <div style="height:20%">
-                                    <div class="card gameCard" style="background-image: url('img/images/featured_game_thumb01.jpg');">
+                                <div style="display: flex;
+flex-direction: column;
+position: relative;
+justify-content: center;
+height: 20%;width: 95%;">
+                                    <div class="card gameCard" style="width: auto;height: 100%;
+object-fit: contain;
+overflow: hidden;
+position: relative;
+border: 2px solid #E4E4E4;
+border-radius: 9px;">
+                                    <img src="/img/images/featured_game_thumb01.jpg" style="width: 100%;object-fit: contain;height: 100%;overflow: hidden;" alt="" draggable="true" ondragstart="drag(event)" id="dragRow0" ondblclick="myFunction('17',1)">
                                     <i class="fas fa-info-circle" onclick="productModalShow()"></i>
                                     </div>
-                                <div style="text-align: center;color: black;margin-bottom: 0px;font-size: 2.2vh;">Title</div>
+                                <div style="text-align: center;color: black;margin-bottom: 0px;font-size: 12px;
+font-weight: 500;
+margin-top: 3px;">Title</div>
                                 
                                 </div>
                                 
                             }
                         </div>
                     }
-                </div>
 
-                <div class="row selectBoard">
-                    @for (int k = 0; k < 5; k++)
-                    {
-                        <div class="col pr-10 pl-10 pb-9">
-                            <div class="card gameCard-selected" style="background-image: url('img/images/featured_game_thumb01.jpg');">
-
-                            </div>
-                        </div>
-                    }
-                </div>
-
-            </div>
-        </div>
-
-
+                    
         <!-- Modal -->
         <div class="modal fade pr-2 pl-2" id="loginModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered" role="document">
@@ -181,8 +207,15 @@
                                     <div class="contact-form">
                                         <form action="#">
                                             <div class="row">
+                                                <label class="form-label" style="font-size: 13px; font-weight: 400;color: black;margin-left: 15px;">Email</label>
                                                 <input class="form-control" id="email" type="email" data-toggle="tooltip" title="Enter Email" placeholder="Enter your email">
-                                                <input class="form-control" id="password" type="password" data-toggle="tooltip" title="Enter Password" placeholder="Enter your password...">
+                                                <label class="form-label" style="font-size: 13px; font-weight: 400;color: black;margin-left: 15px;">Password</label>
+                                                <div class="input-icons">
+                                            <i toggle="#password" class="fa fa-fw fa-eye field-icon toggle-password icon"></i>
+
+<input class="form-control" id="password" type="password" data-toggle="tooltip" title="Enter Password" placeholder="Enter your password...">
+                                                </div>
+                                                
                                                 &emsp;<a href="#">Forgot Password?</a>
                                                 <div id="login-error" class="mb-10 invalid-feedback" style="display:block">
                                                 </div>
@@ -201,8 +234,16 @@
                                             <div class="row">
                                                 <input class="form-control" type="email" data-toggle="tooltip" title="Enter Email" placeholder="Enter your email...">
                                                 <input class="form-control" type="text" data-toggle="tooltip" title="Enter Username" placeholder="Enter your Username...">
-                                                <input class="form-control" type="password" data-toggle="tooltip" title="Enter Password" placeholder="Enter your password...">
-                                                <input class="form-control" type="password" data-toggle="tooltip" title="Confirm Password" placeholder="Confirm your password...">
+                                                <div class="input-icons">
+                                                    <i toggle="#join-password" class="fa fa-fw fa-eye field-icon toggle-password icon"></i>
+
+                                                    <input class="form-control" id="join-password" type="password" data-toggle="tooltip" title="Enter Password" placeholder="Enter your password...">
+                                                </div>
+                                                <div class="input-icons">
+                                                    <i toggle="#confirm-password" class="fa fa-fw fa-eye field-icon toggle-password icon"></i>
+
+                                                    <input class="form-control" id="confirm-password" type="password" data-toggle="tooltip" title="Confirm Password" placeholder="Confirm your password...">
+                                                </div>
                                                 <div id="passwordHelpBlock" class="form-text mb-3">
                                                     By clicking Join, you are indicating that you have read and acknowledge our <a href="/Privacy" target="_blank"> General Policies and Terms of Use.</a>.
                                                 </div>
@@ -272,7 +313,8 @@
                         </div>
                         <div class="container">
                             <p style="font-size: 15px;font-weight: normal;font-stretch: normal;font-style: normal;letter-spacing: normal;text-align: left;color: #323232;padding: 0px 0px 0px 15px;overflow-y: auto;max-height: 40vh;scrollbar-width: thin;scrollbar-color: #FFC000 #1E1623;word-break: break-all;word-wrap: break-word;white-space: normal;margin-top: 15px;margin-bottom: 0px;">
-                                Take your creativity and productivity to the next level with the groundbreaking ASUS ZenBook Pro Duo. Designed to give you the ultimate edge in workflow efficiency, the unique design features a full-width 4K ASUS ScreenPad™ Plus that works seamlessly with the main 4K UHD OLED display. ZenBook Pro Duo is powered by up to a 9th Generation Intel® Core™ i9 eight-core processor, the latest gaming-grade NVIDIA® GeForce RTX™ 2060 graphics and blisteringly fast storage. It’s never been this easy to harness your full creative power. 
+                                Take your creativity and productivity to the next level with the groundbreaking ASUS ZenBook Pro Duo. Designed to give you the ultimate edge in workflow efficiency, the unique design features a full-width 4K ASUS ScreenPad™ Plus that works seamlessly with the main 4K UHD OLED display. ZenBook Pro...
+                            <a href="#">Full</a>
                             </p>
                         </div>
 
@@ -294,6 +336,35 @@
         </div>
         <!-- Modal -->
 
+                </div>
+
+                <div style="background: transparent linear-gradient(180deg, #FFD863 0%, #FFBF00 100%) 0% 0% no-repeat padding-box;
+box-shadow: 0px -2px 20px #00000029;
+border-radius: 12px;
+padding: 10px 0;
+display: flex;
+justify-content: space-around;
+height: 13vh;
+align-items: center;">
+                    @for (int k = 0; k < 5; k++)
+                    {
+                        <div class="gameCard-selected" style="width: 20%;
+display: flex;
+margin: 0 1vw;
+height: 96%;
+background: transparent linear-gradient(180deg, #FFFFFF 0%, #FFF0A4 100%) 0% 0% no-repeat padding-box;
+border-radius: 9px;
+position: relative;
+overflow: hidden;">
+                            <img src="/img/images/featured_game_thumb01.jpg" style="width: 100%;object-fit: contain;height: 100%;overflow: hidden;" alt="" draggable="true" ondragstart="drag(event)" id="dragRow0" ondblclick="myFunction('17',1)">
+
+                            
+                        </div>
+                    }
+                </div>
+
+            </div>
+        </div>
 
     </div>
 </div>
@@ -344,7 +415,7 @@
         let height = window.innerHeight;
         const elem = document.getElementById("newmessage");
         var p = $("#newmessage").offset().top;
-        height = (height-p)-72;
+        height = (height-p)-76;
         $("#newmessage").css("max-height", height+"px");
         $("#newmessage").css("min-height", height+"px");
         scrollToBottom("newmessage");
@@ -425,16 +496,16 @@
 
     function loginModalShow(){
         $("#loginModal").modal("show");        
-    	$(".gamePanel").addClass("after_modal_appended");
-       	$('.modal-backdrop').appendTo('.gamePanel');
-        $('.body').css("overflow", "none");
+    	$(".gameChoosePanel").addClass("after_modal_appended");
+       	$('.modal-backdrop').appendTo('.gameChoosePanel');
+        $('.body').removeClass();
     }
 
     function productModalShow(){
         $("#productModal").modal("show");        
-    	$(".gamePanel").addClass("after_modal_appended");
-       	$('.modal-backdrop').appendTo('.gamePanel');
-        $('.body').css("overflow", "none");
+    	$(".gameChoosePanel").addClass("after_modal_appended");
+       	$('.modal-backdrop').appendTo('.gameChoosePanel');
+        $('.body').removeClass();
     }
 
 
@@ -479,5 +550,16 @@
             loader.style.display = "none"; 
           }
       }
+
+      $(".toggle-password").click(function() {
+
+          $(this).toggleClass("fa-eye fa-eye-slash");
+          var input = $($(this).attr("toggle"));
+          if (input.attr("type") == "password") {
+            input.attr("type", "text");
+          } else {
+            input.attr("type", "password");
+          }
+        });
   </script>
 }

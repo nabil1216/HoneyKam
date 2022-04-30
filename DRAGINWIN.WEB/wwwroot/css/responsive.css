@@ -3,7 +3,7 @@
 @media (max-width: 1800px) {
 .container-full-padding,
 .s-container-full-padding {
-    padding: 0 60px;
+    padding-right: 60px;
 }
 .slider-img {
 	right: 40px;
@@ -57,7 +57,7 @@
 @media (max-width: 1500px) {
 .container-full-padding,
 .s-container-full-padding {
-    padding: 0 30px;
+    padding-right: 30px;
 }
 .product-active .slick-arrow {
 	left: 0px;
@@ -141,7 +141,7 @@
 @media (max-width: 1199.98px) {
 .container-full-padding,
 .s-container-full-padding {
-    padding: 0 15px;
+    padding-right: 15px;
 }
 .product-active .slick-arrow {
 	left: 0px;
@@ -457,7 +457,7 @@
 @media (max-width: 991.98px) {
 .container-full-padding,
 .s-container-full-padding {
-    padding: 0 30px;
+
 }
 	.header-top-right {
 		/*justify-content: center;*/
@@ -816,7 +816,7 @@ form.third-contact-form {
 @media (max-width: 767.98px) {
 .container-full-padding,
 .s-container-full-padding {
-    padding: 0 15px;
+
 }
 	.header-top-right {
 		/*justify-content: center;*/

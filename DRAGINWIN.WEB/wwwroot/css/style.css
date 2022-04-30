@@ -336,7 +336,7 @@ label {
 	background: #1c1121;
 }
 .container-full-padding {
-	padding: 0 260px;
+
 }
 .s-container-full-padding {
 	padding: 0 230px;
@@ -493,10 +493,10 @@ ul.minicart .cart-content a:hover,
 	color: #1c1121;
 }
 .main-header {
-	background-image: url(../img/bg/header_bg.jpg);
 	background-position: right center;
 	background-size: cover;
 	position: relative;
+	background-color: #1C1421;
 }
 .main-menu nav {
 	display: flex;
@@ -517,18 +517,16 @@ ul.minicart .cart-content a:hover,
 .navbar-wrap ul li {
 	position: relative;
 }
-.navbar-wrap ul li a {
-	font-size: 14px;
-	font-weight: 700;
-	text-transform: uppercase;
-	color: #edeaea;
-	padding: 18px 20px;
-	display: block;
-	line-height: 1;
-	position: relative;
-	z-index: 1;
-	font-family: 'Oxanium', cursive;
-}
+	.navbar-wrap ul li a {
+		font-size: 14px;
+		font-weight: 700;
+		padding: 18px 20px;
+		display: block;
+		color: #edeaea;
+		line-height: 0;
+		position: relative;
+		z-index: 1;
+	}
 .navbar-wrap ul li.show a::before,
 .navbar-wrap ul li a::before {
 	content: "";
@@ -548,7 +546,6 @@ ul.minicart .cart-content a:hover,
 .navbar-wrap ul li:hover > a::after {
 	content: "";
 	position: absolute;
-	height: 3px;
 	background: #e4a101;
 
 	left: 0;
