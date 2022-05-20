@@ -475,6 +475,7 @@
     });
 
     function loginModalShow(){
+        $("#productModal").modal("hide");
         $("#loginModal").modal("show");
         $(".gameChoosePanel").addClass("after_modal_appended");
         $('.modal-backdrop').appendTo('.gameChoosePanel');
@@ -482,6 +483,7 @@
     }
 
     function productModalShow(){
+        $("#loginModal").modal("hide");
         $("#productModal").modal("show");
         $(".gameChoosePanel").addClass("after_modal_appended");
         $('.modal-backdrop').appendTo('.gameChoosePanel');
