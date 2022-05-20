@@ -313,7 +313,7 @@ img {
         color: grey;
         text-align: end;
         font-size: 30px;
-        margin-top: -5px;
+        margin-top: -3px;
         font-size: 4vh;
     }
 
@@ -425,8 +425,7 @@ img {
     color: #333;
     background: #ecf0f3;
     font-size: 15px;
-    height: 50px;
-    padding: 20px;
+    height: 40px;
     letter-spacing: 1px;
     border: none;
     border-radius: 50px;

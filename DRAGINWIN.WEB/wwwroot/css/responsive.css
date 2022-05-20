@@ -468,8 +468,8 @@
 	/*padding: 25px 0 10px;*/
 }
 	.main-menu nav {
-		justify-content: space-between;
-		margin-right: 80px;
+		/*justify-content: space-between;
+		margin-right: 80px;*/
 	}
 .header-action {
 	
@@ -810,6 +810,11 @@ form.third-contact-form {
 
 }
 
+@media (max-width: 410px) {
+	.header-action {
+		display: none;
+	}
+}
 
 
 /* Medium devices (tablets, 768px and up) */
@@ -827,10 +832,7 @@ form.third-contact-form {
 	/*padding: 25px 0 10px;*/
 }
 .main-menu nav {
-	justify-content: space-between;
-}
-.header-action {
-	display: none;
+	/*justify-content: space-between;*/
 }
 .slider-content h6 {
 	font-size: 16px;
@@ -1262,6 +1264,11 @@ form.third-contact-form {
 }
 
 }
+@media only screen and (min-width: 410px) {
+	.header-action {
+		display: block;
+	}
+}
 
 
 /* Small devices (landscape phones, 576px and up) */
@@ -1317,9 +1324,6 @@ form.third-contact-form {
 }
 .testimonial-active.owl-carousel .owl-nav {
 	margin-left: 45px;
-}
-.header-action {
-	display: block;
 }
 #search-modal .modal-dialog .modal-content form {
 	width: 470px;

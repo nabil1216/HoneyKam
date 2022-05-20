@@ -52,10 +52,35 @@
         cursor: pointer;
         color: #E4A101;
     }
+    .dropdown:hover{
+      cursor: pointer;
+    }
+    .drop-menu{
+        text-align: center;
+    }
+    .drop-menu:hover{
+      cursor: pointer;
+      background-color: #FEBF00;
+    border-radius: 7px;
+    }
+    .drop-menu .active{
+      cursor: pointer;
+      background-color: #FEBF00;
+    border-radius: 7px;
+    }
+    .drop-menu:hover a{
+      color: black;
+    }
+    .drop-menu .active a{
+      color: black;
+    }
+    .drop-menu a{
+      color: white;
+    }
 
     @@media (max-width: 991.98px) and (min-width: 576px) {
     .logo{
-        margin-left:70px;
+       /* margin-left:70px;*/
     }
 }
 </style>
@@ -102,33 +127,32 @@
                         <div class="col-12">
                             <div class="main-menu">
                                 <nav>
-                                    <a class="advertise-now-btn" onclick="GotoAds()" style="background: #FFF1C8;margin-right: 10px;border-radius: 8px;">
+                                    <a class="advertise-now-btn" onclick="GotoAds()" style="background: #FFF1C8;margin-right: 3px;border-radius: 8px;">
                                         <lottie-player src="https://assets4.lottiefiles.com/packages/lf20_lwxxzi5o.json"
-                                                        background="transparent" speed="1" style="max-width: 50px;height: 40px;" loop autoplay>
+                                                        background="transparent" speed="1" style="max-width: 35px;height: 30px;" loop autoplay>
                                         </lottie-player>
 
                                     </a>                                    
                                     <div class="logo">
                                         <a href="/"><img src="@Url.Content("~/img/logo/logo.png")" style="width:150px;border-radius:10px" alt="Logo"></a>
                                     </div>
-                                    <div id="mobile-menu" class="navbar-wrap d-none d-lg-flex">
-                                        <ul style="box-shadow:0px 8px 5px -5px #E4A101">
-                                            <li style="display:none" class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Home"? "show":"" )"><a target="_blank" href="@Url.Action("Index","Advertise")">Advertise</a></li>
-                                            <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Advertise"? "show":"" )"><a target="_blank" href="@Url.Action("Index","Advertise")">Advertise</a></li>
-                                            <li class="@(ViewContext.RouteData.Values["Controller"].ToString() == "Admin"? "show":"" )"><a target="_blank" href="@Url.Action("Dashboard","Admin")">Admin</a></li>
-                                            <li><a href="#">Instructions</a></li>
-                                            <li><a href="~/Dashboard/Dashboard">Help</a></li>
-                                            
-                                            @*<li><a href="#">Pages</a>
-                                                <ul class="submenu">
-                                                    <li class="active"><a href="about-us.html">About Story</a></li>
-                                                    <li><a href="upcoming-games.html">Upcoming Games</a></li>
-                                                    <li><a href="game-single.html">Game Single</a></li>
-                                                </ul>
-                                            </li>*@
-                                        </ul>
+                                     <div class="dropdown" style="margin-left: 20px;">
+                                      <a data-toggle="dropdown" style="background-color: #1C1421;
+padding: 4px 9px 3px 9px;border-radius: 5px;
+border: 1px solid white;">
+                                          <i class="fa fa-bars" style="color: white;"></i>
+                                      </a>
+                                      <ul class="dropdown-menu" style="padding: 5px;
+background-color: #1C1421;
+border-radius: 12px;">
+                                        <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Advertise"? "active":"" )"><a target="_blank" href="@Url.Action("Index","Advertise")">Advertise</a></li>
+                                        <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Admin"? "active":"" )"><a target="_blank" href="@Url.Action("Dashboard","Admin")">Admin</a></li>
+                                        <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Instructions"? "active":"" )"><a href="#">Instructions</a></li>
+                                        <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Help"? "active":"" )"><a href="#">Help</a></li>
+                                    </ul>
                                     </div>
-                                    <div class="header-action">
+                                    <div class="header-action" style="margin-left: auto;
+margin-right: 0;">
                                         <ul>
                                             <li>
                                                 <div class="header-user-login">
@@ -188,7 +212,6 @@
                                     </div>
                                 </nav>
                             </div>
-                            <div class="mobile-menu"></div>
                         </div>
                         <!-- Modal Search -->
                         <div class="modal fade" id="search-modal" tabindex="-1" role="dialog" aria-hidden="true">
@@ -217,7 +240,7 @@
     <!-- footer-area -->
 
     <footer style="width: 100%;">
-        <p style="margin-bottom:0px;color:black;text-align:center;margin-top:-10px;font-family: 'Poppins';
+        <p style="margin-bottom:0px;color:black;text-align:center;margin-top:-7px;font-family: 'Poppins';
 font-size: 15px;
 font-weight: normal;
 font-stretch: normal;
