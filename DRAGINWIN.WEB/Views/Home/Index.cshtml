@@ -198,13 +198,11 @@
                                                 <div class="contact-form">
                                                     <form action="#">
                                                         <div class="row">
-                                                            <label class="form-label" style="font-size: 13px; font-weight: 400;color: black;margin-left: 15px;margin-bottom: 0px;">Email</label>
-                                                            <input class="form-control" id="email" type="email" data-toggle="tooltip" title="Enter Email" placeholder="Enter your email">
-                                                            <label class="form-label" style="font-size: 13px; font-weight: 400;color: black;margin-left: 15px;margin-bottom: 0px;">Password</label>
+                                                            <input class="form-control" id="email" type="email" data-toggle="tooltip" title="Enter Email" placeholder="Email">
                                                             <div class="input-icons">
                                                                 <i toggle="#password" class="fa fa-fw fa-eye field-icon toggle-password icon"></i>
 
-                                                                <input class="form-control" id="password" type="password" data-toggle="tooltip" title="Enter Password" placeholder="Enter your password...">
+                                                                <input class="form-control" id="password" type="password" data-toggle="tooltip" title="Enter Password" placeholder="Password">
                                                             </div>
 
                                                             &emsp;<a href="#">Forgot Password?</a>
@@ -223,21 +221,17 @@
                                                 <div class="contact-form">
                                                     <form action="#">
                                                         <div class="row">
-                                                            <label class="form-label" style="font-size: 13px; font-weight: 400;color: black;margin-left: 15px;margin-bottom: 0px;">Email</label>
-                                                            <input class="form-control" type="email" data-toggle="tooltip" title="Enter Email" placeholder="Enter your email...">
-                                                            <label class="form-label" style="font-size: 13px; font-weight: 400;color: black;margin-left: 15px;margin-bottom: 0px;">User Name</label>
-                                                            <input class="form-control" type="text" data-toggle="tooltip" title="Enter Username" placeholder="Enter your Username...">
-                                                            <label class="form-label" style="font-size: 13px; font-weight: 400;color: black;margin-left: 15px;margin-bottom: 0px;">Password</label>
+                                                            <input class="form-control" type="email" data-toggle="tooltip" title="Enter Email" placeholder="Email">
+                                                            <input class="form-control" type="text" data-toggle="tooltip" title="Enter Username" placeholder="User Name">
                                                             <div class="input-icons">
                                                                 <i toggle="#join-password" class="fa fa-fw fa-eye field-icon toggle-password icon"></i>
 
-                                                                <input class="form-control" id="join-password" type="password" data-toggle="tooltip" title="Enter Password" placeholder="Enter your password...">
+                                                                <input class="form-control" id="join-password" type="password" data-toggle="tooltip" title="Enter Password" placeholder="Password">
                                                             </div>
-                                                            <label class="form-label" style="font-size: 13px; font-weight: 400;color: black;margin-left: 15px;margin-bottom: 0px;">Confirm Password</label>
                                                             <div class="input-icons">
                                                                 <i toggle="#confirm-password" class="fa fa-fw fa-eye field-icon toggle-password icon"></i>
 
-                                                                <input class="form-control" id="confirm-password" type="password" data-toggle="tooltip" title="Confirm Password" placeholder="Confirm your password...">
+                                                                <input class="form-control" id="confirm-password" type="password" data-toggle="tooltip" title="Confirm Password" placeholder="Confirm Password">
                                                             </div>
                                                             <div id="passwordHelpBlock" class="form-text mb-1">
                                                                 By clicking Join, you are indicating that you have read and acknowledge our <a href="/Privacy" target="_blank"> General Policies and Terms of Use.</a>.
@@ -395,7 +389,7 @@
         let height = window.innerHeight;
         const elem = document.getElementById("newmessage");
         var p = $("#newmessage").offset().top;
-        height = (height-p)-85;
+        height = (height-p)-86;
         $("#newmessage").css("max-height", height+"px");
         $("#newmessage").css("min-height", height+"px");
         scrollToBottom("newmessage");
