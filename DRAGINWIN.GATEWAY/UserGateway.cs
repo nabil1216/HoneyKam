@@ -88,6 +88,23 @@ isnull(Password,'') as Password,
             return user;
         }
 
+        public async Task<int> InsertUserAsync(User user)
+        {
+            string query = @"INSERT INTO tbl_UserInfo (UserName, Email, Password, CreateDate, DOB, Gender, FirstName, Lastname, Active, Role)
+                    VALUES (@UserName, @Email, @Password, GETDATE(), @DOB, @Gender, @FirstName, @Lastname, @Active, @Role); ";
+            var rowAffected = await InsertAsync(query, new Dictionary<string, string>(){
+                            {"UserName", user.UserName},
+                            {"Email", user.Email},
+                            {"Password", user.Password},
+                            {"DOB", user.DOB},
+                            {"Gender", user.Gender},
+                            {"FirstName", user.FirstName},
+                            {"Lastname", user.Lastname},
+                            {"Active", user.Active.ToString()},
+                            {"Role", user.Role.ToString()},
+                        });
+            return rowAffected;
+        }
 
     }
 }

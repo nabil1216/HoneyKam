@@ -40,7 +40,7 @@ namespace DRAGINWIN.WEB.Controllers
         {
             var chats = await _chatManager.GetAllChatAsync();
 
-            var users = _userManager.GetAllUser();
+            var users = await _userManager.GetAllUser();
 
             var ChatList = (from user in users
                             join chat in chats
@@ -82,7 +82,7 @@ namespace DRAGINWIN.WEB.Controllers
         public async Task<JsonResult> GetAllChatSubmitAsync()
         {
             var chats = await _chatManager.GetAllChatAsync();
-            var users = _userManager.GetAllUser();
+            var users = await _userManager.GetAllUser();
             var ChatList = (from user in users
                             join chat in chats
 
@@ -127,15 +127,15 @@ namespace DRAGINWIN.WEB.Controllers
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
 
-        public JsonResult LoginCred(string Email, string Password)
+        public async Task<JsonResult> LoginCred(string Email, string Password)
         {
-            List<User> users = _userManager.GetAll();
+            var users =await _userManager.GetAll();
             if(string.IsNullOrEmpty(Email) || string.IsNullOrEmpty(Password) || !(new EmailAddressAttribute().IsValid(Email)))
             {
                 return Json("Invalid Email or Password!");
             }
             //role 1 means admin
-            var user = _userManager.GetUserByEmail(Email);
+            var user = await _userManager.GetUserByEmail(Email);
             if(user == null)
             {
                 return Json("Invalid Email!");

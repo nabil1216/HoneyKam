@@ -12,7 +12,7 @@ namespace DRAGINWIN.WEB.Hubs
         protected readonly UserManager _userManager = new UserManager();
         public async Task SendMessage(string userId, string message)
         {
-            var user = _userManager.GetUserByIdAsync(Convert.ToInt32(userId));
+            var user = await _userManager.GetUserByIdAsync(Convert.ToInt32(userId));
             await _chatManager.InsertChatAsync(new Chat()
             {
                 UserId = user.UserId,
