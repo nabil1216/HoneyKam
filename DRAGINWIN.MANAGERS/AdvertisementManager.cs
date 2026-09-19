@@ -1,19 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using DRAGINWIN.ENTITIES;
+﻿using DRAGINWIN.ENTITIES;
 using DRAGINWIN.ENTITIES.Interfaces;
-using DRAGINWIN.GATEWAY;
 
 namespace DRAGINWIN.MANAGERS
 {
    public class AdvertisementManager:Manager<Advertisement>
     {
-        Advertisement advertisement= new Advertisement();
-        private AdvertisementRepository _advertisementRepository;
-
         public int save(Advertisement model)
         {
             Advertisement modelCheck = GetFirstOrDefault(x => x.ProductInfo == model.ProductInfo);
@@ -35,7 +26,13 @@ namespace DRAGINWIN.MANAGERS
 
         public int updateAdvertisement(Advertisement advertisement)
         {
-            throw new NotImplementedException();
+            return Update(advertisement) ? 1 : 0;
+        }
+
+        public bool DeleteById(int id)
+        {
+            var ad = GetFirstOrDefault(x => x.Id == id);
+            return ad != null && Delete(ad);
         }
     }
 }

@@ -8,12 +8,11 @@ using System.Diagnostics;
 using System.Linq;
 using DRAGINWIN.MANAGERS;
 using DRAGINWIN.ENTITIES;
-using System.Threading.Tasks;
-using Newtonsoft.Json;
-using System.ComponentModel.DataAnnotations;
 using System.IO;
 using AutoMapper;
 using Microsoft.AspNetCore.Hosting;
+using DRAGINWIN.WEB.Middlewares;
+using DRAGINWIN.WEB;
 
 namespace DRAGINWIN.WEB.Controllers
 {
@@ -22,30 +21,30 @@ namespace DRAGINWIN.WEB.Controllers
         private readonly ILogger<AdvertiseController> _logger;
         private readonly IWebHostEnvironment _webHostEnvironment;
         private readonly IMapper _mapper;
-        private AdvertisementManager _advertisementManager;
+        private readonly AdvertisementManager _advertisementManager;
         public SweetAlert.SweetAlert sweetAlert = new SweetAlert.SweetAlert();
 
-        public AdvertiseController(ILogger<AdvertiseController> logger, IMapper mapper, IWebHostEnvironment webHostEnvironment)
+        public AdvertiseController(ILogger<AdvertiseController> logger, IMapper mapper, IWebHostEnvironment webHostEnvironment, AdvertisementManager advertisementManager)
         {
             _logger = logger;
             _mapper = mapper;
             _webHostEnvironment = webHostEnvironment;
+            _advertisementManager = advertisementManager;
         }
         [HttpPost]
         public IActionResult Index(AdvertisementVM model)
         {
             if (ModelState.IsValid)
             {
-                model.ImageFile = model.ImageLoFile.FileName;
-
                 Advertisement advertisement = _mapper.Map<Advertisement>(model);
+                advertisement.UserId = HttpContext.Session.GetLoginUser()?.UserId ?? 0;
+
                 if (advertisement.Id == 0)
                 {
                     if (model.ImageLoFile != null)
                     {
                         advertisement.ImageFile = UploadedFile(model.ImageLoFile);
                     }
-                   
 
                     int response = _advertisementManager.save(advertisement);// Save
                     if (response == -1)
@@ -65,10 +64,9 @@ namespace DRAGINWIN.WEB.Controllers
                 {
                     if (model.ImageLoFile != null)
                     {
-                        model.ImageFile = UploadedFile(model.ImageLoFile);
-                        model.ImageFile = advertisement.ImageFile;
+                        advertisement.ImageFile = UploadedFile(model.ImageLoFile);
                     }
-                   
+
                     int response = _advertisementManager.updateAdvertisement(advertisement);// update
 
                     if (response == -1)
@@ -84,19 +82,38 @@ namespace DRAGINWIN.WEB.Controllers
                         ViewBag.msg = sweetAlert.Error();
                     }
                 }
-                //model = new CoreLocationVm();
+
                 ModelState.Clear();
                 return View();
             }
-            //Advertisement model1 = _advertisementManager.GetCoreLocation();
-            //AdvertisementVM viewModel = _mapper.Map<AdvertisementVM>(model1);
-            //viewModel = viewModel ?? new AdvertisementVM();
 
             return View(model);
         }
+
         public IActionResult Index()
         {
             return View();
+        }
+
+        [LoginRequired]
+        [HttpPost]
+        public JsonResult DeleteAds(int id)
+        {
+            var userId = HttpContext.Session.GetLoginUser().UserId;
+            var ad = _advertisementManager.GetFirstOrDefault(x => x.Id == id && x.UserId == userId);
+            if (ad == null)
+            {
+                return Json(false);
+            }
+
+            return Json(_advertisementManager.Delete(ad));
+        }
+
+        [SuperAdminChecker]
+        [HttpPost]
+        public JsonResult DeleteAdsAdmin(int id)
+        {
+            return Json(_advertisementManager.DeleteById(id));
         }
 
 

@@ -150,8 +150,8 @@ margin-top: 5px;
 border-radius: 12px;">
                                         <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Advertise"? "active":"" )"><a target="_blank" href="@Url.Action("Index","Advertise")">Advertise</a></li>
                                         <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Admin"? "active":"" )"><a target="_blank" href="@Url.Action("Dashboard","Admin")">Admin</a></li>
-                                        <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Instructions"? "active":"" )"><a href="#">Instructions</a></li>
-                                        <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Help"? "active":"" )"><a href="#">Help</a></li>
+                                        <li class="drop-menu @(ViewContext.RouteData.Values["Action"].ToString() == "Instructions"? "active":"" )"><a href="@Url.Action("Instructions","Account")">Instructions</a></li>
+                                        <li class="drop-menu @(ViewContext.RouteData.Values["Action"].ToString() == "Help"? "active":"" )"><a href="@Url.Action("Help","Account")">Help</a></li>
                                     </ul>
                                     </div>
                                     <div class="header-action" style="margin-left: auto;
@@ -162,7 +162,7 @@ margin-right: 0;">
                                                 @if (LoginCred!=null)
                                                 {
                                                     <a href="#" class="login-button"><img class="profile-image" onclick='' src="@($"{baseUrl}/img/ProfileImage/{LoginCred.UserId}.jpg")" alt=''>
-                                                        <span class="profile-button" onclick='window.location.replace("@Url.Action("logout","home")");'>Logout</span>
+                                                        <span class="profile-button" onclick='window.location.replace("@Url.Action("logout","account")");'>Logout</span>
                                                         </a>
                                                 }
                                                 else{

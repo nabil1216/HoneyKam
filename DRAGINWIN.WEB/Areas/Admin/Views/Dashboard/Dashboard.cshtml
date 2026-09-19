@@ -1,8 +1,83 @@
-﻿
 @{
     ViewData["Title"] = "Dashboard";
     Layout = "~/Views/Shared/_MasterAdmin.cshtml";
 }
 
-<h1>Dashboard</h1>
+<div class="container-fluid" style="padding: 2%">
+    <h1 class="h3 mb-3">Admin Dashboard</h1>
 
+    <div class="row">
+        <div class="col-md-2 col-6 mb-3"><div class="card p-3"><div class="text-muted">Videos</div><h4>@ViewBag.VideoCount</h4></div></div>
+        <div class="col-md-2 col-6 mb-3"><div class="card p-3"><div class="text-muted">Users</div><h4>@ViewBag.UserCount</h4></div></div>
+        <div class="col-md-2 col-6 mb-3"><div class="card p-3"><div class="text-muted">Plays</div><h4>@ViewBag.PlayCount</h4></div></div>
+        <div class="col-md-2 col-6 mb-3"><div class="card p-3"><div class="text-muted">Wins</div><h4>@ViewBag.WinCount</h4></div></div>
+        <div class="col-md-2 col-6 mb-3"><div class="card p-3"><div class="text-muted">Losses</div><h4>@ViewBag.LooseCount</h4></div></div>
+        <div class="col-md-2 col-6 mb-3"><div class="card p-3"><div class="text-muted">Ads</div><h4>@ViewBag.AdsCount</h4></div></div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header"><h6 class="m-0">Videos</h6></div>
+        <div class="card-body table-responsive">
+            <table class="table table-bordered" width="100%">
+                <thead>
+                    <tr><th>Id</th><th>Title</th><th>User</th><th>Rank</th><th>Admin Rank</th><th>Private</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var v in ViewBag.Videos)
+                    {
+                        <tr>
+                            <td>@v.Id</td>
+                            <td>@v.Title</td>
+                            <td>@v.UserName</td>
+                            <td>@v.Rank</td>
+                            <td>@v.AdminRank</td>
+                            <td>@(v.PrivacyStatus == 1 ? "Yes" : "No")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header"><h6 class="m-0">Users</h6></div>
+        <div class="card-body table-responsive">
+            <table class="table table-bordered" width="100%">
+                <thead>
+                    <tr><th>Username</th><th>Email</th><th>Joined</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in ViewBag.Users)
+                    {
+                        <tr>
+                            <td>@u.UserName</td>
+                            <td>@u.Email</td>
+                            <td>@u.CreateDate</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header"><h6 class="m-0">Advertisements</h6></div>
+        <div class="card-body table-responsive">
+            <table class="table table-bordered" width="100%">
+                <thead>
+                    <tr><th>Id</th><th>Title</th><th>Product Link</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in ViewBag.Ads)
+                    {
+                        <tr>
+                            <td>@a.Id</td>
+                            <td>@a.Title</td>
+                            <td><a href="@a.ProductLink" target="_blank">@a.ProductLink</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

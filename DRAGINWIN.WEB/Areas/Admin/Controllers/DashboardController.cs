@@ -1,21 +1,164 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
+using DRAGINWIN.MANAGERS;
+using DRAGINWIN.WEB.Middlewares;
+using Microsoft.AspNetCore.Mvc;
 
 namespace DRAGINWIN.WEB.Areas.Admin.Controllers
 {
+    [Area("Admin")]
+    [SuperAdminChecker]
     public class DashboardController : Controller
     {
-        // GET: DashboardController
-        public ActionResult Dashboard()
+        private readonly VideoManager _videoManager;
+        private readonly UserManager _userManager;
+        private readonly PlayManager _playManager;
+        private readonly AdvertisementManager _advertisementManager;
+
+        public DashboardController(VideoManager videoManager, UserManager userManager, PlayManager playManager, AdvertisementManager advertisementManager)
         {
+            _videoManager = videoManager;
+            _userManager = userManager;
+            _playManager = playManager;
+            _advertisementManager = advertisementManager;
+        }
+
+        public IActionResult Dashboard()
+        {
+            var videos = _videoManager.GetAll().ToList();
+            var users = _userManager.GetAll().ToList();
+            var plays = _playManager.GetAll().ToList();
+            var ads = _advertisementManager.GetAll().ToList();
+
+            // Backfill AdminRank for any video that hasn't been ranked yet.
+            var unranked = videos.Where(x => x.AdminRank == 0).ToList();
+            if (unranked.Count > 0)
+            {
+                var max = videos.Count > 0 ? videos.Max(x => x.AdminRank) : 0;
+                foreach (var video in unranked)
+                {
+                    max++;
+                    video.AdminRank = max;
+                    _videoManager.Update(video);
+                }
+            }
+
+            var adminVideo = videos.FirstOrDefault(x => x.Link == "Admin");
+            if (adminVideo != null)
+            {
+                foreach (var video in videos)
+                {
+                    video.PrimaryStatus = video.Id == adminVideo.Id ? 1 : 0;
+                }
+            }
+
+            ViewBag.VideoCount = videos.Count;
+            ViewBag.UserCount = users.Count;
+            ViewBag.PlayCount = plays.Count;
+            ViewBag.WinCount = plays.Count(x => x.Status == "Win");
+            ViewBag.LooseCount = plays.Count(x => x.Status == "Loose");
+            ViewBag.Ads = ads;
+            ViewBag.AdsCount = ads.Count;
+            ViewBag.Users = users;
+            ViewBag.Videos = videos.OrderBy(x => x.AdminRank).ToList();
+
             return View();
         }
 
-        // GET: DashboardController/Details/5
-       
+        [HttpGet]
+        public JsonResult GetAllChannelsAdmin()
+        {
+            var videos = _videoManager.GetAll().ToList();
+            var adminVideo = videos.FirstOrDefault(x => x.Link == "Admin");
+
+            foreach (var video in videos)
+            {
+                video.PrimaryStatus = adminVideo != null && video.Id == adminVideo.Id ? 1 : 0;
+            }
+
+            return Json(videos);
+        }
+
+        [HttpPost]
+        public JsonResult DeleteChannelsAdmin(int channelId)
+        {
+            var video = _videoManager.GetFirstOrDefault(x => x.Id == channelId);
+            if (video == null)
+            {
+                return Json(false);
+            }
+
+            return Json(_videoManager.Delete(video));
+        }
+
+        [HttpPost]
+        public JsonResult UpdateAdminRankChannels(int channelId, int order)
+        {
+            var videos = _videoManager.GetAll().ToList();
+            var target = videos.FirstOrDefault(x => x.Id == channelId);
+            if (target == null)
+            {
+                return Json(false);
+            }
+
+            if (order < target.AdminRank)
+            {
+                var toShift = videos.Where(x => x.AdminRank >= order && x.AdminRank < target.AdminRank);
+                foreach (var video in toShift)
+                {
+                    video.AdminRank++;
+                    _videoManager.Update(video);
+                }
+            }
+            else if (order > target.AdminRank)
+            {
+                var toShift = videos.Where(x => x.AdminRank <= order && x.AdminRank > target.AdminRank);
+                foreach (var video in toShift)
+                {
+                    if (video.AdminRank > 0)
+                    {
+                        video.AdminRank--;
+                        _videoManager.Update(video);
+                    }
+                }
+            }
+
+            target.AdminRank = order;
+            _videoManager.Update(target);
+
+            return Json(true);
+        }
+
+        [HttpPost]
+        public JsonResult Primarychannelsforadmin(int channelId)
+        {
+            var videos = _videoManager.GetAll().ToList();
+            var target = videos.FirstOrDefault(x => x.Id == channelId);
+            var adminVideo = videos.FirstOrDefault(x => x.Link == "Admin");
+
+            if (target == null || adminVideo == null)
+            {
+                return Json(false);
+            }
+
+            adminVideo.UserId = target.UserId;
+            _videoManager.Update(adminVideo);
+
+            return Json(true);
+        }
+
+        [HttpPost]
+        public JsonResult Privatechannelsforadmin(int channelId)
+        {
+            var video = _videoManager.GetFirstOrDefault(x => x.Id == channelId);
+            if (video == null)
+            {
+                return Json(false);
+            }
+
+            video.PrivacyStatus = video.PrivacyStatus == 0 ? 1 : 0;
+            _videoManager.Update(video);
+
+            return Json(true);
+        }
     }
 }

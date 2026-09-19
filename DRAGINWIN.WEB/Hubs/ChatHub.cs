@@ -8,15 +8,23 @@ namespace DRAGINWIN.WEB.Hubs
 {
     public class ChatHub : Hub
     {
-        protected readonly ChatManager _chatManager = new ChatManager();
-        protected readonly UserManager _userManager = new UserManager();
+        private readonly ChatManager _chatManager;
+        private readonly UserManager _userManager;
+
+        public ChatHub(ChatManager chatManager, UserManager userManager)
+        {
+            _chatManager = chatManager;
+            _userManager = userManager;
+        }
+
         public async Task SendMessage(string userId, string message)
         {
-            var user = await _userManager.GetUserByIdAsync(Convert.ToInt32(userId));
-            await _chatManager.InsertChatAsync(new Chat()
+            var user = _userManager.GetUserById(Convert.ToInt32(userId));
+            _chatManager.Add(new Chat()
             {
                 UserId = user.UserId,
-                Message = message
+                Message = message,
+                CreateDate = DateTime.Now
             });
             await Clients.All.SendAsync("ReceiveMessage", userId, user.UserName, message);
         }

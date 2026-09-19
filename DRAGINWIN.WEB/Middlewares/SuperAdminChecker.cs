@@ -1,9 +1,8 @@
-﻿using DRAGINWIN.ENTITIES;
+﻿using DRAGINWIN.WEB;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Routing;
-using Newtonsoft.Json;
 
 namespace DRAGINWIN.WEB.Middlewares
 {
@@ -11,18 +10,10 @@ namespace DRAGINWIN.WEB.Middlewares
     {
         public override void OnActionExecuting(ActionExecutingContext filterContext)
         {
-            User userLog = new User();
-            if (filterContext.HttpContext.Session.GetString("LoginCred") != null)
-            {
-                userLog = JsonConvert.DeserializeObject<User>(filterContext.HttpContext.Session.GetString("LoginCred"));
-            }
-            else
-            {
-                userLog = null;
-            }
+            var userLog = filterContext.HttpContext.Session.GetLoginUser();
             if (userLog == null)
             {
-                filterContext.Result = new RedirectToRouteResult(new RouteValueDictionary(new { controller = "Login", action = "Login" }));
+                filterContext.Result = new RedirectToRouteResult(new RouteValueDictionary(new { controller = "Home", action = "Index" }));
             }
             else
             {
@@ -32,7 +23,7 @@ namespace DRAGINWIN.WEB.Middlewares
                 }
                 else
                 {
-                    filterContext.Result = new RedirectToRouteResult(new RouteValueDictionary(new { controller = "Login", action = "Login" }));
+                    filterContext.Result = new RedirectToRouteResult(new RouteValueDictionary(new { controller = "Home", action = "Index" }));
                 }
 
             }

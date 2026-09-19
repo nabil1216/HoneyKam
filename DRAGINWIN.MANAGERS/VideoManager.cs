@@ -1,26 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using DRAGINWIN.ENTITIES;
-using DRAGINWIN.GATEWAY;
+using DRAGINWIN.ENTITIES.Interfaces;
 
 namespace DRAGINWIN.MANAGERS
 {
-    
-   public class VideoManager
+    public class VideoManager : Manager<Videos>
     {
-        VideoGateway _videoGateway= new VideoGateway();
-      
-       
-
-        public List<Videos> GetAllVideos()
+        public VideoManager(IRepository<Videos> repository) : base(repository)
         {
-
-            List<Videos> videos = _videoGateway.GetAllVideos();
-
-            return videos;
         }
     }
 }

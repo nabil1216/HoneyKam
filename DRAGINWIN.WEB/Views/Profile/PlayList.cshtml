@@ -1,0 +1,28 @@
+@{
+    ViewData["Title"] = "My Play History";
+}
+
+<div class="container-fluid" style="padding: 3%">
+    <h1 class="h3 mb-2 text-gray-800">My Play History</h1>
+
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" width="100%">
+                    <thead>
+                        <tr><th>Status</th><th>Date</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in ViewBag.PlayList)
+                        {
+                            <tr>
+                                <td>@p.Status</td>
+                                <td>@p.CreateDate</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

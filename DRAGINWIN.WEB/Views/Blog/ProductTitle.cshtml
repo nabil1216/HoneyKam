@@ -1,0 +1,18 @@
+@model DRAGINWIN.ENTITIES.Advertisement
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="container-fluid" style="padding: 3%">
+    <div class="card p-4">
+        @if (!string.IsNullOrEmpty(Model.ImageFile))
+        {
+            <img src="~/Uploads/Advertisement/@Model.ImageFile" style="max-width:100%;max-height:300px" alt="" class="mb-3" />
+        }
+        <h3>@Model.Title</h3>
+        <p>Product Link: <a href="@Model.ProductLink" target="_blank">@Model.ProductLink</a></p>
+        <p>Video Link: <a href="@Model.VideoLink" target="_blank">@Model.VideoLink</a></p>
+        <p>Product Info: @Model.ProductInfo</p>
+        <p>Full Specification: @Model.FullSpecification</p>
+    </div>
+</div>

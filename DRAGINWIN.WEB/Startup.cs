@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.HttpsPolicy;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -12,6 +13,11 @@ using AutoMapper;
 using DRAGINWIN.WEB.Mappings;
 using Microsoft.AspNetCore.Http;
 using DRAGINWIN.WEB.Hubs;
+using DRAGINWIN.ENTITIES.Interfaces;
+using DRAGINWIN.ENTITIES;
+using DRAGINWIN.GATEWAY;
+using DRAGINWIN.MANAGERS;
+using DRAGINWIN.WEB.Models;
 
 namespace DRAGINWIN.WEB
 {
@@ -33,6 +39,19 @@ namespace DRAGINWIN.WEB
             });
             IMapper mapper = mappingConfig.CreateMapper();
             services.AddSingleton(mapper);
+
+            services.AddDbContext<DraginwinDbContext>(options =>
+                options.UseSqlServer(Configuration.GetSection("DataBase")["DaginwinDb"]));
+            services.AddScoped<DbContext>(sp => sp.GetRequiredService<DraginwinDbContext>());
+
+            services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+            services.AddScoped<UserManager>();
+            services.AddScoped<ChatManager>();
+            services.AddScoped<VideoManager>();
+            services.AddScoped<PlayManager>();
+            services.AddScoped<AdvertisementManager>();
+
+            services.Configure<SmtpSettings>(Configuration.GetSection("Smtp"));
 
             services.AddSignalR();
             services.AddHttpClient();

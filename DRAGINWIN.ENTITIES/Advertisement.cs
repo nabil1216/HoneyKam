@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.AspNetCore.Http;
 
 namespace DRAGINWIN.ENTITIES
@@ -17,6 +13,8 @@ namespace DRAGINWIN.ENTITIES
         public string ProductInfo { get; set; }
         public string FullSpecification { get; set; }
         public string ImageFile { get; set; }
+
+        [NotMapped]
         public IFormFile ImageLogFile { get; set; }
     }
 }

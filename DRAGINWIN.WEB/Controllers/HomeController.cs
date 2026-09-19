@@ -8,39 +8,34 @@ using System.Diagnostics;
 using System.Linq;
 using DRAGINWIN.MANAGERS;
 using DRAGINWIN.ENTITIES;
-using System.Threading.Tasks;
-using Newtonsoft.Json;
-using System.ComponentModel.DataAnnotations;
 
 namespace DRAGINWIN.WEB.Controllers
 {
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
-        //public IUserManager _userService;
-        //public IPlayManager _playManager;
-        //public VideoManager _videoManager;
-        //public IAdvertisementManager _advertisementManager;
-        
-        ChatManager _chatManager= new ChatManager();
-        UserManager _userManager=new UserManager();
-        VideoManager _videoManager=new VideoManager();
-        public HomeController( ILogger<HomeController> logger)
+        private readonly ChatManager _chatManager;
+        private readonly UserManager _userManager;
+        private readonly VideoManager _videoManager;
+        private readonly AdvertisementManager _advertisementManager;
+        private readonly PlayManager _playManager;
+
+        public HomeController(ILogger<HomeController> logger, ChatManager chatManager, UserManager userManager,
+            VideoManager videoManager, AdvertisementManager advertisementManager, PlayManager playManager)
         {
             _logger = logger;
+            _chatManager = chatManager;
+            _userManager = userManager;
+            _videoManager = videoManager;
+            _advertisementManager = advertisementManager;
+            _playManager = playManager;
         }
 
-        public IActionResult Logout()
+        public IActionResult Index()
         {
-            HttpContext.Session.Clear();
-            return RedirectToAction("Index");
-        }
+            var chats = _chatManager.GetAll();
 
-        public async Task<IActionResult> IndexAsync()
-        {
-            var chats = await _chatManager.GetAllChatAsync();
-
-            var users = await _userManager.GetAllUser();
+            var users = _userManager.GetAll();
 
             var ChatList = (from user in users
                             join chat in chats
@@ -68,9 +63,9 @@ namespace DRAGINWIN.WEB.Controllers
             }
 
 
-            List<Videos> videos = _videoManager.GetAllVideos().Where(x => x.PrivacyStatus == 0).OrderBy(x => x.Rank).ToList();
+            List<Videos> videos = _videoManager.GetAll().Where(x => x.PrivacyStatus == 0).OrderBy(x => x.Rank).ToList();
 
-            ViewBag.Advertisement = new List<Advertisement>();
+            ViewBag.Advertisement = _advertisementManager.GetAll().OrderBy(x => Guid.NewGuid()).ToList();
 
             ViewBag.Video = videos.OrderBy(x => x.AdminRank).ToList();
 
@@ -79,10 +74,10 @@ namespace DRAGINWIN.WEB.Controllers
             return View(m);
         }
 
-        public async Task<JsonResult> GetAllChatSubmitAsync()
+        public JsonResult GetAllChatSubmit()
         {
-            var chats = await _chatManager.GetAllChatAsync();
-            var users = await _userManager.GetAllUser();
+            var chats = _chatManager.GetAll();
+            var users = _userManager.GetAll();
             var ChatList = (from user in users
                             join chat in chats
 
@@ -97,61 +92,80 @@ namespace DRAGINWIN.WEB.Controllers
                                 ChatId = chat.ChatId
                             }).Take(15).ToList();
 
-
-            //if (File.Exists("MyFile.txt"))
-            //{
-            //}
-            //    if (File.Exists(Server.MapPath("/images/items/" + item.Name + ".jpg")))
-
-            //foreach(var t in ChatList)
-            //{
-            //    if (File.Exists(Server.MapPath("/images/items/" + item.Name + ".jpg")))
-            //    {
-
-            //    }
-            //        ImageURL
-            //}
-
-
             return Json(ChatList);
         }
 
-        public IActionResult Privacy()
+        public IActionResult PlayList()
+        {
+            var plays = _playManager.GetAll();
+            var users = _userManager.GetAll();
+
+            var playList = (from a in plays
+                             join b in users on a.UserId equals b.UserId
+                             orderby a.CreateDate
+                             select new PlayModel
+                             {
+                                 PlayId = a.PlayId,
+                                 UserName = b.UserName,
+                                 CreateDate = a.CreateDate,
+                                 Status = a.Status,
+                             }).ToList();
+
+            ViewBag.PlayList = playList;
+
+            return View();
+        }
+
+        public IActionResult LearnMore()
         {
             return View();
+        }
+
+        public IActionResult About()
+        {
+            return View();
+        }
+
+        public IActionResult Contact()
+        {
+            return View();
+        }
+
+        public JsonResult playinsert(int id)
+        {
+            var plays = _playManager.GetAll();
+
+            var play = new Play
+            {
+                Status = plays.Count % 3 == 0 ? "Win" : "Loose",
+                CreateDate = DateTime.Now,
+                UserId = id,
+                GiftStatus = 1
+            };
+
+            _playManager.Add(play);
+
+            return Json(play.Status);
+        }
+
+        public JsonResult UpdatePlayGiftchannels(int CId, int status)
+        {
+            var play = _playManager.GetFirstOrDefault(x => x.PlayId == CId);
+            if (play == null)
+            {
+                return Json(0);
+            }
+
+            play.GiftStatus = status + 1;
+            _playManager.Update(play);
+
+            return Json(1);
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-        }
-
-        public async Task<JsonResult> LoginCred(string Email, string Password)
-        {
-            var users =await _userManager.GetAll();
-            if(string.IsNullOrEmpty(Email) || string.IsNullOrEmpty(Password) || !(new EmailAddressAttribute().IsValid(Email)))
-            {
-                return Json("Invalid Email or Password!");
-            }
-            //role 1 means admin
-            var user = await _userManager.GetUserByEmail(Email);
-            if(user == null)
-            {
-                return Json("Invalid Email!");
-            }
-            if(user.Password != Password)
-            {
-                return Json("Incorrect Password!");
-            }
-
-            //session set
-            HttpContext.Session.SetString("LoginCred", JsonConvert.SerializeObject(user));
-
-            //Get session Data
-            var getSession = HttpContext.Session.GetString("LoginCred");
-            User getUserFromSession = JsonConvert.DeserializeObject<User>(getSession);
-            return Json("success");
         }
     }
 }

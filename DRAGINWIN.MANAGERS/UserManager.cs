@@ -1,55 +1,64 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Microsoft.AspNetCore.Identity;
 using DRAGINWIN.ENTITIES;
-using DRAGINWIN.GATEWAY;
+using DRAGINWIN.ENTITIES.Interfaces;
 
 namespace DRAGINWIN.MANAGERS
 {
-  public  class UserManager
+    public class UserManager : Manager<User>
     {
-        UserGateway _userGateway = new UserGateway();
+        private readonly PasswordHasher<User> _passwordHasher = new PasswordHasher<User>();
 
-        public async Task<List<User>> GetAllUser()
+        public UserManager(IRepository<User> repository) : base(repository)
         {
-
-            var chats = await _userGateway.GetAllUserAsync();
-
-            return chats;
         }
 
-        public async Task<List<User>> GetAll()
+        public User GetUserByEmail(string email)
         {
-            var users = await _userGateway.GetAllUserAsync();
-
-            return users;
-        }
-        public async Task<User> GetUserByEmail(string email)
-        {
-            var user = await _userGateway.GetUserByEmailAsync(email);
-
-            return user;
-        }
-        public async Task<User> GetUserByIdAsync(int userId)
-        {
-            var user = await _userGateway.GetUserByIdAsync(userId);
-
-            return user;
+            return GetFirstOrDefault(u => u.Email == email);
         }
 
-        public async Task<User> UserRegistration(User user)
+        public User GetUserById(int userId)
         {
-            var existingEmail = await _userGateway.GetUserByEmailAsync(user.Email);
-            if (existingEmail != null)
-                throw new ArgumentException("Email Exist!!!");
-            var inserted = await _userGateway.InsertUserAsync(user);
-            if(inserted != 1)
-                throw new ArgumentException("Server Error!!!");
-
-            return await _userGateway.GetUserByEmailAsync(user.Email);
+            return GetFirstOrDefault(u => u.UserId == userId);
         }
 
+        public User GetUserByUserName(string userName)
+        {
+            return GetFirstOrDefault(u => u.UserName == userName);
+        }
+
+        public User Register(User user)
+        {
+            if (GetUserByEmail(user.Email) != null)
+                throw new System.ArgumentException("Email Exist!!!");
+
+            user.Password = _passwordHasher.HashPassword(user, user.Password);
+
+            if (!Add(user))
+                throw new System.ArgumentException("Server Error!!!");
+
+            return GetUserByEmail(user.Email);
+        }
+
+        public bool VerifyPassword(User user, string providedPassword)
+        {
+            var result = _passwordHasher.VerifyHashedPassword(user, user.Password, providedPassword);
+            return result == PasswordVerificationResult.Success || result == PasswordVerificationResult.SuccessRehashNeeded;
+        }
+
+        public bool IsUsernameTaken(string userName)
+        {
+            return GetUserByUserName(userName) != null;
+        }
+
+        public bool UpdatePassword(int userId, string newPassword)
+        {
+            var user = GetUserById(userId);
+            if (user == null)
+                return false;
+
+            user.Password = _passwordHasher.HashPassword(user, newPassword);
+            return Update(user);
+        }
     }
 }

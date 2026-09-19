@@ -1,0 +1,353 @@
+using System.IO;
+using System.Linq;
+using DRAGINWIN.ENTITIES;
+using DRAGINWIN.MANAGERS;
+using DRAGINWIN.WEB.Middlewares;
+using DRAGINWIN.WEB.Models;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.Processing;
+
+namespace DRAGINWIN.WEB.Controllers
+{
+    [Route("Profile")]
+    public class ProfileController : Controller
+    {
+        private readonly UserManager _userManager;
+        private readonly VideoManager _videoManager;
+        private readonly AdvertisementManager _advertisementManager;
+        private readonly PlayManager _playManager;
+        private readonly IWebHostEnvironment _webHostEnvironment;
+
+        public ProfileController(UserManager userManager, VideoManager videoManager, AdvertisementManager advertisementManager,
+            PlayManager playManager, IWebHostEnvironment webHostEnvironment)
+        {
+            _userManager = userManager;
+            _videoManager = videoManager;
+            _advertisementManager = advertisementManager;
+            _playManager = playManager;
+            _webHostEnvironment = webHostEnvironment;
+        }
+
+        [HttpGet("")]
+        [HttpGet("{username}")]
+        public IActionResult Profile(string username)
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            User target;
+
+            if (string.IsNullOrEmpty(username))
+            {
+                if (sessionUser == null)
+                {
+                    return RedirectToAction("Index", "Home");
+                }
+
+                target = _userManager.GetUserById(sessionUser.UserId);
+            }
+            else
+            {
+                target = _userManager.GetUserByUserName(username);
+                if (target == null)
+                {
+                    return NotFound();
+                }
+            }
+
+            var isOwnProfile = sessionUser != null && sessionUser.UserId == target.UserId;
+
+            var videos = _videoManager.GetAll()
+                .Where(x => x.Link != "Admin" && x.UserId == target.UserId && (isOwnProfile || x.PrivacyStatus == 0))
+                .OrderBy(x => x.Rank)
+                .ToList();
+
+            ViewBag.IsOwnProfile = isOwnProfile;
+            ViewBag.Video = videos;
+            ViewBag.Ads = _advertisementManager.GetAll().Where(x => x.UserId == target.UserId).ToList();
+            ViewBag.Wins = _playManager.GetAll().Count(x => x.UserId == target.UserId && x.Status == "Win");
+
+            return View(target);
+        }
+
+        [HttpGet("PlayList")]
+        [LoginRequired]
+        public IActionResult PlayList()
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            ViewBag.PlayList = _playManager.GetAll().Where(x => x.UserId == sessionUser.UserId).ToList();
+            return View();
+        }
+
+        [HttpGet("Videos")]
+        [LoginRequired]
+        public IActionResult Videos()
+        {
+            return View(new VideosModel());
+        }
+
+        [HttpPost("Videos")]
+        [LoginRequired]
+        [ValidateAntiForgeryToken]
+        public IActionResult Videos(VideosModel model)
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            var rank = _videoManager.GetAll().Count(x => x.UserId == sessionUser.UserId);
+
+            _videoManager.Add(new Videos
+            {
+                Link = model.Link,
+                UserId = sessionUser.UserId,
+                Rank = rank,
+                PrivacyStatus = 0
+            });
+
+            return RedirectToAction("Profile");
+        }
+
+        [HttpPost("UploadFiles")]
+        [LoginRequired]
+        public IActionResult UploadFiles(IFormFile file)
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+
+            if (file != null)
+            {
+                var uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "img", "ProfileImage");
+                Directory.CreateDirectory(uploadsFolder);
+                var path = Path.Combine(uploadsFolder, sessionUser.UserId + ".jpg");
+
+                using var image = Image.Load(file.OpenReadStream());
+                if (image.Width > 500 || image.Height > 500)
+                {
+                    image.Mutate(x => x.Resize(new ResizeOptions { Size = new Size(500, 500), Mode = ResizeMode.Max }));
+                }
+
+                image.Save(path, new JpegEncoder());
+            }
+
+            return RedirectToAction("Profile");
+        }
+
+        [HttpPost("Submitchannels")]
+        [LoginRequired]
+        public JsonResult Submitchannels(string title, string name, int status)
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            var rank = _videoManager.GetAll().Count(x => x.UserId == sessionUser.UserId);
+
+            _videoManager.Add(new Videos
+            {
+                Link = name,
+                UserId = sessionUser.UserId,
+                Status = status,
+                Title = title,
+                Rank = rank,
+                PrivacyStatus = 0
+            });
+
+            return Json(_videoManager.GetAll().Where(x => x.UserId == sessionUser.UserId).ToList());
+        }
+
+        [HttpGet("GetAllChannels")]
+        [LoginRequired]
+        public JsonResult GetAllChannels()
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            return Json(_videoManager.GetAll().Where(x => x.UserId == sessionUser.UserId).ToList());
+        }
+
+        [HttpGet("GetAllChannelsProfile")]
+        [LoginRequired]
+        public JsonResult GetAllChannelsProfile()
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            var videos = _videoManager.GetAll()
+                .OrderByDescending(x => x.UserId == sessionUser.UserId)
+                .ThenBy(x => x.PrimaryStatus)
+                .ToList();
+
+            return Json(videos);
+        }
+
+        [HttpPost("ActiveChannels")]
+        [LoginRequired]
+        public JsonResult ActiveChannels(int channelId)
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            var video = _videoManager.GetFirstOrDefault(x => x.UserId == sessionUser.UserId && x.Id == channelId);
+            if (video == null)
+            {
+                return Json(false);
+            }
+
+            video.Status = 1;
+            _videoManager.Update(video);
+
+            return Json(true);
+        }
+
+        [HttpPost("StopVideo")]
+        [LoginRequired]
+        public JsonResult StopVideo()
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            var video = _videoManager.GetFirstOrDefault(x => x.UserId == sessionUser.UserId && x.PrimaryStatus == 1);
+            if (video == null)
+            {
+                return Json(false);
+            }
+
+            video.AutoPlay = video.AutoPlay == 0 ? 1 : 0;
+            _videoManager.Update(video);
+
+            return Json(true);
+        }
+
+        [HttpPost("muteVideo")]
+        [LoginRequired]
+        public JsonResult muteVideo()
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            var video = _videoManager.GetFirstOrDefault(x => x.UserId == sessionUser.UserId && x.PrimaryStatus == 1);
+            if (video == null)
+            {
+                return Json(false);
+            }
+
+            video.AutoMute = video.AutoMute == 0 ? 1 : 0;
+            _videoManager.Update(video);
+
+            return Json(true);
+        }
+
+        [HttpPost("DeleteChannels")]
+        [LoginRequired]
+        public JsonResult DeleteChannels(int channelId)
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            var video = _videoManager.GetFirstOrDefault(x => x.UserId == sessionUser.UserId && x.Id == channelId);
+            if (video == null)
+            {
+                return Json(false);
+            }
+
+            return Json(_videoManager.Delete(video));
+        }
+
+        [HttpGet("GetChannels")]
+        [LoginRequired]
+        public JsonResult GetChannels(int channelId)
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            var video = _videoManager.GetFirstOrDefault(x => x.UserId == sessionUser.UserId && x.Id == channelId);
+            return Json(video);
+        }
+
+        [HttpPost("Updatechannels")]
+        [LoginRequired]
+        public JsonResult Updatechannels(int channelId, string title, string name, int status)
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            var video = _videoManager.GetFirstOrDefault(x => x.Id == channelId && x.UserId == sessionUser.UserId);
+            if (video == null)
+            {
+                return Json(false);
+            }
+
+            video.Title = title;
+            video.Link = name;
+            video.Status = status;
+            _videoManager.Update(video);
+
+            return Json(true);
+        }
+
+        [HttpPost("UpdateRankChannels")]
+        [LoginRequired]
+        public JsonResult UpdateRankChannels(int channelId, int order)
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            var videos = _videoManager.GetAll().Where(x => x.UserId == sessionUser.UserId).ToList();
+            var target = videos.FirstOrDefault(x => x.Id == channelId);
+            if (target == null)
+            {
+                return Json(false);
+            }
+
+            if (order < target.Rank)
+            {
+                var toShift = videos.Where(x => x.Rank >= order && x.Rank < target.Rank);
+                foreach (var video in toShift)
+                {
+                    video.Rank++;
+                    _videoManager.Update(video);
+                }
+            }
+            else if (order > target.Rank)
+            {
+                var toShift = videos.Where(x => x.Rank <= order && x.Rank > target.Rank);
+                foreach (var video in toShift)
+                {
+                    if (video.Rank > 0)
+                    {
+                        video.Rank--;
+                        _videoManager.Update(video);
+                    }
+                }
+            }
+
+            target.Rank = order;
+            _videoManager.Update(target);
+
+            return Json(true);
+        }
+
+        [HttpPost("Privacychannels")]
+        [LoginRequired]
+        public JsonResult Privacychannels(int channelId)
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            var video = _videoManager.GetFirstOrDefault(x => x.UserId == sessionUser.UserId && x.Id == channelId);
+            if (video == null)
+            {
+                return Json(false);
+            }
+
+            video.PrivacyStatus = video.PrivacyStatus == 1 ? 0 : 1;
+            _videoManager.Update(video);
+
+            return Json(true);
+        }
+
+        [HttpPost("Primarychannels")]
+        [LoginRequired]
+        public JsonResult Primarychannels(int channelId)
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            var videos = _videoManager.GetAll().Where(x => x.UserId == sessionUser.UserId).ToList();
+            var target = videos.FirstOrDefault(x => x.Id == channelId);
+            if (target == null)
+            {
+                return Json(false);
+            }
+
+            var currentPrimary = videos.FirstOrDefault(x => x.PrimaryStatus == 1);
+            if (currentPrimary != null)
+            {
+                target.AutoMute = currentPrimary.AutoMute;
+                target.AutoPlay = currentPrimary.AutoPlay;
+
+                currentPrimary.PrimaryStatus = 0;
+                _videoManager.Update(currentPrimary);
+            }
+
+            target.PrimaryStatus = 1;
+            _videoManager.Update(target);
+
+            return Json(true);
+        }
+    }
+}

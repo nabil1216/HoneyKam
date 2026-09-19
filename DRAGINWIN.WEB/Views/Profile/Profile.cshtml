@@ -1,0 +1,52 @@
+@model User
+@using DRAGINWIN.ENTITIES
+@{
+    ViewData["Title"] = Model.UserName;
+    bool isOwnProfile = ViewBag.IsOwnProfile;
+}
+
+<div class="container-fluid" style="padding: 3%">
+    <div class="d-flex align-items-center mb-4">
+        <img src="~/img/ProfileImage/@(Model.UserId).jpg" onerror="this.src='/img/logo/logo.png'" class="rounded-circle" style="width:80px;height:80px;object-fit:cover;margin-right:20px" alt="">
+        <div>
+            <h3 class="mb-0">@Model.UserName</h3>
+            <p class="text-muted mb-0">Wins: @ViewBag.Wins</p>
+        </div>
+    </div>
+
+    @if (isOwnProfile)
+    {
+        <div class="mb-4">
+            <form asp-controller="Profile" asp-action="UploadFiles" method="post" enctype="multipart/form-data" class="form-inline mb-2">
+                <input type="file" name="file" class="form-control-file mr-2" />
+                <button type="submit" class="btn btn-sm btn-secondary">Update Profile Picture</button>
+            </form>
+            <a asp-controller="Profile" asp-action="Videos" class="btn btn-sm btn-primary">Add a Channel</a>
+        </div>
+    }
+
+    <h5>Channels</h5>
+    <div class="row">
+        @foreach (var v in ViewBag.Video)
+        {
+            <div class="col-md-4 mb-3">
+                <div class="card p-2">
+                    <div>@v.Title</div>
+                    <small class="text-muted">@v.Link</small>
+                </div>
+            </div>
+        }
+    </div>
+
+    <h5 class="mt-4">Advertisements</h5>
+    <div class="row">
+        @foreach (var a in ViewBag.Ads)
+        {
+            <div class="col-md-4 mb-3">
+                <div class="card p-2">
+                    <div>@a.Title</div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
