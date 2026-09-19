@@ -26,6 +26,13 @@
     <Exec Command="npm run build" WorkingDirectory="ClientApp/playboard" />
   </Target>
 
+  <Target Name="BuildChat" BeforeTargets="Build"
+          Inputs="ClientApp/chat/src/**;ClientApp/chat/index.html;ClientApp/chat/vite.config.js;ClientApp/chat/package.json"
+          Outputs="wwwroot/chat/main.js">
+    <Exec Command="npm install" WorkingDirectory="ClientApp/chat" Condition="!Exists('ClientApp/chat/node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="ClientApp/chat" />
+  </Target>
+
   <ItemGroup>
     <PackageReference Include="AutoMapper" Version="11.0.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.6" />

@@ -113,7 +113,7 @@ namespace DRAGINWIN.WEB.Controllers
         {
             var chats = _chatManager.GetAll();
             var users = _userManager.GetAll();
-            var ChatList = (from user in users
+            var chatList = (from user in users
                             join chat in chats
 
                             on user.UserId equals chat.UserId
@@ -126,8 +126,11 @@ namespace DRAGINWIN.WEB.Controllers
                                 UserId = user.UserId,
                                 ChatId = chat.ChatId
                             }).Take(15).ToList();
+            chatList.Reverse(); // oldest first, matching send/render order
 
-            return Json(ChatList);
+            var sessionUser = HttpContext.Session.GetLoginUser();
+
+            return Json(new { messages = chatList, loggedIn = sessionUser != null, userId = sessionUser?.UserId });
         }
 
         public IActionResult PlayList()

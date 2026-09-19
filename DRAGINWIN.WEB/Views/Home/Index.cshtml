@@ -13,6 +13,7 @@
     var hostName = ViewContext.HttpContext.Request.Host;
 }
 <link rel="stylesheet" href="~/playboard/main.css" asp-append-version="true">
+<link rel="stylesheet" href="~/chat/main.css" asp-append-version="true">
 <style>
     .input-icons i {
         position: absolute;
@@ -101,43 +102,8 @@
                         <li><a href="#"><i class="fab fa-twitch" style="color: #FFC000"></i></a></li>
                     </ul>
                 </div>
-                <div class="comments" id="allchat" style="margin-top: 15px;">
-                    <ul class="scroll" id="newmessage">
-                    </ul>
-                </div>
-                <div class="massege-area" style="padding-bottom: 7px;margin-top: 7px;">
-                    @*@if (video != null)
-                        {
-
-                        <input type="text" placeholder="Enter message" class="massege-input" id="SendMsg1">
-
-                        <input type="text" class="massege-input" id="chatIDDDD" style="display: none">
-
-
-                        <button class="send-btn .massege-input12" type="button" onclick="ChatSubmit()" id="sendmessagetoserver">Send</button>
-                        <button class="send-btn" type="button" id="target12" style="display: none"></button>
-
-                        }
-                        else
-                        {
-
-
-                        <input type="text" placeholder="Enter message" class="massege-input" id="SendMsg">
-                        <button class="send-btn" type="button" id="sendmessagetoserver" onclick="enterclickfrom()">Send</button>
-                        }*@
-
-                    <input type="text" placeholder="Enter message" class="massege-input" id="messageInput">
-                    @if (LoginCred != null)
-                    {
-                        <input type="text" class="massege-input" id="userId" value="@LoginCred.UserId" style="display: none">
-                        <button class="send-btn .massege-input12" type="button" id="sendmessagetoserver">Send</button>
-                    }
-                    else
-                    {
-                        <button class="send-btn .massege-input12" type="button" onclick="loginModalShow()">Send</button>
-                    }
-                    <button class="send-btn" type="button" id="target12" style="display: none"></button>
-                </div>
+                <!-- Live chat: React app, see ClientApp/chat. Built to wwwroot/chat. -->
+                <div id="chat-root"></div>
             </div>
 
         </div>
@@ -263,11 +229,11 @@
 @section Scripts
 {
 <script type="module" src="~/playboard/main.js" asp-append-version="true"></script>
+<script type="module" src="~/chat/main.js" asp-append-version="true"></script>
 <script>
     var slideIndex = 1;
     showSlides(slideIndex);
     gameCardResize();
-    GetallChat();
 
     function plusSlides(n) {
       showSlides(slideIndex += n);
@@ -330,55 +296,7 @@
         var div = document.getElementById(id);
         div.scrollTop = div.scrollHeight - div.clientHeight;
     }
-    function GetallChat() {
-
-
-              var PColors = ["#2EFFAB", "#FF2EE3", " #2c0b85", " #bb7b1c", "#26e430", " #26e4da", " #801e46","#dd0e61"]
-
-               $.ajax({
-                url: '/Home/GetAllChatSubmit',
-                type: "get", //send it through get method
-
-                   success: function (response) {
-
-                       response.forEach((item, index) => {
-
-                           if ($("#newmessage #" + item.chatId + "").length == 0) {
-
-                               var timestamp = new Date().getTime();
-
-
-                               var uurl = window.location.origin + "/img/ProfileImage/" + item.userId + ".jpg?" + timestamp;
-
-                               $("#newmessage").prepend(
-                                   "<li id= " + item.chatId + ">" +
-
-                                   //"<li id=" + item.ChatId + ">" +
-                                   //"<a href='/Profile/" + item.UserName + "'>" +
-
-                                   "<img style='height:30px;width: 30px;object-fit: contain;' onclick='GotoProfile2(\"" + item.userName + "\")' src=" + uurl + " " +
-                                   " alt=''>" +
-                                   //"</a>" +
-                                   "<p style='margin:0;padding:0;font-size:12px' >" +
-                                   "<span class='badge' style='font-size:13px;color: " + PColors[item.userId] + "'>" + item.userName + "</span>" +
-                                   item.message
-                                   + "</p>" +
-                                   "</li>"
-                               ).fadeIn('slow');
-
-                               chatBoxResize();
-                           }
-                    });
-                },
-                error: function (xhr) {
-
-
-                }
-               });
-    }
-
-
-
+    // Live chat now lives in the React app (ClientApp/chat), mounted at #chat-root.
 
     $(".login-button.login").on('click', function(event){
         loginModalShow();
