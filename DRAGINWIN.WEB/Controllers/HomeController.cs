@@ -8,6 +8,8 @@ using System.Diagnostics;
 using System.Linq;
 using DRAGINWIN.MANAGERS;
 using DRAGINWIN.ENTITIES;
+using DRAGINWIN.WEB.Middlewares;
+using DRAGINWIN.WEB;
 
 namespace DRAGINWIN.WEB.Controllers
 {
@@ -131,15 +133,37 @@ namespace DRAGINWIN.WEB.Controllers
             return View();
         }
 
-        public JsonResult playinsert(int id)
+        [LoginRequired]
+        public IActionResult Play()
         {
+            // Prize board: 25 cards, each backed by an advertisement. Cycle
+            // through the ad list to fill 25 slots even when there are fewer ads.
+            var allAds = _advertisementManager.GetAll().ToList();
+            var board = new List<Advertisement>();
+            if (allAds.Count > 0)
+            {
+                for (int i = 0; i < 25; i++)
+                {
+                    board.Add(allAds[i % allAds.Count]);
+                }
+            }
+
+            ViewBag.Board = board;
+            return View();
+        }
+
+        [LoginRequired]
+        [HttpPost]
+        public JsonResult playinsert()
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
             var plays = _playManager.GetAll();
 
             var play = new Play
             {
                 Status = plays.Count % 3 == 0 ? "Win" : "Loose",
                 CreateDate = DateTime.Now,
-                UserId = id,
+                UserId = sessionUser.UserId,
                 GiftStatus = 1
             };
 
