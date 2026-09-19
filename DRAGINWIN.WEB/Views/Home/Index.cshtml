@@ -162,18 +162,18 @@
     <div class="col" style="padding-right: 0">
         <div class="gamePanel" style="display: flex;flex-direction: column;justify-content: space-between;align-items: stretch;">
             <div class="container-fluid">
-                <div class="row gameChoosePanel" style="position: relative;display: flex;flex-wrap: wrap;justify-content: flex-start;align-content: flex-start;max-height: calc(87vh - 74px);overflow-y: auto;">
+                <div class="row gameChoosePanel" style="position: relative;display: grid;grid-template-columns: repeat(5, minmax(0, 1fr));gap: 10px;max-height: calc(87vh - 74px);overflow-y: auto;">
                     @if (board.Count == 0)
                     {
-                        <p class="text-muted text-center w-100">No prizes available right now.</p>
+                        <p class="text-muted text-center w-100" style="grid-column: 1 / -1;">No prizes available right now.</p>
                     }
                     @for (int gi = 0; gi < board.Count; gi++)
                     {
                         var gad = board[gi];
-                        <div style="display: flex;flex-direction: column;position: relative;width: 90px;margin: 5px;">
+                        <div style="display: flex;flex-direction: column;position: relative;">
                             <div class="card gameCard prize-card" id="card_@gi" data-index="@gi" draggable="@(LoginCred != null ? "true" : "false")"
                                  @(LoginCred == null ? Html.Raw("data-toggle=\"modal\" data-target=\"#loginModal\"") : null)
-                                 style="width: 90px;height: 90px;overflow: hidden;position: relative;border-radius: 9px;flex-shrink: 0;cursor:pointer;background:#1C1421;border:2px solid transparent;">
+                                 style="width: 100%;aspect-ratio: 1/1;overflow: hidden;position: relative;border-radius: 9px;cursor:pointer;background:#1C1421;border:2px solid transparent;">
                                 <img src="@(string.IsNullOrEmpty(gad.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : $"/Uploads/Advertisement/{gad.ImageFile}")" style="width: 100%;height: 100%;object-fit: cover;" alt="@gad.Title" draggable="false">
                                 @if (LoginCred != null)
                                 {
@@ -182,12 +182,6 @@
                             </div>
                             <div style="text-align: center;color: black;font-size: 10px;font-weight: 500;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;" title="@gad.Title">@gad.Title</div>
                         </div>
-                    }
-                    @if (LoginCred == null && board.Count > 0)
-                    {
-                        <p class="text-center w-100" style="color:#666;margin-top:10px;">
-                            <a href="#" class="login-button login" style="color:#FFC000;text-decoration:underline;">Login</a> to pick your prizes and play.
-                        </p>
                     }
 
 
