@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
+    <UserSecretsId>88c70cf2-7a24-4c64-bece-a4a5c9830ff9</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

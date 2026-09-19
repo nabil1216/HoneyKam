@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using DRAGINWIN.MANAGERS;
 using DRAGINWIN.WEB.Middlewares;
@@ -49,6 +50,12 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
                 {
                     video.PrimaryStatus = video.Id == adminVideo.Id ? 1 : 0;
                 }
+            }
+
+            var usersById = users.ToDictionary(x => x.UserId, x => x.UserName);
+            foreach (var video in videos)
+            {
+                video.UserName = usersById.GetValueOrDefault(video.UserId);
             }
 
             ViewBag.VideoCount = videos.Count;

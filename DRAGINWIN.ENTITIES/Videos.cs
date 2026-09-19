@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.ComponentModel.DataAnnotations.Schema;
 
 namespace DRAGINWIN.ENTITIES
 {
@@ -22,6 +18,11 @@ namespace DRAGINWIN.ENTITIES
 
 
         public int UserId { get; set; }
+
+        /// <summary>
+        /// Not a real column - populated by joining against Users when needed.
+        /// </summary>
+        [NotMapped]
         public string UserName { get; set; }
 
         /// <summary>
@@ -42,10 +43,5 @@ namespace DRAGINWIN.ENTITIES
 
         public int AutoMute { get; set; }
         public int AutoPlay { get; set; }
-
-        public static implicit operator List<object>(Videos v)
-        {
-            throw new NotImplementedException();
-        }
     }
 }
