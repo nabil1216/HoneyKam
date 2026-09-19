@@ -171,12 +171,27 @@
                     {
                         var gad = board[gi];
                         <div style="display: flex;flex-direction: column;position: relative;width: 90px;margin: 5px;">
-                            <div class="card gameCard prize-card" id="card_@gi" data-index="@gi" draggable="true" style="width: 90px;height: 90px;overflow: hidden;position: relative;border-radius: 9px;flex-shrink: 0;cursor:grab;background:#1C1421;border:2px solid transparent;">
+                            <div class="card gameCard prize-card" id="card_@gi" data-index="@gi" draggable="@(LoginCred != null ? "true" : "false")" style="width: 90px;height: 90px;overflow: hidden;position: relative;border-radius: 9px;flex-shrink: 0;cursor:@(LoginCred != null ? "grab" : "pointer");background:#1C1421;border:2px solid transparent;">
                                 <img src="@(string.IsNullOrEmpty(gad.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : $"/Uploads/Advertisement/{gad.ImageFile}")" style="width: 100%;height: 100%;object-fit: cover;" alt="@gad.Title" draggable="false">
-                                <i class="fas fa-info-circle" data-toggle="modal" data-target="#adModal_@gi" style="cursor:pointer;position:absolute;top:4px;right:4px;color:white;text-shadow:0 0 3px black;"></i>
+                                @if (LoginCred != null)
+                                {
+                                    <i class="fas fa-info-circle" data-toggle="modal" data-target="#adModal_@gi" style="cursor:pointer;position:absolute;top:4px;right:4px;color:white;text-shadow:0 0 3px black;"></i>
+                                }
+                                else
+                                {
+                                    <div data-toggle="modal" data-target="#loginModal" style="position:absolute;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;">
+                                        <i class="fas fa-lock" style="color:#FFC000;font-size:18px;"></i>
+                                    </div>
+                                }
                             </div>
                             <div style="text-align: center;color: black;font-size: 10px;font-weight: 500;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;" title="@gad.Title">@gad.Title</div>
                         </div>
+                    }
+                    @if (LoginCred == null && board.Count > 0)
+                    {
+                        <p class="text-center w-100" style="color:#666;margin-top:10px;">
+                            <a href="#" class="login-button login" style="color:#FFC000;text-decoration:underline;">Login</a> to pick your prizes and play.
+                        </p>
                     }
 
 
@@ -351,7 +366,14 @@
                     }
                     </div>
                     <div class="text-center w-100" style="margin-top:8px;">
-                        <button class="badge-pill btn-warning" id="submitBtn" disabled>Submit (0/5)</button>
+                        @if (LoginCred != null)
+                        {
+                            <button class="badge-pill btn-warning" id="submitBtn" disabled>Submit (0/5)</button>
+                        }
+                        else
+                        {
+                            <a href="#" class="badge-pill btn-warning login-button login">Login to Play</a>
+                        }
                     </div>
                     <div id="resultBanner" class="alert text-center w-100" style="display:none;margin-top:8px;"></div>
                 </div>
@@ -428,6 +450,13 @@
             url: '/Home/playinsert',
             type: 'POST',
             success: function (status) {
+                if (status !== 'Win' && status !== 'Loose') {
+                    // Session expired mid-round (e.g. LoginRequired redirected) - status
+                    // won't be a recognized value in that case.
+                    $('#resultBanner').removeClass('alert-success').addClass('alert-danger')
+                        .html('Please log in to submit your picks.<br><button class="badge-pill btn-warning mt-2" onclick="location.reload();">Reload</button>').show();
+                    return;
+                }
                 var win = status === 'Win';
                 $('#resultBanner')
                     .removeClass('alert-success alert-danger')
