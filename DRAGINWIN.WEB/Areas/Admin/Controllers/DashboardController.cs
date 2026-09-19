@@ -71,6 +71,19 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
             return View();
         }
 
+        [HttpPost]
+        public IActionResult SetUserRole(int userId, int role)
+        {
+            var user = _userManager.GetUserById(userId);
+            if (user != null)
+            {
+                user.Role = role;
+                _userManager.Update(user);
+            }
+
+            return RedirectToAction("Dashboard");
+        }
+
         [HttpGet]
         public JsonResult GetAllChannelsAdmin()
         {

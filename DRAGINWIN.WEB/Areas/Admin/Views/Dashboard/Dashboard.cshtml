@@ -44,7 +44,7 @@
         <div class="card-body table-responsive">
             <table class="table table-bordered" width="100%">
                 <thead>
-                    <tr><th>Username</th><th>Email</th><th>Joined</th></tr>
+                    <tr><th>Username</th><th>Email</th><th>Joined</th><th>Role</th><th></th></tr>
                 </thead>
                 <tbody>
                     @foreach (var u in ViewBag.Users)
@@ -53,6 +53,16 @@
                             <td>@u.UserName</td>
                             <td>@u.Email</td>
                             <td>@u.CreateDate</td>
+                            <td>@(u.Role == 1 ? "Admin" : "User")</td>
+                            <td>
+                                <form asp-action="SetUserRole" method="post" class="m-0">
+                                    <input type="hidden" name="userId" value="@u.UserId" />
+                                    <input type="hidden" name="role" value="@(u.Role == 1 ? 0 : 1)" />
+                                    <button type="submit" class="btn btn-sm @(u.Role == 1 ? "btn-outline-danger" : "btn-outline-primary")">
+                                        @(u.Role == 1 ? "Revoke Admin" : "Make Admin")
+                                    </button>
+                                </form>
+                            </td>
                         </tr>
                     }
                 </tbody>
