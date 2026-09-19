@@ -134,25 +134,6 @@ namespace DRAGINWIN.WEB.Controllers
         }
 
         [LoginRequired]
-        public IActionResult Play()
-        {
-            // Prize board: 25 cards, each backed by an advertisement. Cycle
-            // through the ad list to fill 25 slots even when there are fewer ads.
-            var allAds = _advertisementManager.GetAll().ToList();
-            var board = new List<Advertisement>();
-            if (allAds.Count > 0)
-            {
-                for (int i = 0; i < 25; i++)
-                {
-                    board.Add(allAds[i % allAds.Count]);
-                }
-            }
-
-            ViewBag.Board = board;
-            return View();
-        }
-
-        [LoginRequired]
         [HttpPost]
         public JsonResult playinsert()
         {

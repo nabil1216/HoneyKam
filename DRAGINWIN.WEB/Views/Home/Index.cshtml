@@ -5,6 +5,12 @@
     ViewData["Title"] = "Home Page";
     List<Videos> video = ViewBag.Video;
     List<Advertisement> ads = ViewBag.Advertisement;
+    // Play board: 25 face-down slots, prizes cycled from the real ad list.
+    var board = new List<Advertisement>();
+    for (int bi = 0; bi < 25 && ads.Count > 0; bi++)
+    {
+        board.Add(ads[bi % ads.Count]);
+    }
     User LoginCred = null;
     var getSession = ViewContext.HttpContext.Session.GetString("LoginCred");
     if (getSession != null)
@@ -157,15 +163,16 @@
         <div class="gamePanel" style="display: flex;flex-direction: column;justify-content: space-between;align-items: stretch;">
             <div class="container-fluid">
                 <div class="row gameChoosePanel" style="position: relative;display: flex;flex-wrap: wrap;justify-content: flex-start;align-content: flex-start;max-height: calc(87vh - 74px);overflow-y: auto;">
-                    @foreach (var ad in ads)
+                    @if (board.Count == 0)
                     {
-                        <div style="display: flex;flex-direction: column;position: relative;width: 180px;margin: 8px;">
-                            <div class="card gameCard" style="width: 180px;height: 180px;overflow: hidden;position: relative;border-radius: 9px;flex-shrink: 0;">
-                                <img src="@(string.IsNullOrEmpty(ad.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : $"/Uploads/Advertisement/{ad.ImageFile}")" style="width: 100%;height: 100%;object-fit: cover;" alt="@ad.Title">
-                                <i class="fas fa-info-circle" data-toggle="modal" data-target="#adModal_@ad.Id" style="cursor:pointer;position:absolute;top:6px;right:6px;color:white;text-shadow:0 0 3px black;"></i>
-                            </div>
-                            <div style="text-align: center;color: black;font-size: 12px;font-weight: 500;margin-top: 3px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;" title="@ad.Title">
-                                @ad.Title
+                        <p class="text-muted text-center w-100">No prizes available right now.</p>
+                    }
+                    @for (int gi = 0; gi < board.Count; gi++)
+                    {
+                        <div style="display: flex;flex-direction: column;position: relative;width: 90px;margin: 5px;">
+                            <div class="card gameCard prize-card" id="card_@gi" data-index="@gi" draggable="true" style="width: 90px;height: 90px;overflow: hidden;position: relative;border-radius: 9px;flex-shrink: 0;cursor:grab;background:#1C1421;display:flex;align-items:center;justify-content:center;border:2px solid transparent;">
+                                <img src="/img/logo/logo.png" style="width: 70%;object-fit: contain;" alt="?" draggable="false">
+                                <i class="fas fa-info-circle" data-toggle="modal" data-target="#adModal_@gi" style="cursor:pointer;position:absolute;top:4px;right:4px;color:#FFC000;font-size:12px;"></i>
                             </div>
                         </div>
                     }
@@ -273,9 +280,10 @@
                         </div>
                     </div>
                     <!-- Modal -->
-                    @foreach (var ad in ads)
+                    @for (int mi = 0; mi < board.Count; mi++)
                     {
-                        <div class="modal fade pr-2 pl-2" id="adModal_@ad.Id" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                        var ad = board[mi];
+                        <div class="modal fade pr-2 pl-2" id="adModal_@mi" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
                             <div class="modal-dialog modal-dialog-centered" role="document">
                                 <div class="modal-content" style="border-radius: 25px">
                                     <div class="modal-header" style="padding-bottom: 0;padding-top: 10px;">
@@ -319,6 +327,7 @@
                                         </div>
 
                                         <div class="text-center" style="margin-bottom: 5px;margin-top: 5px;">
+                                            <button type="button" class="badge-pill btn-success pick-btn" data-index="@mi" data-dismiss="modal">Feeling Lucky</button>
                                             <button class="badge-pill btn-danger" data-dismiss="modal">Close</button>
                                         </div>
                                     </div>
@@ -330,15 +339,19 @@
 
                 </div>
 
-                <div style="background: transparent linear-gradient(180deg, #FFD863 0%, #FFBF00 100%) 0% 0% no-repeat padding-box;box-shadow: 0px -2px 20px #00000029;border-radius: 12px;padding: 10px 0;display: flex;justify-content: space-around;height: 13vh;align-items: center;">
+                <div style="background: transparent linear-gradient(180deg, #FFD863 0%, #FFBF00 100%) 0% 0% no-repeat padding-box;box-shadow: 0px -2px 20px #00000029;border-radius: 12px;padding: 10px 0;display: flex;justify-content: space-around;align-items: center;flex-wrap: wrap;">
+                    <div style="display:flex;justify-content: space-around;width:100%;flex-wrap:wrap;">
                     @for (int k = 0; k < 5; k++)
                     {
-                        <div class="gameCard-selected" style="width: 20%;display: flex;margin: 0 1vw;height: 96%;background: transparent linear-gradient(180deg, #FFFFFF 0%, #FFF0A4 100%) 0% 0% no-repeat padding-box;border-radius: 9px;position: relative;overflow: hidden;">
-                            <img src="/img/images/featured_game_thumb01.jpg" style="width: 100%;object-fit: contain;height: 100%;overflow: hidden;" alt="" draggable="true" ondragstart="drag(event)" id="dragRow0" ondblclick="myFunction('17',1)">
-
-
+                        <div class="tray-slot" id="tray_@k" data-slot="@k" style="width: 18%;min-width:70px;aspect-ratio:1/1;margin: 4px;background: #FFFFFF;border: 2px dashed #ccc;border-radius: 9px;position: relative;overflow: hidden;display:flex;align-items:center;justify-content:center;font-size:11px;text-align:center;">
+                            Empty
                         </div>
                     }
+                    </div>
+                    <div class="text-center w-100" style="margin-top:8px;">
+                        <button class="badge-pill btn-warning" id="submitBtn" disabled>Submit (0/5)</button>
+                    </div>
+                    <div id="resultBanner" class="alert text-center w-100" style="display:none;margin-top:8px;"></div>
                 </div>
 
             </div>
@@ -351,6 +364,81 @@
 @section Scripts
 {
 <script>
+    // --- Play board: drag-and-drop 5 prize cards into the tray, then submit ---
+    var picked = []; // array of {index, title} in tray-slot order
+
+    function prizeTitle(index) {
+        return $('#adModal_' + index + ' .modal-title').text();
+    }
+
+    function renderTray() {
+        for (var i = 0; i < 5; i++) {
+            var slot = $('#tray_' + i);
+            if (i < picked.length) {
+                slot.css({ 'border-style': 'solid', 'border-color': '#FFC000', 'background': '#FFF8E1' })
+                    .html(picked[i].title + '<button type="button" class="badge-pill btn-secondary btn-sm change-btn" data-slot="' + i + '" style="font-size:9px;display:block;margin:2px auto 0;">Change</button>');
+            } else {
+                slot.css({ 'border-style': 'dashed', 'border-color': '#ccc', 'background': '#FFFFFF' }).text('Empty');
+            }
+        }
+        $('#submitBtn').text('Submit (' + picked.length + '/5)').prop('disabled', picked.length !== 5);
+    }
+
+    function pickCard(index) {
+        if (picked.length >= 5) { return; }
+        if (picked.some(function (p) { return p.index === index; })) { return; }
+        picked.push({ index: index, title: prizeTitle(index) });
+        $('#card_' + index).css({ opacity: 0.4, cursor: 'default', 'border-color': '#FFC000' }).attr('draggable', 'false');
+        renderTray();
+    }
+
+    $(document).on('click', '.pick-btn', function () {
+        pickCard(parseInt($(this).data('index'), 10));
+    });
+
+    $(document).on('click', '.change-btn', function () {
+        var slot = $(this).data('slot');
+        var removed = picked[slot];
+        picked.splice(slot, 1);
+        if (removed) {
+            $('#card_' + removed.index).css({ opacity: 1, cursor: 'grab', 'border-color': 'transparent' }).attr('draggable', 'true');
+        }
+        renderTray();
+    });
+
+    $(document).on('dragstart', '.prize-card', function (e) {
+        e.originalEvent.dataTransfer.setData('text/plain', $(this).data('index'));
+    });
+
+    $(document).on('dragover', '.tray-slot', function (e) {
+        e.preventDefault();
+    });
+
+    $(document).on('drop', '.tray-slot', function (e) {
+        e.preventDefault();
+        var index = parseInt(e.originalEvent.dataTransfer.getData('text/plain'), 10);
+        if (!isNaN(index)) { pickCard(index); }
+    });
+
+    $('#submitBtn').on('click', function () {
+        if (picked.length !== 5) { return; }
+        $.ajax({
+            url: '/Home/playinsert',
+            type: 'POST',
+            success: function (status) {
+                var win = status === 'Win';
+                $('#resultBanner')
+                    .removeClass('alert-success alert-danger')
+                    .addClass(win ? 'alert-success' : 'alert-danger')
+                    .html((win ? 'Congratulations... this was a winner!' : 'Sorry, not a winner this round.') +
+                        '<br><button class="badge-pill btn-warning mt-2" onclick="location.reload();">Collect prize, keep playing</button>')
+                    .show();
+            },
+            error: function () {
+                $('#resultBanner').removeClass('alert-success').addClass('alert-danger').text('Something went wrong, try again.').show();
+            }
+        });
+    });
 
     var slideIndex = 1;
     showSlides(slideIndex);
