@@ -171,17 +171,13 @@
                     {
                         var gad = board[gi];
                         <div style="display: flex;flex-direction: column;position: relative;width: 90px;margin: 5px;">
-                            <div class="card gameCard prize-card" id="card_@gi" data-index="@gi" draggable="@(LoginCred != null ? "true" : "false")" style="width: 90px;height: 90px;overflow: hidden;position: relative;border-radius: 9px;flex-shrink: 0;cursor:@(LoginCred != null ? "grab" : "pointer");background:#1C1421;border:2px solid transparent;">
+                            <div class="card gameCard prize-card" id="card_@gi" data-index="@gi" draggable="@(LoginCred != null ? "true" : "false")"
+                                 @(LoginCred == null ? Html.Raw("data-toggle=\"modal\" data-target=\"#loginModal\"") : null)
+                                 style="width: 90px;height: 90px;overflow: hidden;position: relative;border-radius: 9px;flex-shrink: 0;cursor:pointer;background:#1C1421;border:2px solid transparent;">
                                 <img src="@(string.IsNullOrEmpty(gad.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : $"/Uploads/Advertisement/{gad.ImageFile}")" style="width: 100%;height: 100%;object-fit: cover;" alt="@gad.Title" draggable="false">
                                 @if (LoginCred != null)
                                 {
                                     <i class="fas fa-info-circle" data-toggle="modal" data-target="#adModal_@gi" style="cursor:pointer;position:absolute;top:4px;right:4px;color:white;text-shadow:0 0 3px black;"></i>
-                                }
-                                else
-                                {
-                                    <div data-toggle="modal" data-target="#loginModal" style="position:absolute;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;">
-                                        <i class="fas fa-lock" style="color:#FFC000;font-size:18px;"></i>
-                                    </div>
                                 }
                             </div>
                             <div style="text-align: center;color: black;font-size: 10px;font-weight: 500;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;" title="@gad.Title">@gad.Title</div>
