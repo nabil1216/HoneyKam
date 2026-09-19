@@ -169,11 +169,13 @@
                     }
                     @for (int gi = 0; gi < board.Count; gi++)
                     {
+                        var gad = board[gi];
                         <div style="display: flex;flex-direction: column;position: relative;width: 90px;margin: 5px;">
-                            <div class="card gameCard prize-card" id="card_@gi" data-index="@gi" draggable="true" style="width: 90px;height: 90px;overflow: hidden;position: relative;border-radius: 9px;flex-shrink: 0;cursor:grab;background:#1C1421;display:flex;align-items:center;justify-content:center;border:2px solid transparent;">
-                                <img src="/img/logo/logo.png" style="width: 70%;object-fit: contain;" alt="?" draggable="false">
-                                <i class="fas fa-info-circle" data-toggle="modal" data-target="#adModal_@gi" style="cursor:pointer;position:absolute;top:4px;right:4px;color:#FFC000;font-size:12px;"></i>
+                            <div class="card gameCard prize-card" id="card_@gi" data-index="@gi" draggable="true" style="width: 90px;height: 90px;overflow: hidden;position: relative;border-radius: 9px;flex-shrink: 0;cursor:grab;background:#1C1421;border:2px solid transparent;">
+                                <img src="@(string.IsNullOrEmpty(gad.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : $"/Uploads/Advertisement/{gad.ImageFile}")" style="width: 100%;height: 100%;object-fit: cover;" alt="@gad.Title" draggable="false">
+                                <i class="fas fa-info-circle" data-toggle="modal" data-target="#adModal_@gi" style="cursor:pointer;position:absolute;top:4px;right:4px;color:white;text-shadow:0 0 3px black;"></i>
                             </div>
+                            <div style="text-align: center;color: black;font-size: 10px;font-weight: 500;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;" title="@gad.Title">@gad.Title</div>
                         </div>
                     }
 
