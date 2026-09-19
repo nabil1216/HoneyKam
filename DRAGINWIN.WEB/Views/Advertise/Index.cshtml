@@ -9,6 +9,11 @@
                 <div class="card-header">
                     <h3 class="keep-playing">Advertise Here!</h3>
                 </div>
+                @if (ViewBag.AlertMessage != null)
+                {
+                    var alertClass = ViewBag.AlertCategory == "success" ? "alert-success" : ViewBag.AlertCategory == "warning" ? "alert-warning" : "alert-danger";
+                    <div class="alert @alertClass" role="alert">@ViewBag.AlertMessage</div>
+                }
                 <form enctype="multipart/form-data" method="post" action="/Advertise">
                 <img id="image_upload_preview" style="height:80px" src="" alt="Product Image.." />
 

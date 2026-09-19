@@ -34,64 +34,46 @@ namespace DRAGINWIN.WEB.Controllers
         [HttpPost]
         public IActionResult Index(AdvertisementVM model)
         {
-            if (ModelState.IsValid)
+            if (!ModelState.IsValid)
             {
-                Advertisement advertisement = _mapper.Map<Advertisement>(model);
-                advertisement.UserId = HttpContext.Session.GetLoginUser()?.UserId ?? 0;
-
-                if (advertisement.Id == 0)
-                {
-                    if (model.ImageLoFile != null)
-                    {
-                        advertisement.ImageFile = UploadedFile(model.ImageLoFile);
-                    }
-
-                    int response = _advertisementManager.save(advertisement);// Save
-                    if (response == -1)
-                    {
-                        ViewBag.msg = sweetAlert.Existing();
-                    }
-                    else if (response == 1)
-                    {
-                        ViewBag.msg = sweetAlert.Save();
-                    }
-                    else
-                    {
-                        ViewBag.msg = sweetAlert.Error();
-                    }
-                }
-                else
-                {
-                    if (model.ImageLoFile != null)
-                    {
-                        advertisement.ImageFile = UploadedFile(model.ImageLoFile);
-                    }
-
-                    int response = _advertisementManager.updateAdvertisement(advertisement);// update
-
-                    if (response == -1)
-                    {
-                        ViewBag.msg = sweetAlert.Existing();
-                    }
-                    else if (response == 1)
-                    {
-                        ViewBag.msg = sweetAlert.Update();
-                    }
-                    else
-                    {
-                        ViewBag.msg = sweetAlert.Error();
-                    }
-                }
-
-                ModelState.Clear();
-                return View();
+                return View(model);
             }
 
-            return View(model);
+            Advertisement advertisement = _mapper.Map<Advertisement>(model);
+            advertisement.UserId = HttpContext.Session.GetLoginUser()?.UserId ?? 0;
+
+            ENTITIES.SweetAlert.SweetAlert msg;
+            if (advertisement.Id == 0)
+            {
+                if (model.ImageLoFile != null)
+                {
+                    advertisement.ImageFile = UploadedFile(model.ImageLoFile);
+                }
+
+                int response = _advertisementManager.save(advertisement);// Save
+                msg = response == -1 ? sweetAlert.Existing() : response == 1 ? sweetAlert.Save() : sweetAlert.Error();
+            }
+            else
+            {
+                if (model.ImageLoFile != null)
+                {
+                    advertisement.ImageFile = UploadedFile(model.ImageLoFile);
+                }
+
+                int response = _advertisementManager.updateAdvertisement(advertisement);// update
+                msg = response == -1 ? sweetAlert.Existing() : response == 1 ? sweetAlert.Update() : sweetAlert.Error();
+            }
+
+            TempData["AlertCategory"] = msg.Category;
+            TempData["AlertMessage"] = msg.Title + ": " + msg.Message;
+
+            return Redirect("/Advertise");
         }
 
         public IActionResult Index()
         {
+            ViewBag.AlertCategory = TempData["AlertCategory"];
+            ViewBag.AlertMessage = TempData["AlertMessage"];
             return View();
         }
 
