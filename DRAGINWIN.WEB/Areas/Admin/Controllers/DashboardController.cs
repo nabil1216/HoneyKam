@@ -68,6 +68,18 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
             ViewBag.Users = users;
             ViewBag.Videos = videos.OrderBy(x => x.AdminRank).ToList();
 
+            ViewBag.PlayHistory = plays
+                .OrderByDescending(x => x.CreateDate)
+                .Select(x => new
+                {
+                    x.PlayId,
+                    UserName = usersById.GetValueOrDefault(x.UserId) ?? "(unknown)",
+                    x.CreateDate,
+                    x.Status
+                })
+                .Take(200)
+                .ToList();
+
             return View();
         }
 

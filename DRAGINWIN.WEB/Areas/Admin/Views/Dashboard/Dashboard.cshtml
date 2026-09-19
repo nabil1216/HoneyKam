@@ -16,6 +16,31 @@
     </div>
 
     <div class="card mb-4">
+        <div class="card-header"><h6 class="m-0">Play History (Game Results)</h6></div>
+        <div class="card-body table-responsive" style="max-height:400px;overflow-y:auto;">
+            <table class="table table-bordered" width="100%">
+                <thead>
+                    <tr><th>SL</th><th>User</th><th>Date</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    @{ int sl = 1; }
+                    @foreach (var p in ViewBag.PlayHistory)
+                    {
+                        <tr>
+                            <td>@(sl++)</td>
+                            <td>@p.UserName</td>
+                            <td>@p.CreateDate</td>
+                            <td>
+                                <span class="badge @(p.Status == "Win" ? "badge-success" : "badge-secondary")">@p.Status</span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card mb-4">
         <div class="card-header"><h6 class="m-0">Videos</h6></div>
         <div class="card-body table-responsive">
             <table class="table table-bordered" width="100%">
