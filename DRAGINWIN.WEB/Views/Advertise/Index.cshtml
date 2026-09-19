@@ -15,23 +15,25 @@
                     <div class="alert @alertClass" role="alert">@ViewBag.AlertMessage</div>
                 }
                 <form enctype="multipart/form-data" method="post" action="/Advertise">
-                <img id="image_upload_preview" style="height:80px" src="" alt="Product Image.." />
+                <img id="image_upload_preview" style="height:80px;display:none" src="" alt="Product Image.." />
 
                 <div class="card-body">
                         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                        <div class="container contact-form">
+                        <div class="container contact-form text-left">
                             <div class="row">
                                 <div class="form-group col-sm-6 row">
                                     <label asp-for="Title" class="col-sm-4 col-form-label"></label>
                                     <div class="col-sm-8">
-                                        <input asp-for="Title" class="form-control" />
+                                        <input asp-for="Title" class="form-control" placeholder="e.g. Asus ZenBook Pro Duo" />
+                                        <small class="form-text text-muted">Name of the product being advertised.</small>
                                         <span asp-validation-for="Title" class="text-danger"></span>
                                     </div>
                                 </div>
                                 <div class="form-group col-sm-6 row">
                                     <label asp-for="ImageLoFile" class="col-sm-4 col-form-label"></label>
                                     <div class="col-sm-8">
-                                         <input asp-for="ImageLoFile" class="form-control" type="file" />
+                                         <input asp-for="ImageLoFile" class="form-control" type="file" accept="image/*" />
+                                         <small class="form-text text-muted">Product photo (JPG/PNG). Shown as the ad thumbnail.</small>
                                          <span asp-validation-for="ImageLoFile" class="text-danger"></span>
                                     </div>
                                 </div>
@@ -39,7 +41,8 @@
                                     <label asp-for="VideoLink" class="col-sm-4 col-form-label"></label>
 
                                     <div class="col-sm-8">
-                                    <input asp-for="VideoLink" class="form-control" />
+                                    <input asp-for="VideoLink" class="form-control" placeholder="https://www.youtube.com/watch?v=..." />
+                                    <small class="form-text text-muted">Paste a YouTube link (watch or youtu.be) - it plays inline in the ad popup.</small>
                                     <span asp-validation-for="VideoLink" class="text-danger"></span>
 
                                     </div>
@@ -47,7 +50,8 @@
                                 <div class="form-group col-sm-6 row">
                                     <label asp-for="ProductLink" class="col-sm-4 col-form-label"></label>
                                     <div class="col-sm-8">
-                                    <input asp-for="ProductLink" class="form-control" />
+                                    <input asp-for="ProductLink" class="form-control" placeholder="https://your-store.com/product" />
+                                    <small class="form-text text-muted">Where "Buy" / the product image click takes visitors.</small>
                                          <span asp-validation-for="ProductLink" class="text-danger"></span>
 
                                     </div>
@@ -58,20 +62,22 @@
                                 <div class="form-group row">
                                 <label asp-for="ProductInfo" class="col-sm-2 col-form-label"></label>
                                 <div class="col-sm-10">
-                            <input asp-for="ProductInfo" class="form-control" />
+                            <input asp-for="ProductInfo" class="form-control" placeholder="Short one-line summary, e.g. 4K OLED dual-screen laptop" />
+                            <small class="form-text text-muted">Short summary shown under the video in the ad popup.</small>
                             <span asp-validation-for="ProductInfo" class="text-danger"></span>
                                 </div>
                             </div>
                             <div class="form-group row">
                                 <label asp-for="FullSpecification" class="col-sm-2 col-form-label"></label>
                                 <div class="col-sm-10">
-                                 <input asp-for="FullSpecification" class="form-control" />
+                                 <input asp-for="FullSpecification" class="form-control" placeholder="Longer description / full specs" />
+                                 <small class="form-text text-muted">Full details, shown right after the summary in the popup.</small>
                               <span asp-validation-for="FullSpecification" class="text-danger"></span>
 
                                                 </div>
                                             </div>
 
-                                            
+
                           </div>
 
                             
@@ -96,7 +102,7 @@
             var reader = new FileReader();
 
             reader.onload = function (e) {
-                $('#image_upload_preview').attr('src', e.target.result);
+                $('#image_upload_preview').attr('src', e.target.result).show();
             }
 
             reader.readAsDataURL(input.files[0]);
