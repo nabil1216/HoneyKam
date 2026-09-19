@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using DRAGINWIN.MANAGERS;
@@ -68,17 +69,37 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
             ViewBag.Users = users;
             ViewBag.Videos = videos.OrderBy(x => x.AdminRank).ToList();
 
-            ViewBag.PlayHistory = plays
-                .OrderByDescending(x => x.CreateDate)
-                .Select(x => new
+            return View();
+        }
+
+        private const int PlayHistoryPageSize = 10;
+
+        public IActionResult PlayHistory(int page = 1)
+        {
+            if (page < 1) page = 1;
+
+            var users = _userManager.GetAll().ToDictionary(x => x.UserId, x => x.UserName);
+            var plays = _playManager.GetAll().OrderByDescending(x => x.CreateDate).ToList();
+
+            var totalPages = Math.Max(1, (int)Math.Ceiling(plays.Count / (double)PlayHistoryPageSize));
+            page = Math.Min(page, totalPages);
+
+            var pageItems = plays
+                .Skip((page - 1) * PlayHistoryPageSize)
+                .Take(PlayHistoryPageSize)
+                .Select((x, i) => new
                 {
-                    x.PlayId,
-                    UserName = usersById.GetValueOrDefault(x.UserId) ?? "(unknown)",
+                    Sl = (page - 1) * PlayHistoryPageSize + i + 1,
+                    UserName = users.GetValueOrDefault(x.UserId) ?? "(unknown)",
                     x.CreateDate,
                     x.Status
                 })
-                .Take(200)
                 .ToList();
+
+            ViewBag.PlayHistory = pageItems;
+            ViewBag.Page = page;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.TotalCount = plays.Count;
 
             return View();
         }
