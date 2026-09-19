@@ -19,7 +19,8 @@
                         <p class="text-danger">We couldn't find an account with that email.</p>
                     }
 
-                    <form asp-action="Help" method="post">
+                    <form method="post" action="/Account/Help">
+                        @Html.AntiForgeryToken()
                         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
                         <div class="form-group">
                             <input asp-for="Email" class="form-control" placeholder="Enter your email address here." />

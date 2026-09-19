@@ -52,7 +52,7 @@ namespace DRAGINWIN.WEB.Controllers
         public IActionResult Logout()
         {
             HttpContext.Session.Clear();
-            return RedirectToAction("Index", "Home");
+            return Redirect("/");
         }
 
         public IActionResult Registration()
@@ -101,7 +101,7 @@ namespace DRAGINWIN.WEB.Controllers
 
             SignIn(created);
 
-            return RedirectToAction("Index", "Home");
+            return Redirect("/");
         }
 
         public IActionResult Help()
@@ -138,7 +138,7 @@ namespace DRAGINWIN.WEB.Controllers
                 _logger.LogError(ex, "Failed to send password reset email to {Email}", model.Email);
             }
 
-            return RedirectToAction("PasswordResetter");
+            return Redirect("/Account/PasswordResetter");
         }
 
         public IActionResult PasswordResetter()
@@ -146,7 +146,7 @@ namespace DRAGINWIN.WEB.Controllers
             var email = HttpContext.Session.GetString("PasswordResetEmail");
             if (string.IsNullOrEmpty(email))
             {
-                return RedirectToAction("Help");
+                return Redirect("/Account/Help");
             }
 
             return View(new PasswordResetVm { Email = email });
@@ -161,7 +161,7 @@ namespace DRAGINWIN.WEB.Controllers
 
             if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(code))
             {
-                return RedirectToAction("Help");
+                return Redirect("/Account/Help");
             }
 
             if (model.ChangePassCode.ToString("D6") != code)
@@ -183,7 +183,7 @@ namespace DRAGINWIN.WEB.Controllers
 
             TempData["PasswordUpdated"] = updated;
 
-            return RedirectToAction("Index", "Home");
+            return Redirect("/");
         }
 
         public IActionResult Privacy()

@@ -43,7 +43,7 @@ namespace DRAGINWIN.WEB.Controllers
             {
                 if (sessionUser == null)
                 {
-                    return RedirectToAction("Index", "Home");
+                    return Redirect("/");
                 }
 
                 target = _userManager.GetUserById(sessionUser.UserId);
@@ -104,7 +104,7 @@ namespace DRAGINWIN.WEB.Controllers
                 PrivacyStatus = 0
             });
 
-            return RedirectToAction("Profile");
+            return Redirect("/Profile");
         }
 
         [HttpPost("UploadFiles")]
@@ -128,7 +128,7 @@ namespace DRAGINWIN.WEB.Controllers
                 image.Save(path, new JpegEncoder());
             }
 
-            return RedirectToAction("Profile");
+            return Redirect("/Profile");
         }
 
         [HttpPost("Submitchannels")]

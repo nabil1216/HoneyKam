@@ -2,7 +2,6 @@ using DRAGINWIN.WEB;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.AspNetCore.Routing;
 
 namespace DRAGINWIN.WEB.Middlewares
 {
@@ -14,7 +13,7 @@ namespace DRAGINWIN.WEB.Middlewares
 
             if (userLog == null)
             {
-                filterContext.Result = new RedirectToRouteResult(new RouteValueDictionary(new { controller = "Home", action = "Index" }));
+                filterContext.Result = new RedirectResult("/");
             }
             else
             {

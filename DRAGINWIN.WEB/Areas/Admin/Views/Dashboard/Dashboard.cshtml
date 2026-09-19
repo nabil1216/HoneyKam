@@ -55,7 +55,7 @@
                             <td>@u.CreateDate</td>
                             <td>@(u.Role == 1 ? "Admin" : "User")</td>
                             <td>
-                                <form asp-action="SetUserRole" method="post" class="m-0">
+                                <form method="post" action="/Admin/Dashboard/SetUserRole" class="m-0">
                                     <input type="hidden" name="userId" value="@u.UserId" />
                                     <input type="hidden" name="role" value="@(u.Role == 1 ? 0 : 1)" />
                                     <button type="submit" class="btn btn-sm @(u.Role == 1 ? "btn-outline-danger" : "btn-outline-primary")">

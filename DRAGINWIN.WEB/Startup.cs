@@ -77,57 +77,29 @@ namespace DRAGINWIN.WEB
 
             app.UseEndpoints(endpoints =>
             {
+                // The area route must be registered before the default route (the
+                // default route's {controller}/{action} both have defaults, so it can
+                // generate/match literally any controller+action pair and always "wins"
+                // if tried first). "Admin" is a required literal segment here (not
+                // {area:exists}, which - via MapAreaControllerRoute - also assigns
+                // "area" a *default* value, letting this route match even zero-segment
+                // paths like "/" and silently route them into the admin area). Every
+                // link to a non-admin destination is written as a literal path string
+                // in this app instead of Url.Action/asp-action/RedirectToAction, since
+                // unqualified route-value generation is likewise ambiguous between the
+                // two route families and easy to get silently wrong.
+                endpoints.MapControllerRoute(
+                    name: "areas",
+                    pattern: "Admin/{controller=Dashboard}/{action=Dashboard}",
+                    defaults: new { area = "Admin" });
+
                 endpoints.MapControllerRoute(
                     name: "default",
                     pattern: "{controller=Home}/{action=Index}/{id?}");
+
                 endpoints.MapHub<ChatHub>($"/{nameof(ChatHub)}");
-            });
-
-            #region For  includes Area
-
-            app.UseEndpoints(endpoints =>
-            {
-
-                endpoints.MapAreaControllerRoute(
-                name: "areas", "Admin",
-                pattern: "{area:exists}/{controller=Dashboard}/{action=Dashboard}");
                 endpoints.MapRazorPages();
-
-              
-
-                //endpoints.MapAreaControllerRoute(
-                // name: "areas", "JobSector",
-                // pattern: "{area:exists}/{controller=Sector}/{action=SectorList}/{id?}");
-                //endpoints.MapRazorPages();
-
-                //endpoints.MapAreaControllerRoute(
-                //  name: "areas", "JobDivision",
-                //  pattern: "{area:exists}/{controller=Division}/{action=DivisionList}");
-                //endpoints.MapRazorPages();
-
-                //endpoints.MapAreaControllerRoute(
-                //    name: "areas", "JobDivision",
-                //    pattern: "{area:exists}/{controller=Division}/{action=DivisionList}/{id?}");
-                //endpoints.MapRazorPages();
-
-                //endpoints.MapAreaControllerRoute(
-                //    name: "areas", "BloodGroup",
-                //    pattern: "{area:exists}/{controller=BloodGroup}/{action=BloodGroupList}/{id?}");
-                //endpoints.MapRazorPages();
-
-                //endpoints.MapAreaControllerRoute(
-                //  name: "areas", "State",
-                //  pattern: "{area:exists}/{controller=State}/{action=StateEntry}/{id?}");
-                //endpoints.MapRazorPages();
-
-                //endpoints.MapAreaControllerRoute(
-                //    name: "areas", "BloodBank",
-                //    pattern: "{area:exists}/{controller=BloodBank}/{action=BloodBankEntry}/{id?}");
-                //endpoints.MapRazorPages();
             });
-
-            #endregion
-
         }
     }
 }

@@ -81,7 +81,7 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
                 _userManager.Update(user);
             }
 
-            return RedirectToAction("Dashboard");
+            return Redirect("/Admin/Dashboard/Dashboard");
         }
 
         [HttpGet]

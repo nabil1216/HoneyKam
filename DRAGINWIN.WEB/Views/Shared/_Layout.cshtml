@@ -2,7 +2,6 @@
 @using Microsoft.AspNetCore.Http
 @using Newtonsoft.Json
 @{
-    var routeUrl = Url.RouteUrl(ViewContext.RouteData.Values);
     string baseUrl = string.Format("{0}://{1}",ViewContext.HttpContext.Request.Scheme, ViewContext.HttpContext.Request.Host);
     User LoginCred = null;
     var getSession = ViewContext.HttpContext.Session.GetString("LoginCred");
@@ -148,10 +147,10 @@ border: 1px solid white;">
 background-color: #1C1421;
 margin-top: 5px;
 border-radius: 12px;">
-                                        <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Advertise"? "active":"" )"><a target="_blank" href="@Url.Action("Index","Advertise")">Advertise</a></li>
-                                        <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Admin"? "active":"" )"><a target="_blank" href="@Url.Action("Dashboard","Admin")">Admin</a></li>
-                                        <li class="drop-menu @(ViewContext.RouteData.Values["Action"].ToString() == "Instructions"? "active":"" )"><a href="@Url.Action("Instructions","Account")">Instructions</a></li>
-                                        <li class="drop-menu @(ViewContext.RouteData.Values["Action"].ToString() == "Help"? "active":"" )"><a href="@Url.Action("Help","Account")">Help</a></li>
+                                        <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Advertise"? "active":"" )"><a target="_blank" href="/Advertise">Advertise</a></li>
+                                        <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Dashboard"? "active":"" )"><a target="_blank" href="/Admin/Dashboard/Dashboard">Admin</a></li>
+                                        <li class="drop-menu @(ViewContext.RouteData.Values["Action"].ToString() == "Instructions"? "active":"" )"><a href="/Account/Instructions">Instructions</a></li>
+                                        <li class="drop-menu @(ViewContext.RouteData.Values["Action"].ToString() == "Help"? "active":"" )"><a href="/Account/Help">Help</a></li>
                                     </ul>
                                     </div>
                                     <div class="header-action" style="margin-left: auto;
@@ -162,7 +161,7 @@ margin-right: 0;">
                                                 @if (LoginCred!=null)
                                                 {
                                                     <a href="#" class="login-button"><img class="profile-image" onclick='' src="@($"{baseUrl}/img/ProfileImage/{LoginCred.UserId}.jpg")" alt=''>
-                                                        <span class="profile-button" onclick='window.location.replace("@Url.Action("logout","account")");'>Logout</span>
+                                                        <span class="profile-button" onclick='window.location.replace("/Account/Logout");'>Logout</span>
                                                         </a>
                                                 }
                                                 else{
@@ -249,7 +248,7 @@ font-weight: normal;
 font-stretch: normal;
 font-style: normal;
 letter-spacing: normal;">
-            @routeUrl Created with <img src="@Url.Content("~/img/heart.png")" width="20" alt=""> by DragInWin.com since 2021 for purpose of
+            Created with <img src="@Url.Content("~/img/heart.png")" width="20" alt=""> by DragInWin.com since 2021 for purpose of
             education only.
         </p>
     </footer>

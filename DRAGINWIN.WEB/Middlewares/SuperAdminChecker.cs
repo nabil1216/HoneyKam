@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.AspNetCore.Routing;
 
 namespace DRAGINWIN.WEB.Middlewares
 {
@@ -11,22 +10,14 @@ namespace DRAGINWIN.WEB.Middlewares
         public override void OnActionExecuting(ActionExecutingContext filterContext)
         {
             var userLog = filterContext.HttpContext.Session.GetLoginUser();
-            if (userLog == null)
+            if (userLog == null || userLog.Role != 1)
             {
-                filterContext.Result = new RedirectToRouteResult(new RouteValueDictionary(new { controller = "Home", action = "Index" }));
+                filterContext.Result = new RedirectResult("/");
             }
             else
             {
-                if(userLog.Role == 1 )
-                {
-                    base.OnActionExecuting(filterContext);
-                }
-                else
-                {
-                    filterContext.Result = new RedirectToRouteResult(new RouteValueDictionary(new { controller = "Home", action = "Index" }));
-                }
-
+                base.OnActionExecuting(filterContext);
             }
-        }    
+        }
     }
 }
