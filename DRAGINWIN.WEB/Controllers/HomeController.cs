@@ -76,6 +76,39 @@ namespace DRAGINWIN.WEB.Controllers
             return View(m);
         }
 
+        public JsonResult GetPlayBoard()
+        {
+            var ads = _advertisementManager.GetAll().OrderBy(x => Guid.NewGuid()).ToList();
+
+            var board = new List<object>();
+            for (int i = 0; i < 25 && ads.Count > 0; i++)
+            {
+                var ad = ads[i % ads.Count];
+                board.Add(new
+                {
+                    index = i,
+                    title = ad.Title,
+                    imageUrl = string.IsNullOrEmpty(ad.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : $"/Uploads/Advertisement/{ad.ImageFile}",
+                    productLink = ad.ProductLink,
+                    videoEmbedUrl = YouTubeEmbedUrl(ad.VideoLink),
+                    videoLink = ad.VideoLink,
+                    productInfo = ad.ProductInfo,
+                    fullSpecification = ad.FullSpecification,
+                });
+            }
+
+            var loggedIn = HttpContext.Session.GetLoginUser() != null;
+
+            return Json(new { board, loggedIn });
+        }
+
+        private static string YouTubeEmbedUrl(string url)
+        {
+            if (string.IsNullOrEmpty(url)) return null;
+            var match = System.Text.RegularExpressions.Regex.Match(url, @"(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/embed/)([a-zA-Z0-9_-]{6,})");
+            return match.Success ? $"https://www.youtube.com/embed/{match.Groups[1].Value}" : null;
+        }
+
         public JsonResult GetAllChatSubmit()
         {
             var chats = _chatManager.GetAll();

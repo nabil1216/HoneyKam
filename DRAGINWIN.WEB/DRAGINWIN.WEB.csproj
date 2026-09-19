@@ -13,6 +13,20 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="ClientApp\**" />
+    <Content Remove="ClientApp\**" />
+    <EmbeddedResource Remove="ClientApp\**" />
+    <None Remove="ClientApp\**" />
+  </ItemGroup>
+
+  <Target Name="BuildPlayBoard" BeforeTargets="Build"
+          Inputs="ClientApp/playboard/src/**;ClientApp/playboard/index.html;ClientApp/playboard/vite.config.js;ClientApp/playboard/package.json"
+          Outputs="wwwroot/playboard/main.js">
+    <Exec Command="npm install" WorkingDirectory="ClientApp/playboard" Condition="!Exists('ClientApp/playboard/node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="ClientApp/playboard" />
+  </Target>
+
+  <ItemGroup>
     <PackageReference Include="AutoMapper" Version="11.0.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.6" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.6" />
