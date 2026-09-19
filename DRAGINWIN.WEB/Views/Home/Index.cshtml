@@ -13,6 +13,17 @@
     }
     var hostName = ViewContext.HttpContext.Request.Host;
 }
+@functions {
+    // Converts a youtube.com/watch, youtu.be, or already-embed link into an
+    // embeddable URL. Returns null for anything that isn't recognizably YouTube,
+    // so callers can fall back to a plain link for other video hosts.
+    string YouTubeEmbedUrl(string url)
+    {
+        if (string.IsNullOrEmpty(url)) return null;
+        var match = System.Text.RegularExpressions.Regex.Match(url, @"(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/embed/)([a-zA-Z0-9_-]{6,})");
+        return match.Success ? $"https://www.youtube.com/embed/{match.Groups[1].Value}" : null;
+    }
+}
 <style>
     .input-icons i {
         position: absolute;
@@ -285,7 +296,14 @@
                                                     <a href="@ad.ProductLink" target="_blank" style="font-size: 9px;color: var(--blue);text-align: center;text-overflow: ellipsis;overflow: hidden;">@ad.ProductLink</a>
                                                 </div>
                                                 <div class="col-8" style="width: 100%;height: 100%;overflow: hidden;position: relative;display: flex;justify-content: center;align-items: center;">
-                                                    @if (!string.IsNullOrEmpty(ad.VideoLink))
+                                                    @{ var embedUrl = YouTubeEmbedUrl(ad.VideoLink); }
+                                                    @if (embedUrl != null)
+                                                    {
+                                                        <div class="embed-responsive embed-responsive-16by9" style="border-radius: 10px;background: black;width:100%;height:100%;">
+                                                            <iframe class="embed-responsive-item" src="@embedUrl" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="width:100%;height:100%;"></iframe>
+                                                        </div>
+                                                    }
+                                                    else if (!string.IsNullOrEmpty(ad.VideoLink))
                                                     {
                                                         <a href="@ad.VideoLink" target="_blank" style="color: white;text-align: center;">Watch Video</a>
                                                     }
