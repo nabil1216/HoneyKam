@@ -254,7 +254,10 @@
   background: linear-gradient(180deg, #FFD863 0%, #FFBF00 100%);
   margin: 8px 12px;
   border-radius: 10px;
-  min-height: 20vh;
+  /* A definite height (not just min-height) is required for the image's
+     max-height:100% below to actually do anything - without it, a
+     portrait photo has no cap and can blow this box out to any height. */
+  height: 220px;
 }
 
 .pb-modal-media,
