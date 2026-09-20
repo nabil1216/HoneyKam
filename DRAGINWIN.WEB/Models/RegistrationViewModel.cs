@@ -27,7 +27,7 @@ namespace DRAGINWIN.WEB.Models
         [Display(Name = "Password")]
         public string Password { get; set; }
 
-        [Display(Name = "Retype Password")]
+        [Display(Name = "Password Retype")]
         [Compare(nameof(Password), ErrorMessage = "Passwords do not match.")]
         public string RetypePassword { get; set; }
 

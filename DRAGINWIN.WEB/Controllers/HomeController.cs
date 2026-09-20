@@ -51,6 +51,22 @@ namespace DRAGINWIN.WEB.Controllers
             return Json(new { slides = videos });
         }
 
+        private object ShapeAdCard(Advertisement ad, int? index = null)
+        {
+            return new
+            {
+                index,
+                id = ad.Id,
+                title = ad.Title,
+                imageUrl = string.IsNullOrEmpty(ad.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : $"/Uploads/Advertisement/{ad.ImageFile}",
+                productLink = ad.ProductLink,
+                videoEmbedUrl = YouTubeEmbedUrl(ad.VideoLink),
+                videoLink = ad.VideoLink,
+                productInfo = ad.ProductInfo,
+                fullSpecification = ad.FullSpecification,
+            };
+        }
+
         public JsonResult GetPlayBoard()
         {
             var ads = _advertisementManager.GetAll().OrderBy(x => Guid.NewGuid()).ToList();
@@ -58,24 +74,16 @@ namespace DRAGINWIN.WEB.Controllers
             var board = new List<object>();
             for (int i = 0; i < 25 && ads.Count > 0; i++)
             {
-                var ad = ads[i % ads.Count];
-                board.Add(new
-                {
-                    index = i,
-                    id = ad.Id,
-                    title = ad.Title,
-                    imageUrl = string.IsNullOrEmpty(ad.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : $"/Uploads/Advertisement/{ad.ImageFile}",
-                    productLink = ad.ProductLink,
-                    videoEmbedUrl = YouTubeEmbedUrl(ad.VideoLink),
-                    videoLink = ad.VideoLink,
-                    productInfo = ad.ProductInfo,
-                    fullSpecification = ad.FullSpecification,
-                });
+                board.Add(ShapeAdCard(ads[i % ads.Count], i));
             }
+
+            // Full ad pool (client-side rotation picks from this to auto-cycle
+            // unpicked board slots - Nico's "random rotate within entire row").
+            var pool = ads.Select(ad => ShapeAdCard(ad)).ToList();
 
             var loggedIn = HttpContext.Session.GetLoginUser() != null;
 
-            return Json(new { board, loggedIn });
+            return Json(new { board, pool, loggedIn });
         }
 
         private static string YouTubeEmbedUrl(string url)

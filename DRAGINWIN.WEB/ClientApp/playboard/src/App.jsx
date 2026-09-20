@@ -2,6 +2,10 @@ import { useEffect, useState, useCallback } from 'react'
 import './App.css'
 
 const TRAY_SIZE = 5
+// Nico's spec: ad thumbnails auto-cycle over time (page 12, "Random rotate
+// within Entire Row"). Set to 0 to disable, per his "can test also set to
+// zero (basically off)" note.
+const ROTATE_INTERVAL_MS = 4000
 
 function openLoginModal() {
   if (typeof window.loginModalShow === 'function') {
@@ -16,6 +20,7 @@ function openLoginModal() {
 
 export default function App() {
   const [board, setBoard] = useState([])
+  const [pool, setPool] = useState([])
   const [loggedIn, setLoggedIn] = useState(false)
   const [loading, setLoading] = useState(true)
   const [picked, setPicked] = useState([]) // array of board indexes, length <= TRAY_SIZE
@@ -30,6 +35,7 @@ export default function App() {
       .then((r) => r.json())
       .then((data) => {
         setBoard(data.board || [])
+        setPool(data.pool || [])
         setLoggedIn(!!data.loggedIn)
         setLoading(false)
       })
@@ -39,6 +45,25 @@ export default function App() {
   useEffect(() => {
     loadBoard()
   }, [loadBoard])
+
+  // Auto-cycle unpicked cards through the ad pool so the board doesn't sit
+  // static - picked cards are frozen so a user's tray selection never
+  // changes out from under them.
+  useEffect(() => {
+    if (!ROTATE_INTERVAL_MS || pool.length < 2) return undefined
+    const id = setInterval(() => {
+      setBoard((prev) =>
+        prev.map((card) => {
+          if (picked.includes(card.index)) return card
+          const choices = pool.filter((p) => p.id !== card.id)
+          if (choices.length === 0) return card
+          const next = choices[Math.floor(Math.random() * choices.length)]
+          return { ...next, index: card.index }
+        })
+      )
+    }, ROTATE_INTERVAL_MS)
+    return () => clearInterval(id)
+  }, [pool, picked])
 
   function pickCard(index) {
     if (!loggedIn) {
