@@ -54,6 +54,26 @@
     .dropdown:hover{
       cursor: pointer;
     }
+    /* Bootstrap 4 just toggles display:none/block on .show, which can't be
+       transitioned - override to a slide-down instead (Nico's note: "Have
+       the DropDown open slide of link/menu"). */
+    .dropdown .dropdown-menu{
+      display: block;
+      left: auto;
+      right: 0;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+      pointer-events: none;
+    }
+    .dropdown .dropdown-menu.show{
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      transition: opacity .2s ease, transform .2s ease, visibility 0s linear 0s;
+      pointer-events: auto;
+    }
     .drop-menu{
         text-align: center;
     }
