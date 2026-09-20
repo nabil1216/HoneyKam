@@ -35,6 +35,19 @@
         padding-right: 0px !important;
     }
 
+    /* Keep the login modal a consistent height across tabs (Nico's "Default
+       Size / Default Height" note) - without this the modal visibly resizes
+       when switching Enter/Join/More, since Join has the most fields. */
+    #loginModal .tab-content {
+        min-height: 280px;
+        display: flex;
+        align-items: center;
+    }
+
+    #loginModal .tab-pane {
+        width: 100%;
+    }
+
 
     .gameCol:hover {
         background-color: #D2D2D2;
