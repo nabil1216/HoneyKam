@@ -221,7 +221,7 @@
   background: #fff;
   border-radius: 25px;
   width: 100%;
-  max-width: 520px;
+  max-width: 720px;
   max-height: 90vh;
   overflow-y: auto;
 }
@@ -262,12 +262,21 @@
 
 .pb-modal-media,
 .pb-modal-video {
-  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+}
+
+.pb-modal-media {
+  flex: 1;
+}
+
+/* Video needs more width than a portrait product photo does to show a
+   16:9 frame at the same height without heavy side-cropping. */
+.pb-modal-video {
+  flex: 1.4;
 }
 
 .pb-modal-media img {
