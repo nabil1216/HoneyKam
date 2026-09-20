@@ -122,13 +122,13 @@
                     </div>
                 </div>
             </div>*@
-            <div id="sticky-header shadow p-3 mb-5 bg-white rounded" class="main-header" style="background-color: #1C1421;">
+            <div id="sticky-header" class="main-header shadow p-3 mb-5 bg-white rounded" style="background-color: #1C1421;">
                 <div class="container-fluid container-full-padding">
                     <div class="row">
                         <div class="col-12">
                             <div class="main-menu">
                                 <nav>
-                                    <a class="advertise-now-btn" onclick="GotoAds()" style="background: #FFF1C8;margin-right: 3px;border-radius: 8px;">
+                                    <a class="advertise-now-btn" href="/Advertise" style="background: #FFF1C8;margin-right: 3px;border-radius: 8px;">
                                         <lottie-player src="https://assets4.lottiefiles.com/packages/lf20_lwxxzi5o.json"
                                                         background="transparent" speed="1" style="max-width: 35px;height: 30px;" loop autoplay>
                                         </lottie-player>
@@ -147,7 +147,6 @@ border: 1px solid white;">
 background-color: #1C1421;
 margin-top: 5px;
 border-radius: 12px;">
-                                        <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Advertise"? "active":"" )"><a target="_blank" href="/Advertise">Advertise</a></li>
                                         <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Dashboard"? "active":"" )"><a target="_blank" href="/Admin/Dashboard/Dashboard">Admin</a></li>
                                         <li class="drop-menu @(ViewContext.RouteData.Values["Action"].ToString() == "Instructions"? "active":"" )"><a href="/Account/Instructions">Instructions</a></li>
                                         <li class="drop-menu @(ViewContext.RouteData.Values["Action"].ToString() == "Help"? "active":"" )"><a href="/Account/Help">Help</a></li>
