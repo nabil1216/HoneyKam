@@ -4,6 +4,10 @@ import './App.css'
 const TRAY_SIZE = 5
 
 function openLoginModal() {
+  if (typeof window.loginModalShow === 'function') {
+    window.loginModalShow()
+    return
+  }
   const $ = window.jQuery
   if ($) {
     $('#loginModal').modal('show')

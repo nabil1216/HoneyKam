@@ -4,6 +4,10 @@ import * as signalR from '@microsoft/signalr'
 const AVATAR_COLORS = ['#2EFFAB', '#FF2EE3', '#2c0b85', '#bb7b1c', '#26e430', '#26e4da', '#801e46', '#dd0e61']
 
 function openLoginModal() {
+  if (typeof window.loginModalShow === 'function') {
+    window.loginModalShow()
+    return
+  }
   const $ = window.jQuery
   if ($) $('#loginModal').modal('show')
 }
@@ -32,6 +36,12 @@ export default function App() {
         setMessages(data.messages || [])
         setLoggedIn(!!data.loggedIn)
         setUserId(data.userId ?? null)
+        // The page's chatBoxResize()/gameCardResize() (Index.cshtml) only ever
+        // ran on window resize, never on initial load, so the message list
+        // never got a height constraint and couldn't scroll internally - the
+        // whole page just grew instead. Firing a resize event once after we've
+        // rendered triggers that existing sizing logic at the right time.
+        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')))
       })
       .catch(() => {})
   }, [])
