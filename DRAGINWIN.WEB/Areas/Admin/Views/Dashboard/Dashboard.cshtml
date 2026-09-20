@@ -1,7 +1,28 @@
 @{
     ViewData["Title"] = "Dashboard";
     Layout = "~/Views/Shared/_MasterAdmin.cshtml";
+    int userPage = ViewBag.UserPage;
+    int adPage = ViewBag.AdPage;
+    int videoPage = ViewBag.VideoPage;
 }
+@functions {
+    string DashboardLink(int videoPage, int userPage, int adPage) =>
+        $"?videoPage={videoPage}&userPage={userPage}&adPage={adPage}";
+}
+
+<style>
+    .dashboard-table-scroll {
+        max-height: 350px;
+        overflow-y: auto;
+    }
+
+    .dashboard-table-scroll thead th {
+        position: sticky;
+        top: 0;
+        background: #fff;
+        z-index: 1;
+    }
+</style>
 
 <div class="container-fluid" style="padding: 2%">
     <h1 class="h3 mb-3">Admin Dashboard</h1>
@@ -17,7 +38,7 @@
 
     <div class="card mb-4">
         <div class="card-header"><h6 class="m-0">Videos</h6></div>
-        <div class="card-body table-responsive">
+        <div class="card-body table-responsive dashboard-table-scroll">
             <table class="table table-bordered" width="100%">
                 <thead>
                     <tr><th>Id</th><th>Title</th><th>User</th><th>Rank</th><th>Admin Rank</th><th>Private</th></tr>
@@ -37,11 +58,16 @@
                 </tbody>
             </table>
         </div>
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <a class="btn btn-sm btn-outline-secondary @(videoPage <= 1 ? "disabled" : "")" href="@DashboardLink(videoPage - 1, userPage, adPage)">Previous</a>
+            <span class="text-muted">Page @videoPage of @ViewBag.VideoTotalPages</span>
+            <a class="btn btn-sm btn-outline-secondary @(videoPage >= ViewBag.VideoTotalPages ? "disabled" : "")" href="@DashboardLink(videoPage + 1, userPage, adPage)">Next</a>
+        </div>
     </div>
 
     <div class="card mb-4">
         <div class="card-header"><h6 class="m-0">Users</h6></div>
-        <div class="card-body table-responsive">
+        <div class="card-body table-responsive dashboard-table-scroll">
             <table class="table table-bordered" width="100%">
                 <thead>
                     <tr><th>Username</th><th>Email</th><th>Joined</th><th>Role</th><th></th></tr>
@@ -68,6 +94,11 @@
                 </tbody>
             </table>
         </div>
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <a class="btn btn-sm btn-outline-secondary @(userPage <= 1 ? "disabled" : "")" href="@DashboardLink(videoPage, userPage - 1, adPage)">Previous</a>
+            <span class="text-muted">Page @userPage of @ViewBag.UserTotalPages</span>
+            <a class="btn btn-sm btn-outline-secondary @(userPage >= ViewBag.UserTotalPages ? "disabled" : "")" href="@DashboardLink(videoPage, userPage + 1, adPage)">Next</a>
+        </div>
     </div>
 
     <div class="card mb-4">
@@ -75,7 +106,7 @@
             <h6 class="m-0">Advertisements</h6>
             <a href="/Advertise" target="_blank" class="btn btn-sm btn-primary">+ New Advertisement</a>
         </div>
-        <div class="card-body table-responsive">
+        <div class="card-body table-responsive dashboard-table-scroll">
             <table class="table table-bordered" width="100%">
                 <thead>
                     <tr><th>Id</th><th>Title</th><th>Product Link</th></tr>
@@ -91,6 +122,11 @@
                     }
                 </tbody>
             </table>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <a class="btn btn-sm btn-outline-secondary @(adPage <= 1 ? "disabled" : "")" href="@DashboardLink(videoPage, userPage, adPage - 1)">Previous</a>
+            <span class="text-muted">Page @adPage of @ViewBag.AdTotalPages</span>
+            <a class="btn btn-sm btn-outline-secondary @(adPage >= ViewBag.AdTotalPages ? "disabled" : "")" href="@DashboardLink(videoPage, userPage, adPage + 1)">Next</a>
         </div>
     </div>
 </div>

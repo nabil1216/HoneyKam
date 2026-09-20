@@ -24,7 +24,9 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
             _advertisementManager = advertisementManager;
         }
 
-        public IActionResult Dashboard()
+        private const int DashboardPageSize = 10;
+
+        public IActionResult Dashboard(int videoPage = 1, int userPage = 1, int adPage = 1)
         {
             var videos = _videoManager.GetAll().ToList();
             var users = _userManager.GetAll().ToList();
@@ -64,12 +66,28 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
             ViewBag.PlayCount = plays.Count;
             ViewBag.WinCount = plays.Count(x => x.Status == "Win");
             ViewBag.LooseCount = plays.Count(x => x.Status == "Loose");
-            ViewBag.Ads = ads;
             ViewBag.AdsCount = ads.Count;
-            ViewBag.Users = users;
-            ViewBag.Videos = videos.OrderBy(x => x.AdminRank).ToList();
+
+            ViewBag.Videos = Paginate(videos.OrderBy(x => x.AdminRank).ToList(), videoPage, out int videoTotalPages);
+            ViewBag.VideoPage = videoPage;
+            ViewBag.VideoTotalPages = videoTotalPages;
+
+            ViewBag.Users = Paginate(users, userPage, out int userTotalPages);
+            ViewBag.UserPage = userPage;
+            ViewBag.UserTotalPages = userTotalPages;
+
+            ViewBag.Ads = Paginate(ads, adPage, out int adTotalPages);
+            ViewBag.AdPage = adPage;
+            ViewBag.AdTotalPages = adTotalPages;
 
             return View();
+        }
+
+        private static List<T> Paginate<T>(List<T> source, int page, out int totalPages)
+        {
+            totalPages = Math.Max(1, (int)Math.Ceiling(source.Count / (double)DashboardPageSize));
+            page = Math.Clamp(page, 1, totalPages);
+            return source.Skip((page - 1) * DashboardPageSize).Take(DashboardPageSize).ToList();
         }
 
         private const int PlayHistoryPageSize = 10;
