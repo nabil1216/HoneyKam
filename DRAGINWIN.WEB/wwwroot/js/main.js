@@ -22,8 +22,9 @@ $(window).on('load', function () {
     =          Menu Bottom Line			      =
 =============================================*/
 function menu_bottom_line_active() {
-	var off = $('#mobile-menu > ul > li.show').offset(),
-		left = off.left,
+	var off = $('#mobile-menu > ul > li.show').offset();
+	if (!off) return; // #mobile-menu isn't part of this app's markup - nothing to size.
+	var left = off.left,
 		right = $(window).width() - left - $('#mobile-menu > ul > li.show').width() + $('#mobile-menu > ul > li.show').width();
 
 	$('<style>.navbar-wrap > ul > li.show > a::after{width:' + right + 'px;}</style>').appendTo("head");
