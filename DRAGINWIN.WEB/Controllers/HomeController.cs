@@ -35,45 +35,20 @@ namespace DRAGINWIN.WEB.Controllers
 
         public IActionResult Index()
         {
-            var chats = _chatManager.GetAll();
+            return View();
+        }
 
-            var users = _userManager.GetAll();
+        public JsonResult GetVideoSlides()
+        {
+            var videos = _videoManager.GetAll()
+                .Where(x => x.PrivacyStatus == 0)
+                .OrderBy(x => x.AdminRank)
+                .Take(6)
+                .Where(p => p.Status == 0 || p.Link != "Admin")
+                .Select(p => new { status = p.Status, link = p.Link })
+                .ToList();
 
-            var ChatList = (from user in users
-                            join chat in chats
-
-                            on user.UserId equals chat.UserId
-                            orderby chat.CreateDate
-                            select new ChatModel
-                            {
-                                UserName = user.UserName,
-                                Message = chat.Message,
-                                CreateDate = chat.CreateDate,
-                                UserId = user.UserId
-                            }).ToList();
-
-            ViewBag.ChatList = ChatList;
-
-            if (Convert.ToString(HttpContext.Session.GetString("UserId")) != "")
-            {
-                ViewBag.UserId = Convert.ToInt32(HttpContext.Session.GetString("UserId"));
-
-            }
-            else
-            {
-                HttpContext.Session.SetString("UserId", null);
-            }
-
-
-            List<Videos> videos = _videoManager.GetAll().Where(x => x.PrivacyStatus == 0).OrderBy(x => x.Rank).ToList();
-
-            ViewBag.Advertisement = _advertisementManager.GetAll().OrderBy(x => Guid.NewGuid()).ToList();
-
-            ViewBag.Video = videos.OrderBy(x => x.AdminRank).ToList();
-
-            ChatModel m = new ChatModel();
-
-            return View(m);
+            return Json(new { slides = videos });
         }
 
         public JsonResult GetPlayBoard()

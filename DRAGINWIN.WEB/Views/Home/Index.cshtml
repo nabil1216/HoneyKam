@@ -4,17 +4,16 @@
 @{
     ViewData["Title"] = "Home Page";
     ViewData["BodyClass"] = "home-page";
-    List<Videos> video = ViewBag.Video;
     User LoginCred = null;
     var getSession = ViewContext.HttpContext.Session.GetString("LoginCred");
     if (getSession != null)
     {
         LoginCred = JsonConvert.DeserializeObject<User>(getSession);
     }
-    var hostName = ViewContext.HttpContext.Request.Host;
 }
 <link rel="stylesheet" href="~/playboard/main.css" asp-append-version="true">
 <link rel="stylesheet" href="~/chat/main.css" asp-append-version="true">
+<link rel="stylesheet" href="~/video-player/main.css" asp-append-version="true">
 <style>
     .input-icons i {
         position: absolute;
@@ -106,11 +105,16 @@
 
     /* .slideshow-container's own "margin:auto" (video.css) becomes a
        main-axis auto-margin now that its parent is a flex column, which
-       collapses its height. Pin it to the cross-axis only. */
-    .streamView > .slideshow-container {
+       collapses its height. Pin it to the cross-axis only. Descendant
+       selector (not >) since it's rendered inside #video-root. */
+    .streamView .slideshow-container {
         flex: 0 0 auto;
         width: 100%;
         margin: 0 auto;
+    }
+
+    .streamView .pr-20 {
+        flex: 0 0 auto;
     }
 
     .streamView > .container-fluid {
@@ -174,42 +178,10 @@
 <div class="row pt-2 play-row">
     <div class="col-sm-5">
         <div class="streamView">
-            <div class="slideshow-container">
-                @foreach (var p in video.Take(6))
-                {
-                    if (p.Status == 0)
-                    {
-                        <div class="mySlides">
-                            <div class="embed-responsive embed-responsive-16by9" style="border-radius: 10px;">
-                                <iframe class="" src="https://player.twitch.tv/?channel=@p.Link&parent=@hostName&autoplay=0&muted=1" frameborder="0" allowfullscreen></iframe>
-                            </div>
-                        </div>
-                    }
-                    else
-                    {
-                        if (p.Link != "Admin")
-                        {
-                            <div class="mySlides">
-                                <div class="embed-responsive embed-responsive-16by9" style="border-radius: 10px;">
-                                    <iframe class="embed-responsive-item" src="@p.Link?rel=0&autoplay=0&mute=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-                                </div>
-                            </div>
-                        }
-
-                    }
-
-                }
-                <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
-                <a class="next" onclick="plusSlides(1)">&#10095;</a>
-            </div>
-            <div class="pr-20" style="text-align: right;">
-                @for (int i = 0; i < 6; i++)
-                {
-                    <span class="dot" onclick="currentSlide(@i+1)"></span>
-                }
-            </div>
+            <!-- Video slideshow: React app, see ClientApp/video. Built to wwwroot/video-player. -->
+            <div id="video-root"></div>
             <div class="container-fluid">
-                <div class="header-social" style="margin-top:-20px">
+                <div class="header-social">
                     <ul>
                         <li><a href="#"><i class="fab fa-facebook-f" style="color: #FFC000"></i></a></li>
                         <li><a href="#"><i class="fab fa-instagram" style="color: #FFC000"></i></a></li>
@@ -346,42 +318,9 @@
 {
 <script type="module" src="~/playboard/main.js" asp-append-version="true"></script>
 <script type="module" src="~/chat/main.js" asp-append-version="true"></script>
+<script type="module" src="~/video-player/main.js" asp-append-version="true"></script>
 <script>
-    var slideIndex = 1;
-    showSlides(slideIndex);
-
-    function plusSlides(n) {
-      showSlides(slideIndex += n);
-    }
-
-    function currentSlide(n) {
-      showSlides(slideIndex = n);
-    }
-
-    function showSlides(n) {
-      var loader = document.getElementById("preloader");
-      loader.style.display = "block";
-      var i;
-      var slides = document.getElementsByClassName("mySlides");
-      var dots = document.getElementsByClassName("dot");
-      if (n > slides.length) {slideIndex = 1}
-      if (n < 1) {slideIndex = slides.length}
-      for (i = 0; i < slides.length; i++) {
-          slides[i].style.display = "none";
-          var frame = slides[i].getElementsByTagName('iframe')[0];
-          var src = frame.src.replace("autoplay=1","autoplay=0");
-          frame.src = src;
-      }
-      for (i = 0; i < dots.length; i++) {
-          dots[i].className = dots[i].className.replace(" active", "");
-      }
-      slides[slideIndex-1].style.display = "block";
-      loader.style.display = "none";
-      var iframe = slides[slideIndex-1].getElementsByTagName('iframe')[0];
-      var isrc = iframe.src.replace("autoplay=0","autoplay=1");
-      iframe.src = isrc;
-      dots[slideIndex-1].className += " active";
-    }
+    // Video slideshow now lives in the React app at #video-root.
     // Chat/game panel sizing is pure CSS flexbox now (see the <style> block
     // above) - no more JS height measurement. Live chat lives in the React
     // app at #chat-root, and it scrolls itself to the bottom on new messages.

@@ -33,6 +33,13 @@
     <Exec Command="npm run build" WorkingDirectory="ClientApp/chat" />
   </Target>
 
+  <Target Name="BuildVideoPlayer" BeforeTargets="Build"
+          Inputs="ClientApp/video/src/**;ClientApp/video/index.html;ClientApp/video/vite.config.js;ClientApp/video/package.json"
+          Outputs="wwwroot/video-player/main.js">
+    <Exec Command="npm install" WorkingDirectory="ClientApp/video" Condition="!Exists('ClientApp/video/node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="ClientApp/video" />
+  </Target>
+
   <ItemGroup>
     <PackageReference Include="AutoMapper" Version="11.0.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.6" />
