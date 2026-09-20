@@ -32,6 +32,11 @@ namespace DRAGINWIN.WEB.Models
         public string FullSpecification { get; set; }
 
         [Required]
+        [Range(0.01, 100000, ErrorMessage = "Enter a price greater than 0.")]
+        [Display(Name = "Price (USD)")]
+        public decimal Price { get; set; }
+
+        [Required]
         [Display(Name = "Image File")]
        
         public IFormFile ImageLoFile { get; set; }

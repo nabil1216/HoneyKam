@@ -62,6 +62,7 @@ namespace DRAGINWIN.WEB.Controllers
                 board.Add(new
                 {
                     index = i,
+                    id = ad.Id,
                     title = ad.Title,
                     imageUrl = string.IsNullOrEmpty(ad.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : $"/Uploads/Advertisement/{ad.ImageFile}",
                     productLink = ad.ProductLink,
@@ -144,24 +145,82 @@ namespace DRAGINWIN.WEB.Controllers
             return View();
         }
 
+        // Pre-determined win schedule for a 4320-turn cycle, per user (Nico's
+        // "Dollar Prize Amount At Number Turn" spec): turn number within the
+        // user's own cycle -> dollar tier won on that turn. Every other turn
+        // loses. Cycle repeats once a user passes turn 4320.
+        private const int CycleLength = 4320;
+
+        private static readonly Dictionary<int, decimal> TurnPrizeTiers = BuildTurnPrizeTiers();
+
+        private static Dictionary<int, decimal> BuildTurnPrizeTiers()
+        {
+            var tiers = new Dictionary<int, decimal>();
+            for (int turn = 160; turn <= CycleLength; turn += 160)
+            {
+                tiers[turn] = 5m;
+            }
+            int[] tenDollarTurns = { 481, 962, 1443, 1924, 2405, 2886, 3367, 3848, 4317 };
+            foreach (var turn in tenDollarTurns)
+            {
+                tiers[turn] = 10m;
+            }
+            tiers[2881] = 20m;
+            tiers[4318] = 50m;
+            tiers[4319] = 100m;
+            return tiers;
+        }
+
+        public class PlayInsertRequest
+        {
+            public List<int> AdvertisementIds { get; set; }
+        }
+
         [LoginRequired]
         [HttpPost]
-        public JsonResult playinsert()
+        public JsonResult playinsert([FromBody] PlayInsertRequest request)
         {
             var sessionUser = HttpContext.Session.GetLoginUser();
-            var plays = _playManager.GetAll();
+            var previousPlays = _playManager.GetAll().Count(x => x.UserId == sessionUser.UserId);
+            var turnInCycle = (previousPlays % CycleLength) + 1;
 
             var play = new Play
             {
-                Status = plays.Count % 3 == 0 ? "Win" : "Loose",
+                Status = "Loose",
                 CreateDate = DateTime.Now,
                 UserId = sessionUser.UserId,
                 GiftStatus = 1
             };
 
+            object awarded = null;
+            if (TurnPrizeTiers.TryGetValue(turnInCycle, out var tierAmount)
+                && request?.AdvertisementIds != null && request.AdvertisementIds.Count > 0)
+            {
+                var candidates = _advertisementManager.GetAll()
+                    .Where(a => request.AdvertisementIds.Contains(a.Id))
+                    .ToList();
+                var closest = candidates
+                    .OrderBy(a => Math.Abs(a.Price - tierAmount))
+                    .FirstOrDefault();
+
+                if (closest != null)
+                {
+                    play.Status = "Win";
+                    play.PrizeAmount = tierAmount;
+                    play.AwardedAdvertisementId = closest.Id;
+                    awarded = new
+                    {
+                        id = closest.Id,
+                        title = closest.Title,
+                        price = closest.Price,
+                        imageUrl = string.IsNullOrEmpty(closest.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : $"/Uploads/Advertisement/{closest.ImageFile}",
+                    };
+                }
+            }
+
             _playManager.Add(play);
 
-            return Json(play.Status);
+            return Json(new { status = play.Status, prizeAmount = play.PrizeAmount, awarded });
         }
 
         public JsonResult UpdatePlayGiftchannels(int CId, int status)

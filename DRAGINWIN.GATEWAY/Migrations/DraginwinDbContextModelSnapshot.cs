@@ -36,6 +36,10 @@ namespace DRAGINWIN.GATEWAY.Migrations
                     b.Property<string>("ImageFile")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("ProductInfo")
                         .HasColumnType("nvarchar(max)");
 
@@ -86,11 +90,18 @@ namespace DRAGINWIN.GATEWAY.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PlayId"));
 
+                    b.Property<int?>("AwardedAdvertisementId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("GiftStatus")
                         .HasColumnType("int");
+
+                    b.Property<decimal?>("PrizeAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Status")
                         .HasColumnType("nvarchar(max)");

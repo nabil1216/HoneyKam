@@ -13,6 +13,7 @@ namespace DRAGINWIN.ENTITIES
         public string ProductInfo { get; set; }
         public string FullSpecification { get; set; }
         public string ImageFile { get; set; }
+        public decimal Price { get; set; }
 
         [NotMapped]
         public IFormFile ImageLogFile { get; set; }

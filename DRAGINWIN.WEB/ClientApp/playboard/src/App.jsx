@@ -84,14 +84,19 @@ export default function App() {
     setSubmitting(true)
     setResult(null)
     try {
-      const res = await fetch('/Home/playinsert', { method: 'POST' })
+      const advertisementIds = picked.map((i) => board[i].id)
+      const res = await fetch('/Home/playinsert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ advertisementIds }),
+      })
       if (res.status === 401 || res.redirected) {
         openLoginModal()
         setSubmitting(false)
         return
       }
-      const status = await res.json()
-      setResult({ status })
+      const data = await res.json()
+      setResult(data)
     } catch {
       setResult({ status: 'Error' })
     } finally {
@@ -178,8 +183,15 @@ export default function App() {
 
       {result && (
         <div className={`pb-result pb-result-${result.status === 'Win' ? 'win' : 'lose'}`}>
-          {result.status === 'Win' ? (
-            <>🎉 Congratulations — this was a winner!</>
+          {result.status === 'Win' && result.awarded ? (
+            <div className="pb-win-award">
+              <img src={result.awarded.imageUrl} alt={result.awarded.title} />
+              <div>
+                🎉 You won the <strong>{result.awarded.title}</strong>!
+                <br />
+                (${Number(result.prizeAmount).toFixed(2)} prize tier)
+              </div>
+            </div>
           ) : (
             <>Not this time — better luck next round.</>
           )}

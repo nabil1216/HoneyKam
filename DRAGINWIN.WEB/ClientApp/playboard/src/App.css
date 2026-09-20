@@ -180,6 +180,21 @@
   color: #444;
 }
 
+.pb-win-award {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+
+.pb-win-award img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
 .pb-play-again {
   display: block;
   margin: 8px auto 0;

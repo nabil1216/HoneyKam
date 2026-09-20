@@ -15,6 +15,9 @@ namespace DRAGINWIN.ENTITIES
 
         public string Status { get; set; }
 
+        public decimal? PrizeAmount { get; set; }
+        public int? AwardedAdvertisementId { get; set; }
+
         public DateTime CreateDate { get; set; }
     }
 }

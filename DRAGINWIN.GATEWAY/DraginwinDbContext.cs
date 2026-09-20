@@ -22,6 +22,8 @@ namespace DRAGINWIN.GATEWAY
             modelBuilder.Entity<Play>().HasKey(p => p.PlayId);
             modelBuilder.Entity<Videos>().HasKey(v => v.Id);
             modelBuilder.Entity<Advertisement>().HasKey(a => a.Id);
+            modelBuilder.Entity<Advertisement>().Property(a => a.Price).HasPrecision(18, 2);
+            modelBuilder.Entity<Play>().Property(p => p.PrizeAmount).HasPrecision(18, 2);
         }
     }
 }
