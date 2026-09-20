@@ -82,7 +82,7 @@ namespace DRAGINWIN.WEB.Controllers
         {
             if (string.IsNullOrEmpty(url)) return null;
             var match = System.Text.RegularExpressions.Regex.Match(url, @"(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/embed/)([a-zA-Z0-9_-]{6,})");
-            return match.Success ? $"https://www.youtube.com/embed/{match.Groups[1].Value}" : null;
+            return match.Success ? $"https://www.youtube.com/embed/{match.Groups[1].Value}?autoplay=1&mute=1&rel=0" : null;
         }
 
         public JsonResult GetAllChatSubmit()
