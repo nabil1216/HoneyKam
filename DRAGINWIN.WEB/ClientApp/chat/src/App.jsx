@@ -36,12 +36,6 @@ export default function App() {
         setMessages(data.messages || [])
         setLoggedIn(!!data.loggedIn)
         setUserId(data.userId ?? null)
-        // The page's chatBoxResize()/gameCardResize() (Index.cshtml) only ever
-        // ran on window resize, never on initial load, so the message list
-        // never got a height constraint and couldn't scroll internally - the
-        // whole page just grew instead. Firing a resize event once after we've
-        // rendered triggers that existing sizing logic at the right time.
-        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')))
       })
       .catch(() => {})
   }, [])

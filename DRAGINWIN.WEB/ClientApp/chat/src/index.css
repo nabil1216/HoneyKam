@@ -1,9 +1,29 @@
 #chat-root {
   width: 100%;
   height: 100%;
+  min-height: 0;
   box-sizing: border-box;
+  display: flex;
 }
 
 #chat-root * {
   box-sizing: border-box;
+}
+
+#allchat {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+#newmessage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.massege-area {
+  flex: none;
 }

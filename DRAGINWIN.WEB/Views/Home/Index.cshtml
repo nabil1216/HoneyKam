@@ -3,6 +3,7 @@
 @using Newtonsoft.Json
 @{
     ViewData["Title"] = "Home Page";
+    ViewData["BodyClass"] = "home-page";
     List<Videos> video = ViewBag.Video;
     User LoginCred = null;
     var getSession = ViewContext.HttpContext.Session.GetString("LoginCred");
@@ -54,8 +55,123 @@
         background: url("https://static.thenounproject.com/png/101791-200.png") no-repeat right;
         background-size: 20px;
     }
+
+    /* Fit the whole play screen into one viewport, no page scroll (desktop/tablet).
+       Pure CSS flex chain from the body element down - no JS height measurement needed. */
+    body.home-page footer {
+        display: none;
+    }
+
+    body.home-page {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    body.home-page > .container-fluid {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    body.home-page > .container-fluid > main {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .play-row {
+        display: flex;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .play-row > [class*="col"] {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        height: 100%;
+    }
+
+    .streamView {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        flex: 1 1 auto;
+    }
+
+    /* .slideshow-container's own "margin:auto" (video.css) becomes a
+       main-axis auto-margin now that its parent is a flex column, which
+       collapses its height. Pin it to the cross-axis only. */
+    .streamView > .slideshow-container {
+        flex: 0 0 auto;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .streamView > .container-fluid {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .streamView > .container-fluid > #chat-root {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+    }
+
+    .gamePanel {
+        min-height: 0;
+        flex: 1 1 auto;
+    }
+
+    .gamePanel > .container-fluid {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .gamePanel .gameChoosePanel {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+    }
+
+    .gamePanel .gameChoosePanel > #root {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+    }
+
+    @@media (max-width: 991px) {
+        .play-row {
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .play-row > [class*="col"] {
+            flex: none;
+        }
+
+        .streamView {
+            flex: none;
+            min-height: 45vh;
+        }
+
+        .gamePanel {
+            flex: none;
+            min-height: 50vh;
+        }
+    }
 </style>
-<div class="row pt-2">
+<div class="row pt-2 play-row">
     <div class="col-sm-5">
         <div class="streamView">
             <div class="slideshow-container">
@@ -233,7 +349,6 @@
 <script>
     var slideIndex = 1;
     showSlides(slideIndex);
-    gameCardResize();
 
     function plusSlides(n) {
       showSlides(slideIndex += n);
@@ -267,36 +382,9 @@
       iframe.src = isrc;
       dots[slideIndex-1].className += " active";
     }
-    function chatBoxResize(){
-        let height = window.innerHeight;
-        const elem = document.getElementById("newmessage");
-        var p = $("#newmessage").offset().top;
-        height = (height-p)-86;
-        $("#newmessage").css("max-height", height+"px");
-        $("#newmessage").css("min-height", height+"px");
-        scrollToBottom("newmessage");
-    }
-    function gameCardResize(){
-        let height = window.innerHeight;
-        let perc = height*11/100;
-        const elem = document.getElementsByClassName("gameCard");
-        //for (var i = 0; i < elem.length; i++) {
-        //    elem[i].style.height = perc+"px";
-        //}
-    }
-
-    function resizes(){
-        gameCardResize();
-        chatBoxResize();
-    }
-
-    window.onresize = resizes;
-
-    function scrollToBottom (id) {
-        var div = document.getElementById(id);
-        div.scrollTop = div.scrollHeight - div.clientHeight;
-    }
-    // Live chat now lives in the React app (ClientApp/chat), mounted at #chat-root.
+    // Chat/game panel sizing is pure CSS flexbox now (see the <style> block
+    // above) - no more JS height measurement. Live chat lives in the React
+    // app at #chat-root, and it scrolls itself to the bottom on new messages.
 
     $(".login-button.login").on('click', function(event){
         loginModalShow();
