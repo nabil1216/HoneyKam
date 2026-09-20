@@ -1,3 +1,90 @@
 .slideshow-container .dot {
   cursor: pointer;
 }
+
+.slideshow-container {
+  position: relative;
+}
+
+.pop-out-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pop-out-btn:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.pop-out-placeholder {
+  width: 100%;
+  height: 100%;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #1C1421;
+  color: #fff;
+  border-radius: 10px;
+}
+
+.pop-out-return-btn {
+  border: none;
+  border-radius: 50px;
+  padding: 6px 16px;
+  background: #FFC000;
+  color: #1C1421;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pop-out-float {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: 320px;
+  z-index: 1030;
+  background: #1C1421;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.pop-out-float-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: #FFC000;
+  color: #1C1421;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pop-out-float-header button {
+  border: none;
+  background: none;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  color: #1C1421;
+}
+
+@media (max-width: 991px) {
+  .pop-out-float {
+    width: 220px;
+  }
+}
