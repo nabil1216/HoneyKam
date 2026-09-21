@@ -143,7 +143,7 @@ export default function App() {
           onClick={() => setShowEmoji((s) => !s)}
           title="Insert emoji"
         >
-          🙂
+          <i className="fas fa-smile" aria-hidden="true" />
         </button>
         <input
           ref={inputRef}
