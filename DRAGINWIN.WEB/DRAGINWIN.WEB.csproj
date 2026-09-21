@@ -47,6 +47,13 @@
     <Exec Command="npm run build" WorkingDirectory="ClientApp/payment" />
   </Target>
 
+  <Target Name="BuildSessionTimeout" BeforeTargets="Build"
+          Inputs="ClientApp/session-timeout/src/**;ClientApp/session-timeout/index.html;ClientApp/session-timeout/vite.config.js;ClientApp/session-timeout/package.json"
+          Outputs="wwwroot/session-timeout/main.js">
+    <Exec Command="npm install" WorkingDirectory="ClientApp/session-timeout" Condition="!Exists('ClientApp/session-timeout/node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="ClientApp/session-timeout" />
+  </Target>
+
   <ItemGroup>
     <PackageReference Include="AutoMapper" Version="11.0.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.6" />

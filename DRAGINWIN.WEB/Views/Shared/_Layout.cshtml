@@ -36,6 +36,7 @@
     <link rel="stylesheet" href="@Url.Content("~/css/style.css")">
     <link rel="stylesheet" href="@Url.Content("~/css/responsive.css")">
     <link rel="stylesheet" href="@Url.Content("~/css/video.css")">
+    <link rel="stylesheet" href="~/session-timeout/main.css" asp-append-version="true">
 </head>
 <style>
     .profile-image{
@@ -472,5 +473,11 @@ letter-spacing: normal;">
             });
         </script>
         @await RenderSectionAsync("Scripts", required: false)
+
+        <!-- Session-timeout warning: React app, see ClientApp/session-timeout.
+             Mounted globally (not per-page) so it protects every page a
+             logged-in user might sit idle on. -->
+        <div id="session-timeout-root" data-logged-in="@(LoginCred != null ? "true" : "false")"></div>
+        <script type="module" src="~/session-timeout/main.js" asp-append-version="true"></script>
 </body>
 </html>
