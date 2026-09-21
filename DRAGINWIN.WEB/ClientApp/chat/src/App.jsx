@@ -80,7 +80,12 @@ export default function App() {
         {messages.map((m) => (
           <li key={m.chatId}>
             <a href={`/Profile/${encodeURIComponent(m.userName)}`}>
-              <img style={{ height: 30, width: 30, objectFit: 'contain' }} src={avatarUrl(m.userId)} alt="" />
+              <img
+                style={{ height: 30, width: 30, objectFit: 'contain' }}
+                src={avatarUrl(m.userId)}
+                alt=""
+                onError={(e) => { e.target.onerror = null; e.target.src = '/img/logo/logo.png' }}
+              />
             </a>
             <p style={{ margin: 0, padding: 0, fontSize: 12 }}>
               <span className="badge" style={{ fontSize: 13, color: AVATAR_COLORS[m.userId % AVATAR_COLORS.length] }}>

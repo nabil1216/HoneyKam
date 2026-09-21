@@ -180,7 +180,7 @@ margin-right: 0;">
                                                 <div class="header-user-login">
                                                 @if (LoginCred!=null)
                                                 {
-                                                    <a href="#" class="login-button"><img class="profile-image" onclick='' src="@($"{baseUrl}/img/ProfileImage/{LoginCred.UserId}.jpg")" alt=''>
+                                                    <a href="#" class="login-button"><img class="profile-image" onclick='' src="@($"{baseUrl}/img/ProfileImage/{LoginCred.UserId}.jpg")" onerror="this.onerror=null;this.src='/img/logo/logo.png'" alt=''>
                                                         <span class="profile-button" onclick='window.location.replace("/Account/Logout");'>Logout</span>
                                                         </a>
                                                 }
