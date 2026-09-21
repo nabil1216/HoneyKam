@@ -173,7 +173,10 @@ border-radius: 12px;">
                                             <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Profile"? "active":"" )"><a href="/Profile">Profile</a></li>
                                         }
                                         <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Advertise"? "active":"" )"><a href="/Advertise">Advertise</a></li>
-                                        <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Dashboard"? "active":"" )"><a target="_blank" href="/Admin/Dashboard/Dashboard">Admin</a></li>
+                                        @if (LoginCred != null && LoginCred.Role == 1)
+                                        {
+                                            <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Dashboard"? "active":"" )"><a target="_blank" href="/Admin/Dashboard/Dashboard">Admin</a></li>
+                                        }
                                         <li class="drop-menu @(ViewContext.RouteData.Values["Action"].ToString() == "Instructions"? "active":"" )"><a href="/Account/Instructions">Instructions</a></li>
                                         <li class="drop-menu @(ViewContext.RouteData.Values["Action"].ToString() == "Help"? "active":"" )"><a href="/Account/Help">Help</a></li>
                                     </ul>

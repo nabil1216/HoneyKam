@@ -40,15 +40,32 @@ namespace DRAGINWIN.WEB.Controllers
 
         public JsonResult GetVideoSlides()
         {
-            var videos = _videoManager.GetAll()
+            var curated = _videoManager.GetAll()
                 .Where(x => x.PrivacyStatus == 0)
                 .OrderBy(x => x.AdminRank)
-                .Take(6)
                 .Where(p => p.Status == 0 || p.Link != "Admin")
-                .Select(p => new { status = p.Status, link = p.Link })
                 .ToList();
 
-            return Json(new { slides = videos });
+            // A logged-in user's own Primary channel (set from /Profile/Videos)
+            // is guaranteed a slot even if it was never admin-ranked - without
+            // this, AdminRank only ever gets assigned when an admin visits the
+            // dashboard, so a self-service channel add/Primary toggle had no
+            // way to ever actually show up here.
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            var ownPrimary = sessionUser != null
+                ? _videoManager.GetFirstOrDefault(x => x.UserId == sessionUser.UserId && x.PrimaryStatus == 1)
+                : null;
+
+            var slides = new List<Videos>();
+            if (ownPrimary != null)
+            {
+                slides.Add(ownPrimary);
+            }
+            slides.AddRange(curated.Where(v => ownPrimary == null || v.Id != ownPrimary.Id));
+
+            var result = slides.Take(6).Select(p => new { status = p.Status, link = p.Link }).ToList();
+
+            return Json(new { slides = result });
         }
 
         private object ShapeAdCard(Advertisement ad, int? index = null)
