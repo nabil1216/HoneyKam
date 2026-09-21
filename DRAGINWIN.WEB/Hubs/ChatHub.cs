@@ -1,7 +1,6 @@
-﻿using DRAGINWIN.ENTITIES;
+using DRAGINWIN.ENTITIES;
 using DRAGINWIN.MANAGERS;
 using DRAGINWIN.WEB;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.SignalR;
 using System;
 using System.Threading.Tasks;
@@ -19,11 +18,16 @@ namespace DRAGINWIN.WEB.Hubs
 
         // The userId the client used to pass here was trusted with no
         // verification at all - anyone could attribute a message to any
-        // other user just by sending a different id (also explains a real
-        // bug report: a stale client-side userId after switching accounts
-        // without a hard refresh made messages show up under the wrong
-        // name). Identity now comes from the connection's own session,
-        // never from client input.
+        // other user just by sending a different id. Identity now comes
+        // from the connection's own session, never from client input.
+        //
+        // Context.GetHttpContext().Session is captured once at this
+        // connection's WebSocket handshake and won't reflect a login that
+        // happens later on the same browser without this specific
+        // connection being torn down and reopened - a normal login already
+        // does that (clickLoginButton() calls location.reload()), and the
+        // client also forces a fresh reconnect on tab refocus (see
+        // App.jsx) to cover a tab left open from an earlier session.
         public async Task SendMessage(string message)
         {
             var user = Context.GetHttpContext()?.Session.GetLoginUser();

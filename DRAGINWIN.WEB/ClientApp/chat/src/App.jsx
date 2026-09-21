@@ -34,31 +34,56 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    fetch('/Home/GetAllChatSubmit')
-      .then((r) => r.json())
-      .then((data) => {
-        setMessages(data.messages || [])
-        setLoggedIn(!!data.loggedIn)
-      })
-      .catch(() => {})
-  }, [])
-
-  useEffect(() => {
     scrollToBottom()
   }, [messages, scrollToBottom])
 
+  // A SignalR connection's identity is resolved once, server-side, at its
+  // original handshake - it won't notice a login that happens later on the
+  // same browser without this connection being torn down and reopened. A
+  // normal login already reloads the page (which does that), but a tab
+  // left open from an earlier session and switched back to later would
+  // stay stale otherwise. Rebuilding the connection (and re-fetching
+  // loggedIn/messages) on mount and every time the tab regains focus
+  // closes that gap without needing to touch session internals server-side.
   useEffect(() => {
-    const connection = new signalR.HubConnectionBuilder().withUrl('/chatHub').build()
-    connectionRef.current = connection
+    let cancelled = false
 
-    connection.on('ReceiveMessage', (msgUserId, userName, message) => {
-      setMessages((prev) => [...prev, { chatId: `live-${Date.now()}`, userId: Number(msgUserId), userName, message }])
-    })
+    function connect() {
+      fetch('/Home/GetAllChatSubmit')
+        .then((r) => r.json())
+        .then((data) => {
+          if (cancelled) return
+          setMessages(data.messages || [])
+          setLoggedIn(!!data.loggedIn)
+        })
+        .catch(() => {})
 
-    connection.start().catch((err) => console.error(err))
+      if (connectionRef.current) {
+        connectionRef.current.stop()
+      }
+      const connection = new signalR.HubConnectionBuilder().withUrl('/chatHub').build()
+      connectionRef.current = connection
+
+      connection.on('ReceiveMessage', (msgUserId, userName, message) => {
+        setMessages((prev) => [...prev, { chatId: `live-${Date.now()}`, userId: Number(msgUserId), userName, message }])
+      })
+
+      connection.start().catch((err) => console.error(err))
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === 'visible') {
+        connect()
+      }
+    }
+
+    connect()
+    document.addEventListener('visibilitychange', handleVisibilityChange)
 
     return () => {
-      connection.stop()
+      cancelled = true
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      connectionRef.current?.stop()
     }
   }, [])
 
