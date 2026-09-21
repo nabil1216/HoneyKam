@@ -360,7 +360,13 @@ img {
     box-shadow: 2px 3px 4px #E4A101;
 }
 
-.modal, .modal-backdrop {
+/* Scoped to the home page only - this is a deliberate hack for its
+   overflow:hidden layout (paired with the loginModalShow() JS in
+   _Layout.cshtml that relocates the backdrop into .gameChoosePanel).
+   Un-scoped, this !important broke every modal on every other page
+   (found while building the Profile edit modal - it rendered off
+   the top of the viewport with the backdrop failing to cover the page). */
+body.home-page .modal, body.home-page .modal-backdrop {
     position: absolute !important;
     border-radius: 15px
 }

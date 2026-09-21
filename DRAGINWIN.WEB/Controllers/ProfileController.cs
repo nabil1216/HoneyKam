@@ -7,6 +7,7 @@ using DRAGINWIN.WEB.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using SixLabors.ImageSharp.Processing;
@@ -127,6 +128,38 @@ namespace DRAGINWIN.WEB.Controllers
 
                 image.Save(path, new JpegEncoder());
             }
+
+            return Redirect("/Profile");
+        }
+
+        // UserName is intentionally not accepted here - Nico's notes flagged
+        // "if name changed, what happens to address/domain" as an open
+        // question, and Profile/{username} routes off it, so it stays static.
+        [HttpPost("UpdateProfile")]
+        [LoginRequired]
+        public IActionResult UpdateProfile(string dob, string email, string gender, string firstName, string lastname,
+            string number, string street, string ext, string city, string zip)
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            var user = _userManager.GetUserById(sessionUser.UserId);
+            if (user == null)
+            {
+                return Redirect("/Profile");
+            }
+
+            user.DOB = dob;
+            user.Email = email;
+            user.Gender = gender;
+            user.FirstName = firstName;
+            user.Lastname = lastname;
+            user.Number = number;
+            user.Street = street;
+            user.Ext = ext;
+            user.City = city;
+            user.Zip = zip;
+            _userManager.Update(user);
+
+            HttpContext.Session.SetString("LoginCred", JsonConvert.SerializeObject(user));
 
             return Redirect("/Profile");
         }
