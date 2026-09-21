@@ -95,6 +95,56 @@
         </div>
     }
 
+    @if (ViewBag.ItemsWon != null)
+    {
+        <h5>Item Won</h5>
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered mb-0">
+                <thead>
+                    <tr style="background:#1C1421;color:#fff">
+                        <th style="width:60px">Sl#</th>
+                        <th>Item</th>
+                        <th style="width:160px">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ int sl = 0; }
+                    @foreach (var w in ViewBag.ItemsWon)
+                    {
+                        sl++;
+                        <tr>
+                            <td>@sl</td>
+                            <td>
+                                @if (w.Item != null)
+                                {
+                                    <span>@w.Item.Title</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">(item unavailable)</span>
+                                }
+                            </td>
+                            <td>
+                                <select class="form-control form-control-sm gift-status-select" data-play-id="@w.PlayId">
+                                    <option value="Unclaimed" selected="@(w.GiftStatus == GiftStatus.Unclaimed)">Unclaimed</option>
+                                    <option value="Claimed" selected="@(w.GiftStatus == GiftStatus.Claimed)">Claimed</option>
+                                    <option value="Used" selected="@(w.GiftStatus == GiftStatus.Used)">Used</option>
+                                    <option value="Barter" selected="@(w.GiftStatus == GiftStatus.Barter)">Barter</option>
+                                </select>
+                            </td>
+                        </tr>
+                    }
+                    @if (sl == 0)
+                    {
+                        <tr>
+                            <td colspan="3" class="text-muted text-center">No prizes won yet.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
     <h5>Channels</h5>
     <div class="row">
         @foreach (var v in ViewBag.Video)
@@ -120,3 +170,13 @@
         }
     </div>
 </div>
+
+@section Scripts
+{
+    <script>
+        $(".gift-status-select").on("change", function () {
+            var $select = $(this);
+            $.post("/Profile/UpdateGiftStatus", { playId: $select.data("play-id"), status: $select.val() });
+        });
+    </script>
+}

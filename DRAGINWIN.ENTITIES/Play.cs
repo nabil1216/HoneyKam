@@ -11,7 +11,7 @@ namespace DRAGINWIN.ENTITIES
         public int PlayId { get; set; }
 
         public int UserId { get; set; }
-        public int GiftStatus { get; set; }
+        public GiftStatus GiftStatus { get; set; }
 
         public string Status { get; set; }
 

@@ -197,7 +197,7 @@ namespace DRAGINWIN.WEB.Controllers
                 Status = "Loose",
                 CreateDate = DateTime.Now,
                 UserId = sessionUser.UserId,
-                GiftStatus = 1
+                GiftStatus = ENTITIES.GiftStatus.Unclaimed
             };
 
             object awarded = null;
@@ -229,20 +229,6 @@ namespace DRAGINWIN.WEB.Controllers
             _playManager.Add(play);
 
             return Json(new { status = play.Status, prizeAmount = play.PrizeAmount, awarded });
-        }
-
-        public JsonResult UpdatePlayGiftchannels(int CId, int status)
-        {
-            var play = _playManager.GetFirstOrDefault(x => x.PlayId == CId);
-            if (play == null)
-            {
-                return Json(0);
-            }
-
-            play.GiftStatus = status + 1;
-            _playManager.Update(play);
-
-            return Json(1);
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

@@ -65,12 +65,45 @@ namespace DRAGINWIN.WEB.Controllers
                 .OrderBy(x => x.Rank)
                 .ToList();
 
+            var ads = _advertisementManager.GetAll().ToList();
+            var wins = _playManager.GetAll()
+                .Where(x => x.UserId == target.UserId && x.Status == "Win")
+                .OrderByDescending(x => x.CreateDate)
+                .ToList();
+
             ViewBag.IsOwnProfile = isOwnProfile;
             ViewBag.Video = videos;
-            ViewBag.Ads = _advertisementManager.GetAll().Where(x => x.UserId == target.UserId).ToList();
-            ViewBag.Wins = _playManager.GetAll().Count(x => x.UserId == target.UserId && x.Status == "Win");
+            ViewBag.Ads = ads.Where(x => x.UserId == target.UserId).ToList();
+            ViewBag.Wins = wins.Count;
+            // Item Won table - only shown on your own profile, matches the
+            // doc's mockup and the same privacy stance as UploadFiles/Edit.
+            ViewBag.ItemsWon = isOwnProfile
+                ? wins.Select(p => new
+                {
+                    p.PlayId,
+                    p.GiftStatus,
+                    Item = ads.FirstOrDefault(a => a.Id == p.AwardedAdvertisementId),
+                }).ToList()
+                : null;
 
             return View(target);
+        }
+
+        [HttpPost("UpdateGiftStatus")]
+        [LoginRequired]
+        public JsonResult UpdateGiftStatus(int playId, GiftStatus status)
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            var play = _playManager.GetFirstOrDefault(x => x.PlayId == playId && x.UserId == sessionUser.UserId);
+            if (play == null)
+            {
+                return Json(false);
+            }
+
+            play.GiftStatus = status;
+            _playManager.Update(play);
+
+            return Json(true);
         }
 
         [HttpGet("PlayList")]
