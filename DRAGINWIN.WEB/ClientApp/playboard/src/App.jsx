@@ -7,6 +7,24 @@ const TRAY_SIZE = 5
 // zero (basically off)" note.
 const ROTATE_INTERVAL_MS = 4000
 
+// Nico's Advertisement spec: the designated website is shown two ways -
+// "casio.com" (root domain, no www) in the detail box, and just "casio"
+// (root domain minus its TLD, lowercased) as the branding name under each
+// grid card.
+function domainRoot(url) {
+  if (!url) return ''
+  try {
+    const withScheme = /^https?:\/\//i.test(url) ? url : `https://${url}`
+    return new URL(withScheme).hostname.replace(/^www\./i, '')
+  } catch {
+    return url
+  }
+}
+
+function brandName(url) {
+  return domainRoot(url).replace(/\.[a-z]+$/i, '').toLowerCase()
+}
+
 function openLoginModal() {
   if (typeof window.loginModalShow === 'function') {
     window.loginModalShow()
@@ -160,7 +178,20 @@ export default function App() {
                 {loggedIn && <i className="fas fa-info-circle pb-info-icon" onClick={(e) => { e.stopPropagation(); setDetailCard(card) }} />}
                 {isPicked && <div className="pb-picked-badge">✓</div>}
               </div>
-              <div className="pb-title" title={card.title}>{card.title}</div>
+              {card.productLink ? (
+                <a
+                  className="pb-title"
+                  href={card.productLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={card.title}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {brandName(card.productLink)}
+                </a>
+              ) : (
+                <div className="pb-title" title={card.title}>{card.title}</div>
+              )}
             </div>
           )
         })}
@@ -236,7 +267,7 @@ export default function App() {
                 <img src={detailCard.imageUrl} alt={detailCard.title} />
                 {detailCard.productLink && (
                   <a href={detailCard.productLink} target="_blank" rel="noreferrer" className="pb-product-link">
-                    {detailCard.productLink}
+                    {domainRoot(detailCard.productLink)}
                   </a>
                 )}
               </div>
@@ -255,8 +286,14 @@ export default function App() {
             </div>
             <p className="pb-modal-info">
               {detailCard.productInfo}
-              <br />
-              {detailCard.fullSpecification}
+              {detailCard.fullSpecification && (
+                <>
+                  {' '}
+                  <a href={`/Blog/ProductTitle/${detailCard.id}`} target="_blank" rel="noreferrer" className="pb-full-specs-link">
+                    Full Specs
+                  </a>
+                </>
+              )}
             </p>
             <div className="pb-modal-actions">
               <button className="pb-btn-success" onClick={handleFeelingLucky}>Feeling Lucky</button>
