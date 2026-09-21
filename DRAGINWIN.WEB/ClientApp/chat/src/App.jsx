@@ -22,7 +22,6 @@ function avatarUrl(userId) {
 export default function App() {
   const [messages, setMessages] = useState([])
   const [loggedIn, setLoggedIn] = useState(false)
-  const [userId, setUserId] = useState(null)
   const [text, setText] = useState('')
   const [showEmoji, setShowEmoji] = useState(false)
   const listRef = useRef(null)
@@ -40,7 +39,6 @@ export default function App() {
       .then((data) => {
         setMessages(data.messages || [])
         setLoggedIn(!!data.loggedIn)
-        setUserId(data.userId ?? null)
       })
       .catch(() => {})
   }, [])
@@ -71,7 +69,7 @@ export default function App() {
     }
     const trimmed = text.trim()
     if (!trimmed || !connectionRef.current) return
-    connectionRef.current.invoke('SendMessage', String(userId), trimmed).catch((err) => console.error(err))
+    connectionRef.current.invoke('SendMessage', trimmed).catch((err) => console.error(err))
     setText('')
   }
 
