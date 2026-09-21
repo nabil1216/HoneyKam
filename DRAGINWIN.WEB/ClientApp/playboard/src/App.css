@@ -225,6 +225,64 @@ a.pb-title {
   padding: 12px;
 }
 
+.pb-keep-playing-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1040;
+  padding: 12px;
+}
+
+.pb-keep-playing {
+  text-align: center;
+}
+
+.pb-keep-playing h4 {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: #fff;
+  letter-spacing: 1px;
+}
+
+.pb-keep-playing p {
+  margin: 0 0 4px;
+  color: #ddd;
+  font-size: 14px;
+}
+
+.pb-keep-playing-label {
+  margin-bottom: 16px !important;
+}
+
+.pb-keep-playing-ring {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: conic-gradient(#2EACFF calc(var(--pct) * 360deg), rgba(255, 255, 255, 0.15) 0deg);
+  transition: background 1s linear;
+}
+
+.pb-keep-playing-ring span {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #1C1421;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+}
+
 .pb-modal {
   background: #fff;
   border-radius: 25px;

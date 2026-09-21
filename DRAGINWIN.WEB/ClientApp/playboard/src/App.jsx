@@ -6,6 +6,10 @@ const TRAY_SIZE = 5
 // within Entire Row"). Set to 0 to disable, per his "can test also set to
 // zero (basically off)" note.
 const ROTATE_INTERVAL_MS = 4000
+// "KEEP PLAYING!" loss screen (Doc #2 pg 2): auto-counts down to the next
+// round instead of requiring a manual click. No exact duration was given,
+// this is a placeholder.
+const KEEP_PLAYING_SECONDS = 5
 
 // Nico's Advertisement spec: the designated website is shown two ways -
 // "casio.com" (root domain, no www) in the detail box, and just "casio"
@@ -46,6 +50,7 @@ export default function App() {
   const [dragIndex, setDragIndex] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState(null) // { status: 'Win' | 'Loose' } | null
+  const [keepPlayingSeconds, setKeepPlayingSeconds] = useState(null) // null = not showing
 
   const loadBoard = useCallback(() => {
     setLoading(true)
@@ -140,6 +145,9 @@ export default function App() {
       }
       const data = await res.json()
       setResult(data)
+      if (data.status !== 'Win') {
+        setKeepPlayingSeconds(KEEP_PLAYING_SECONDS)
+      }
     } catch {
       setResult({ status: 'Error' })
     } finally {
@@ -148,10 +156,28 @@ export default function App() {
   }
 
   function playAgain() {
+    setKeepPlayingSeconds(null)
     setPicked([])
     setResult(null)
     loadBoard()
   }
+
+  // Auto-continue countdown for the loss screen - ticks once a second,
+  // resets the tray early at "2" (Nico's note: "Reset the bottom boxes at
+  // '2'"), and starts the next round itself at 0 instead of waiting on a click.
+  useEffect(() => {
+    if (keepPlayingSeconds === null) return undefined
+    if (keepPlayingSeconds <= 0) {
+      playAgain()
+      return undefined
+    }
+    if (keepPlayingSeconds === 2) {
+      setPicked([])
+    }
+    const id = setTimeout(() => setKeepPlayingSeconds((s) => (s == null ? s : s - 1)), 1000)
+    return () => clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keepPlayingSeconds])
 
   if (loading) {
     return <div className="pb-loading">Loading prizes…</div>
@@ -237,9 +263,9 @@ export default function App() {
         )}
       </div>
 
-      {result && (
-        <div className={`pb-result pb-result-${result.status === 'Win' ? 'win' : 'lose'}`}>
-          {result.status === 'Win' && result.awarded ? (
+      {result && result.status === 'Win' && (
+        <div className="pb-result pb-result-win">
+          {result.awarded ? (
             <div className="pb-win-award">
               <img src={result.awarded.imageUrl} alt={result.awarded.title} />
               <div>
@@ -252,6 +278,19 @@ export default function App() {
             <>Not this time — better luck next round.</>
           )}
           <button className="pb-play-again" onClick={playAgain}>Play again</button>
+        </div>
+      )}
+
+      {keepPlayingSeconds !== null && (
+        <div className="pb-keep-playing-backdrop">
+          <div className="pb-keep-playing">
+            <h4>KEEP PLAYING!</h4>
+            <p>No winners that time.</p>
+            <p className="pb-keep-playing-label">Starting the next game in:</p>
+            <div className="pb-keep-playing-ring" style={{ '--pct': keepPlayingSeconds / KEEP_PLAYING_SECONDS }}>
+              <span>{keepPlayingSeconds}</span>
+            </div>
+          </div>
         </div>
       )}
 
