@@ -170,50 +170,6 @@ a.pb-title {
   text-align: center;
 }
 
-.pb-result {
-  margin-top: 8px;
-  padding: 10px;
-  border-radius: 8px;
-  text-align: center;
-  font-weight: 600;
-}
-
-.pb-result-win {
-  background: #d4edda;
-  color: #155724;
-}
-
-.pb-result-lose {
-  background: #f1f1f1;
-  color: #444;
-}
-
-.pb-win-award {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-}
-
-.pb-win-award img {
-  width: 48px;
-  height: 48px;
-  object-fit: cover;
-  border-radius: 6px;
-  flex-shrink: 0;
-}
-
-.pb-play-again {
-  display: block;
-  margin: 8px auto 0;
-  border: none;
-  border-radius: 50px;
-  padding: 6px 18px;
-  background: #1C1421;
-  color: #fff;
-  cursor: pointer;
-}
-
 .pb-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -281,6 +237,102 @@ a.pb-title {
   font-size: 28px;
   font-weight: 700;
   color: #fff;
+}
+
+.pb-congrats-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1040;
+  padding: 12px;
+}
+
+.pb-congrats {
+  text-align: center;
+  max-width: 320px;
+  width: 100%;
+}
+
+.pb-congrats h4 {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 4px;
+  color: #fff;
+  letter-spacing: 1px;
+}
+
+.pb-congrats-medal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 12px;
+}
+
+.pb-congrats-medal i {
+  font-size: 34px;
+  color: #FFC000;
+}
+
+.pb-congrats-medal span {
+  font-size: 13px;
+  color: #ddd;
+}
+
+.pb-congrats-prize-link {
+  display: block;
+}
+
+.pb-congrats-prize-img {
+  width: 130px;
+  height: 130px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 14px;
+  padding: 10px;
+  margin: 0 auto;
+}
+
+.pb-congrats-prize-name {
+  color: #fff;
+  font-weight: 600;
+  margin: 10px 0 16px;
+}
+
+.pb-congrats-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.pb-congrats-btn {
+  border: none;
+  border-radius: 50px;
+  padding: 8px 20px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.pb-congrats-btn-claim {
+  background: #FFC000;
+  color: #1C1421;
+}
+
+.pb-congrats-btn-keep {
+  background: #2EACFF;
+  color: #fff;
+}
+
+.pb-congrats-note {
+  color: #bbb;
+  font-size: 11px;
+  margin: 14px 0 0;
 }
 
 .pb-modal {

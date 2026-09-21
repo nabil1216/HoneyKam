@@ -263,21 +263,30 @@ export default function App() {
         )}
       </div>
 
-      {result && result.status === 'Win' && (
-        <div className="pb-result pb-result-win">
-          {result.awarded ? (
-            <div className="pb-win-award">
-              <img src={result.awarded.imageUrl} alt={result.awarded.title} />
-              <div>
-                🎉 You won the <strong>{result.awarded.title}</strong>!
-                <br />
-                (${Number(result.prizeAmount).toFixed(2)} prize tier)
-              </div>
+      {result && result.status === 'Win' && result.awarded && (
+        <div className="pb-congrats-backdrop">
+          <div className="pb-congrats">
+            <h4>CONGRATULATIONS!</h4>
+            <div className="pb-congrats-medal">
+              <i className="fas fa-medal" />
+              <span>Keep Playing!</span>
             </div>
-          ) : (
-            <>Not this time — better luck next round.</>
-          )}
-          <button className="pb-play-again" onClick={playAgain}>Play again</button>
+            <a
+              href={`/Blog/ProductTitle/${result.awarded.id}`}
+              target="_blank"
+              rel="noreferrer"
+              className="pb-congrats-prize-link"
+              title="View this product's info page"
+            >
+              <img src={result.awarded.imageUrl} alt={result.awarded.title} className="pb-congrats-prize-img" />
+            </a>
+            <p className="pb-congrats-prize-name">{result.awarded.title}</p>
+            <div className="pb-congrats-actions">
+              <a href="/Profile" target="_blank" rel="noreferrer" className="pb-congrats-btn pb-congrats-btn-claim">Claim Prize</a>
+              <button type="button" className="pb-congrats-btn pb-congrats-btn-keep" onClick={playAgain}>Keep Playing!</button>
+            </div>
+            <p className="pb-congrats-note">*Product won stored until claimed by you.</p>
+          </div>
         </div>
       )}
 
