@@ -1,7 +1,16 @@
-﻿@model DRAGINWIN.WEB.Models.AdvertisementVM
+﻿@using DRAGINWIN.ENTITIES
+@using Microsoft.AspNetCore.Http
+@using Newtonsoft.Json
+@model DRAGINWIN.WEB.Models.AdvertisementVM
 
 @{
         ViewData["Title"] = "Advertise Page";
+        User LoginCred = null;
+        var getSession = ViewContext.HttpContext.Session.GetString("LoginCred");
+        if (getSession != null)
+        {
+            LoginCred = JsonConvert.DeserializeObject<User>(getSession);
+        }
 }
 <div class="container-fluid pt-2">
         <div class="text-center">
@@ -14,6 +23,15 @@
                     var alertClass = ViewBag.AlertCategory == "success" ? "alert-success" : ViewBag.AlertCategory == "warning" ? "alert-warning" : "alert-danger";
                     <div class="alert @alertClass" role="alert">@ViewBag.AlertMessage</div>
                 }
+                @if (LoginCred == null)
+                {
+                    <div class="card-body">
+                        <p>Please login to create an advertisement.</p>
+                        <a href="#" class="badge-pill btn-warning login-button login">Login to Continue</a>
+                    </div>
+                }
+                else
+                {
                 <form enctype="multipart/form-data" method="post" action="/Advertise">
                 <img id="image_upload_preview" style="height:80px;display:none" src="" alt="Product Image.." />
 
@@ -98,6 +116,7 @@
                     </div>
                 </div>
                  </form>
+                }
 
             </div>
         </div>

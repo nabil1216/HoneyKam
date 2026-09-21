@@ -31,6 +31,7 @@ namespace DRAGINWIN.WEB.Controllers
             _webHostEnvironment = webHostEnvironment;
             _advertisementManager = advertisementManager;
         }
+        [LoginRequired]
         [HttpPost]
         public IActionResult Index(AdvertisementVM model)
         {
