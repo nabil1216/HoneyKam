@@ -119,6 +119,7 @@ img {
 
 .comments ul {
     padding-left: 0;
+    padding-bottom: 10px;
     list-style: none;
 }
 
@@ -240,9 +241,10 @@ img {
 
 .scroll {
     overflow-y: scroll;
+    scrollbar-gutter: stable;
     line-height: 0px;
     scrollbar-width: thin;
-    scrollbar-color: #FFC000 #1E1623;
+    scrollbar-color: #9C96A3 #1E1623;
     word-break: break-all;
     word-wrap: break-word;
     white-space: normal;
@@ -254,10 +256,12 @@ img {
 
     .scroll::-webkit-scrollbar-track {
         background: #1E1623;
+        border-radius: 10px;
     }
 
     .scroll::-webkit-scrollbar-thumb {
-        background: #FFC000;
+        background: #9C96A3;
+        border-radius: 10px;
     }
     .scroll::scrollbar {
         width: 7px;
@@ -268,7 +272,7 @@ img {
     }
 
     .scroll::scrollbar-thumb {
-        background: #FFC000;
+        background: #9C96A3;
     }
 
 @media screen and (max-width: 768px) {
