@@ -40,6 +40,13 @@
     <Exec Command="npm run build" WorkingDirectory="ClientApp/video" />
   </Target>
 
+  <Target Name="BuildPayment" BeforeTargets="Build"
+          Inputs="ClientApp/payment/src/**;ClientApp/payment/index.html;ClientApp/payment/vite.config.js;ClientApp/payment/package.json"
+          Outputs="wwwroot/payment/main.js">
+    <Exec Command="npm install" WorkingDirectory="ClientApp/payment" Condition="!Exists('ClientApp/payment/node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="ClientApp/payment" />
+  </Target>
+
   <ItemGroup>
     <PackageReference Include="AutoMapper" Version="11.0.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.6" />

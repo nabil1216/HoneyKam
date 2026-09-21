@@ -78,6 +78,14 @@ namespace DRAGINWIN.WEB.Controllers
             return View();
         }
 
+        // Front-end only for now - no processor is wired up yet (see the
+        // "List Possible Processer(s)" doc, still an open decision).
+        [LoginRequired]
+        public IActionResult Payment()
+        {
+            return View();
+        }
+
         [LoginRequired]
         [HttpPost]
         public JsonResult DeleteAds(int id)

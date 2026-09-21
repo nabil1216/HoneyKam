@@ -18,6 +18,10 @@
                 <div class="card-header">
                     <h3 class="keep-playing">Advertise Here!</h3>
                 </div>
+                @if (LoginCred != null)
+                {
+                    <p class="text-right pr-3 mb-0"><a href="/Advertise/Payment">Payment (preview) &raquo;</a></p>
+                }
                 @if (ViewBag.AlertMessage != null)
                 {
                     var alertClass = ViewBag.AlertCategory == "success" ? "alert-success" : ViewBag.AlertCategory == "warning" ? "alert-warning" : "alert-danger";

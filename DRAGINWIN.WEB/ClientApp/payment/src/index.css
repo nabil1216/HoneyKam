@@ -1,0 +1,10 @@
+#payment-root {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+#payment-root *,
+#payment-root *::before,
+#payment-root *::after {
+  box-sizing: border-box;
+}

@@ -1,0 +1,19 @@
+@{
+    ViewData["Title"] = "Payment";
+}
+<link rel="stylesheet" href="~/payment/main.css" asp-append-version="true">
+<div class="container-fluid pt-2">
+    <div class="text-center">
+        <div class="card-header">
+            <h3 class="keep-playing">Payment</h3>
+        </div>
+    </div>
+    <div class="py-4">
+        <div id="payment-root"></div>
+    </div>
+</div>
+
+@section Scripts
+{
+    <script type="module" src="~/payment/main.js" asp-append-version="true"></script>
+}

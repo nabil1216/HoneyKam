@@ -1,0 +1,253 @@
+.pay-card {
+  max-width: 620px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+  padding: 20px;
+  font-family: 'Poppins', sans-serif;
+  color: #1C1421;
+}
+
+.pay-example-banner {
+  border: 1px solid #dc3545;
+  color: #dc3545;
+  background: #fff5f5;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.pay-section {
+  margin-bottom: 16px;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.pay-section-header {
+  background: #f4f4f4;
+  padding: 10px 16px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.pay-section-body {
+  padding: 14px 16px;
+}
+
+.pay-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.pay-field:last-child {
+  margin-bottom: 0;
+}
+
+.pay-field label {
+  flex: 0 0 140px;
+  font-weight: 600;
+  font-size: 13px;
+  margin: 0;
+}
+
+.pay-input,
+.pay-field select,
+.pay-field input {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #fff;
+  color: #1C1421;
+}
+
+.pay-input:focus,
+.pay-field select:focus,
+.pay-field input:focus {
+  outline: none;
+  border-color: #FFC000;
+  box-shadow: 0 0 0 2px rgba(255, 192, 0, 0.3);
+}
+
+.pay-input-invalid {
+  background: #ffd6d6 !important;
+  border-color: #dc3545 !important;
+}
+
+.pay-amount-row {
+  flex: 1 1 180px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pay-amount-row .pay-input {
+  flex: 1 1 auto;
+}
+
+.pay-currency {
+  font-weight: 600;
+  color: #666;
+}
+
+.pay-card-brands {
+  flex: 1 1 180px;
+  display: flex;
+  gap: 8px;
+}
+
+.pay-card-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 32px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 20px;
+  color: #888;
+}
+
+.pay-card-brand input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.pay-card-brand-selected {
+  border-color: #FFC000;
+  background: #FFF8E1;
+  color: #1C1421;
+}
+
+.pay-brand-hint {
+  flex-basis: 100%;
+  color: #dc3545;
+  font-size: 12px;
+  margin-left: 150px;
+}
+
+.pay-exp-row {
+  flex: 1 1 180px;
+  display: flex;
+  gap: 8px;
+}
+
+.pay-cvv-row {
+  flex: 1 1 180px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pay-cvv-hint {
+  color: #888;
+  cursor: help;
+}
+
+.pay-required-note {
+  color: #dc3545;
+  background: #fff0f0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.pay-submit-btn {
+  display: block;
+  width: 100%;
+  border: none;
+  border-radius: 50px;
+  padding: 12px;
+  background: #1C1421;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.pay-submit-btn:hover {
+  background: #322640;
+}
+
+.pay-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+  padding: 12px;
+}
+
+.pay-modal {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 360px;
+  width: 100%;
+  text-align: center;
+}
+
+.pay-modal p {
+  margin: 0 0 16px;
+  color: #1C1421;
+  font-weight: 600;
+}
+
+.pay-modal-ok {
+  border: none;
+  border-radius: 50px;
+  padding: 8px 28px;
+  background: #FFC000;
+  color: #1C1421;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pay-success {
+  text-align: center;
+  padding: 30px 10px;
+}
+
+.pay-success i {
+  font-size: 48px;
+  color: #28a745;
+  margin-bottom: 12px;
+}
+
+.pay-success h3 {
+  margin: 8px 0;
+  color: #1C1421;
+}
+
+.pay-success p {
+  color: #666;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 480px) {
+  .pay-field label {
+    flex-basis: 100%;
+  }
+
+  .pay-brand-hint {
+    margin-left: 0;
+  }
+}
