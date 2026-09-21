@@ -54,6 +54,13 @@
     <Exec Command="npm run build" WorkingDirectory="ClientApp/session-timeout" />
   </Target>
 
+  <Target Name="BuildChangePicture" BeforeTargets="Build"
+          Inputs="ClientApp/change-picture/src/**;ClientApp/change-picture/index.html;ClientApp/change-picture/vite.config.js;ClientApp/change-picture/package.json"
+          Outputs="wwwroot/change-picture/main.js">
+    <Exec Command="npm install" WorkingDirectory="ClientApp/change-picture" Condition="!Exists('ClientApp/change-picture/node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="ClientApp/change-picture" />
+  </Target>
+
   <ItemGroup>
     <PackageReference Include="AutoMapper" Version="11.0.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.6" />

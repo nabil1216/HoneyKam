@@ -4,6 +4,10 @@
     ViewData["Title"] = Model.UserName;
     bool isOwnProfile = ViewBag.IsOwnProfile;
 }
+@if (isOwnProfile)
+{
+    <link rel="stylesheet" href="~/change-picture/main.css" asp-append-version="true">
+}
 
 <div class="container-fluid" style="padding: 3%">
     <div class="d-flex align-items-center mb-4">
@@ -16,11 +20,8 @@
 
     @if (isOwnProfile)
     {
-        <div class="mb-4">
-            <form method="post" action="/Profile/UploadFiles" enctype="multipart/form-data" class="form-inline mb-2">
-                <input type="file" name="file" class="form-control-file mr-2" />
-                <button type="submit" class="btn btn-sm btn-secondary">Update Profile Picture</button>
-            </form>
+        <div class="mb-4 d-flex align-items-center flex-wrap" style="gap:8px; row-gap:8px">
+            <div id="change-picture-root" data-current-image="@Url.Content($"~/img/ProfileImage/{Model.UserId}.jpg")"></div>
             <a href="/Profile/Videos" class="btn btn-sm btn-primary">Add a Channel</a>
             <button type="button" class="btn btn-sm btn-outline-secondary" data-toggle="modal" data-target="#editProfileModal">Edit Profile</button>
         </div>
@@ -179,4 +180,8 @@
             $.post("/Profile/UpdateGiftStatus", { playId: $select.data("play-id"), status: $select.val() });
         });
     </script>
+    @if (isOwnProfile)
+    {
+        <script type="module" src="~/change-picture/main.js" asp-append-version="true"></script>
+    }
 }
