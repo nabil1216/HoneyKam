@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import * as signalR from '@microsoft/signalr'
+import './App.css'
 
 const AVATAR_COLORS = ['#2EFFAB', '#FF2EE3', '#2c0b85', '#bb7b1c', '#26e430', '#26e4da', '#801e46', '#dd0e61']
+const MAX_MESSAGE_LENGTH = 200
+const EMOJIS = ['😀', '😂', '😍', '😎', '🤔', '😢', '😡', '👍', '👎', '🎉', '🔥', '❤️', '💯', '🙌', '👏', '😮']
 
 function openLoginModal() {
   if (typeof window.loginModalShow === 'function') {
@@ -21,8 +24,10 @@ export default function App() {
   const [loggedIn, setLoggedIn] = useState(false)
   const [userId, setUserId] = useState(null)
   const [text, setText] = useState('')
+  const [showEmoji, setShowEmoji] = useState(false)
   const listRef = useRef(null)
   const connectionRef = useRef(null)
+  const inputRef = useRef(null)
 
   const scrollToBottom = useCallback(() => {
     const el = listRef.current
@@ -74,12 +79,41 @@ export default function App() {
     if (e.key === 'Enter') sendMessage()
   }
 
+  // Inserts at the caret instead of always appending to the end, so
+  // picking an emoji or an @mention mid-sentence lands where expected.
+  function insertAtCursor(snippet) {
+    const el = inputRef.current
+    const start = el?.selectionStart ?? text.length
+    const end = el?.selectionEnd ?? text.length
+    const next = (text.slice(0, start) + snippet + text.slice(end)).slice(0, MAX_MESSAGE_LENGTH)
+    setText(next)
+    requestAnimationFrame(() => {
+      if (!el) return
+      el.focus()
+      const pos = Math.min(start + snippet.length, next.length)
+      el.setSelectionRange(pos, pos)
+    })
+  }
+
+  function handleMentionClick(userName) {
+    if (!loggedIn) {
+      openLoginModal()
+      return
+    }
+    insertAtCursor(`@${userName} `)
+  }
+
+  function handleEmojiClick(emoji) {
+    insertAtCursor(emoji)
+    setShowEmoji(false)
+  }
+
   return (
     <div className="comments" id="allchat" style={{ marginTop: 15 }}>
       <ul className="scroll" id="newmessage" ref={listRef}>
         {messages.map((m) => (
           <li key={m.chatId}>
-            <a href={`/Profile/${encodeURIComponent(m.userName)}`}>
+            <a href={`/Profile/${encodeURIComponent(m.userName)}`} target="_blank" rel="noreferrer" title={`Open ${m.userName}'s channel`}>
               <img
                 style={{ height: 30, width: 30, objectFit: 'contain' }}
                 src={avatarUrl(m.userId)}
@@ -88,7 +122,12 @@ export default function App() {
               />
             </a>
             <p style={{ margin: 0, padding: 0, fontSize: 12 }}>
-              <span className="badge" style={{ fontSize: 13, color: AVATAR_COLORS[m.userId % AVATAR_COLORS.length] }}>
+              <span
+                className="badge chat-username"
+                style={{ fontSize: 13, color: AVATAR_COLORS[m.userId % AVATAR_COLORS.length] }}
+                onClick={() => handleMentionClick(m.userName)}
+                title={`Reply to ${m.userName}`}
+              >
                 {m.userName}
               </span>
               {m.message}
@@ -97,17 +136,37 @@ export default function App() {
         ))}
       </ul>
       <div className="massege-area" style={{ paddingBottom: 7, marginTop: 7 }}>
+        <span className="typing-flag">(slow mode is on)</span>
+        <button
+          type="button"
+          className="emoji-btn"
+          onClick={() => setShowEmoji((s) => !s)}
+          title="Insert emoji"
+        >
+          🙂
+        </button>
         <input
+          ref={inputRef}
           type="text"
-          placeholder="Enter message"
-          className="massege-input"
+          placeholder="Say something"
+          className="massege-input chat-input-with-emoji"
           value={text}
+          maxLength={MAX_MESSAGE_LENGTH}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyDown}
         />
+        <span className="chat-char-count">{text.length}/{MAX_MESSAGE_LENGTH}</span>
         <button className="send-btn" type="button" onClick={sendMessage}>
-          Send
+          <i className="fas fa-paper-plane" aria-hidden="true" />
+          <span className="send-btn-label">Send</span>
         </button>
+        {showEmoji && (
+          <div className="emoji-picker">
+            {EMOJIS.map((e) => (
+              <button key={e} type="button" onClick={() => handleEmojiClick(e)}>{e}</button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   )
