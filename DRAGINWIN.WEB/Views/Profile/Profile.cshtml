@@ -8,13 +8,32 @@
 {
     <link rel="stylesheet" href="~/change-picture/main.css" asp-append-version="true">
 }
+<style>
+    /* Site-wide h1-h6{color:#fff} (style.css) makes every heading on this
+       page invisible against its white background - hit this same trap
+       several times already this session (ad modal title, congrats
+       screen). Scope the fix to this page's headings. */
+    .profile-page-body h1, .profile-page-body h2, .profile-page-body h3,
+    .profile-page-body h4, .profile-page-body h5, .profile-page-body h6 {
+        color: #1C1421;
+    }
+</style>
 
-<div class="container-fluid" style="padding: 3%">
+<div class="container-fluid profile-page-body" style="padding: 3%">
     <div class="d-flex align-items-center mb-4">
         <img src="~/img/ProfileImage/@(Model.UserId).jpg" onerror="this.src='/img/logo/logo.png'" class="rounded-circle" style="width:80px;height:80px;object-fit:cover;margin-right:20px" alt="">
         <div>
             <h3 class="mb-0">@Model.UserName</h3>
             <p class="text-muted mb-0">Wins: @ViewBag.Wins</p>
+            <div class="header-social">
+                <ul class="list-unstyled d-flex mb-0" style="gap:10px">
+                    <li><a href="#"><i class="fab fa-facebook-f" style="color: #FFC000"></i></a></li>
+                    <li><a href="#"><i class="fab fa-instagram" style="color: #FFC000"></i></a></li>
+                    <li><a href="#"><i class="fab fa-twitter" style="color: #FFC000"></i></a></li>
+                    <li><a href="#"><i class="fab fa-youtube" style="color: #FFC000"></i></a></li>
+                    <li><a href="#"><i class="fab fa-twitch" style="color: #FFC000"></i></a></li>
+                </ul>
+            </div>
         </div>
     </div>
 
@@ -159,16 +178,37 @@
         }
     </div>
 
-    <h5 class="mt-4">Advertisements</h5>
-    <div class="row">
-        @foreach (var a in ViewBag.Ads)
-        {
-            <div class="col-md-4 mb-3">
-                <div class="card p-2">
-                    <div>@a.Title</div>
-                </div>
-            </div>
-        }
+    <h5 class="mt-4">Advertisement List</h5>
+    <div class="table-responsive mb-4">
+        <table class="table table-bordered mb-0">
+            <thead>
+                <tr style="background:#1C1421;color:#fff">
+                    <th style="width:60px">Sl#</th>
+                    <th>Title</th>
+                    <th style="width:100px">Price</th>
+                    <th style="width:100px">Link</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int adSl = 0; }
+                @foreach (var a in ViewBag.Ads)
+                {
+                    adSl++;
+                    <tr>
+                        <td>@adSl</td>
+                        <td>@a.Title</td>
+                        <td>$@a.Price.ToString("0.00")</td>
+                        <td><a href="/Blog/ProductTitle/@a.Id" target="_blank" rel="noreferrer">View</a></td>
+                    </tr>
+                }
+                @if (adSl == 0)
+                {
+                    <tr>
+                        <td colspan="4" class="text-muted text-center">No advertisements yet.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
 </div>
 
