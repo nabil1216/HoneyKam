@@ -119,26 +119,9 @@ namespace DRAGINWIN.WEB.Controllers
         [LoginRequired]
         public IActionResult Videos()
         {
-            return View(new VideosModel());
-        }
-
-        [HttpPost("Videos")]
-        [LoginRequired]
-        [ValidateAntiForgeryToken]
-        public IActionResult Videos(VideosModel model)
-        {
             var sessionUser = HttpContext.Session.GetLoginUser();
-            var rank = _videoManager.GetAll().Count(x => x.UserId == sessionUser.UserId);
-
-            _videoManager.Add(new Videos
-            {
-                Link = model.Link,
-                UserId = sessionUser.UserId,
-                Rank = rank,
-                PrivacyStatus = 0
-            });
-
-            return Redirect("/Profile");
+            ViewBag.Username = sessionUser.UserName;
+            return View();
         }
 
         [HttpPost("UploadFiles")]
@@ -197,6 +180,30 @@ namespace DRAGINWIN.WEB.Controllers
             return Redirect("/Profile");
         }
 
+        // Nico's spec: paste a normal YouTube URL (watch?v=... or youtu.be/...)
+        // and it should just work, not require manually editing it into
+        // .../embed/ID first. The video slideshow (ClientApp/video's
+        // embedUrl()) appends "?rel=0&autoplay=1&mute=1" directly onto
+        // whatever's stored here for status==1 (YouTube), so a stored
+        // watch?v= link produces a broken double-"?" URL and silently fails
+        // to embed - this wasn't just a convenience ask, it was a real bug.
+        // Twitch (status==0) expects a bare channel name, not a full URL,
+        // for the same reason (?channel={link} in the player.twitch.tv src).
+        private static string NormalizeChannelLink(string link, int status)
+        {
+            if (string.IsNullOrWhiteSpace(link)) return link;
+            link = link.Trim();
+
+            if (status == 0)
+            {
+                var twitchMatch = System.Text.RegularExpressions.Regex.Match(link, @"twitch\.tv/([A-Za-z0-9_]+)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                return twitchMatch.Success ? twitchMatch.Groups[1].Value : link;
+            }
+
+            var ytMatch = System.Text.RegularExpressions.Regex.Match(link, @"(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/embed/)([a-zA-Z0-9_-]{6,})");
+            return ytMatch.Success ? $"https://www.youtube.com/embed/{ytMatch.Groups[1].Value}" : link;
+        }
+
         [HttpPost("Submitchannels")]
         [LoginRequired]
         public JsonResult Submitchannels(string title, string name, int status)
@@ -206,7 +213,7 @@ namespace DRAGINWIN.WEB.Controllers
 
             _videoManager.Add(new Videos
             {
-                Link = name,
+                Link = NormalizeChannelLink(name, status),
                 UserId = sessionUser.UserId,
                 Status = status,
                 Title = title,
@@ -214,7 +221,7 @@ namespace DRAGINWIN.WEB.Controllers
                 PrivacyStatus = 0
             });
 
-            return Json(_videoManager.GetAll().Where(x => x.UserId == sessionUser.UserId).ToList());
+            return Json(_videoManager.GetAll().Where(x => x.UserId == sessionUser.UserId).OrderBy(x => x.Rank).ToList());
         }
 
         [HttpGet("GetAllChannels")]
@@ -222,7 +229,7 @@ namespace DRAGINWIN.WEB.Controllers
         public JsonResult GetAllChannels()
         {
             var sessionUser = HttpContext.Session.GetLoginUser();
-            return Json(_videoManager.GetAll().Where(x => x.UserId == sessionUser.UserId).ToList());
+            return Json(_videoManager.GetAll().Where(x => x.UserId == sessionUser.UserId).OrderBy(x => x.Rank).ToList());
         }
 
         [HttpGet("GetAllChannelsProfile")]
@@ -324,7 +331,7 @@ namespace DRAGINWIN.WEB.Controllers
             }
 
             video.Title = title;
-            video.Link = name;
+            video.Link = NormalizeChannelLink(name, status);
             video.Status = status;
             _videoManager.Update(video);
 

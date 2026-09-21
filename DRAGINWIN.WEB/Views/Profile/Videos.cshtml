@@ -1,28 +1,14 @@
-@model VideosModel
 @{
-    ViewData["Title"] = "Add a Channel";
+    ViewData["Title"] = "Channel Link";
+    var username = ViewBag.Username as string;
 }
+<link rel="stylesheet" href="~/channel-manager/main.css" asp-append-version="true">
 
-<div class="row justify-content-center">
-    <div class="col-xl-4 col-lg-6 col-md-6">
-        <div class="card o-hidden border-0 shadow-lg my-5">
-            <div class="card-body p-5">
-                <h4 class="mb-4">Add a Channel</h4>
-                <form method="post" action="/Profile/Videos">
-                    @Html.AntiForgeryToken()
-                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                    <div class="form-group">
-                        <label asp-for="Link"></label>
-                        <input asp-for="Link" class="form-control" placeholder="Video / stream link" />
-                        <span asp-validation-for="Link" class="text-danger"></span>
-                    </div>
-                    <button class="btn btn-primary btn-block" type="submit">Add</button>
-                </form>
-            </div>
-        </div>
-    </div>
+<div class="container-fluid" style="padding: 3%; max-width: 900px">
+    <div id="channel-manager-root" data-username="@username"></div>
 </div>
 
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+@section Scripts
+{
+    <script type="module" src="~/channel-manager/main.js" asp-append-version="true"></script>
 }

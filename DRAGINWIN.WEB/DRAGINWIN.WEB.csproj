@@ -61,6 +61,13 @@
     <Exec Command="npm run build" WorkingDirectory="ClientApp/change-picture" />
   </Target>
 
+  <Target Name="BuildChannelManager" BeforeTargets="Build"
+          Inputs="ClientApp/channel-manager/src/**;ClientApp/channel-manager/index.html;ClientApp/channel-manager/vite.config.js;ClientApp/channel-manager/package.json"
+          Outputs="wwwroot/channel-manager/main.js">
+    <Exec Command="npm install" WorkingDirectory="ClientApp/channel-manager" Condition="!Exists('ClientApp/channel-manager/node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="ClientApp/channel-manager" />
+  </Target>
+
   <ItemGroup>
     <PackageReference Include="AutoMapper" Version="11.0.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.6" />
