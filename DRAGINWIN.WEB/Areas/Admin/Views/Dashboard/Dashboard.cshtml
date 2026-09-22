@@ -65,7 +65,21 @@
                             <td>@v.Title</td>
                             <td>@v.UserName</td>
                             <td>@v.Rank</td>
-                            <td>@v.AdminRank</td>
+                            <td>
+                                @if (isAdminRow)
+                                {
+                                    @v.AdminRank
+                                }
+                                else
+                                {
+                                    <div class="input-group input-group-sm" style="width:110px">
+                                        <input type="number" class="form-control video-rank-input" value="@v.AdminRank" data-id="@v.Id" />
+                                        <div class="input-group-append">
+                                            <button type="button" class="btn btn-outline-secondary video-rank-btn" data-id="@v.Id" title="Update order"><i class="fa fa-check"></i></button>
+                                        </div>
+                                    </div>
+                                }
+                            </td>
                             <td>@(v.PrivacyStatus == 1 ? "Yes" : "No")</td>
                         </tr>
                     }
@@ -170,6 +184,23 @@
             postChannelAction('/Admin/Dashboard/DeleteChannelsAdmin', btn.getAttribute('data-id'),
                 function () { btn.closest('tr').remove(); },
                 function () { alert('Could not remove that channel.'); });
+        });
+    });
+
+    document.querySelectorAll('.video-rank-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-id');
+            var input = document.querySelector('.video-rank-input[data-id="' + id + '"]');
+            var order = parseInt(input.value, 10);
+            if (isNaN(order) || order < 0) { alert('Enter a valid order number.'); return; }
+            fetch('/Admin/Dashboard/UpdateAdminRankChannels', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'channelId=' + encodeURIComponent(id) + '&order=' + encodeURIComponent(order)
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (ok) { ok ? location.reload() : alert('Could not update the order.'); })
+                .catch(function () { alert('Could not update the order.'); });
         });
     });
 
