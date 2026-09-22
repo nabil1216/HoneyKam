@@ -66,7 +66,10 @@
     </div>
 
     <div class="card mb-4">
-        <div class="card-header"><h6 class="m-0">Users</h6></div>
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h6 class="m-0">Users</h6>
+            <a href="/Admin/Dashboard/ExportUsersCsv" class="btn btn-sm btn-outline-secondary">Export CSV</a>
+        </div>
         <div class="card-body table-responsive dashboard-table-scroll">
             <table class="table table-bordered" width="100%">
                 <thead>
@@ -109,12 +112,16 @@
         <div class="card-body table-responsive dashboard-table-scroll">
             <table class="table table-bordered" width="100%">
                 <thead>
-                    <tr><th>Id</th><th>Title</th><th>Product Link</th></tr>
+                    <tr><th>Action</th><th>Id</th><th>Title</th><th>Product Link</th></tr>
                 </thead>
                 <tbody>
                     @foreach (var a in ViewBag.Ads)
                     {
                         <tr>
+                            <td>
+                                <a href="@a.ProductLink" target="_blank" title="Preview" class="btn btn-sm btn-outline-secondary"><i class="fa fa-eye"></i></a>
+                                <button type="button" title="Remove" class="btn btn-sm btn-outline-danger ad-remove-btn" data-id="@a.Id"><i class="fa fa-trash"></i></button>
+                            </td>
                             <td>@a.Id</td>
                             <td>@a.Title</td>
                             <td><a href="@a.ProductLink" target="_blank">@a.ProductLink</a></td>
@@ -130,3 +137,25 @@
         </div>
     </div>
 </div>
+
+<script>
+    document.querySelectorAll('.ad-remove-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (!confirm('Remove this advertisement?')) return;
+            var id = btn.getAttribute('data-id');
+            fetch('/Advertise/DeleteAdsAdmin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'id=' + encodeURIComponent(id)
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (ok) {
+                    if (ok) {
+                        btn.closest('tr').remove();
+                    } else {
+                        alert('Could not remove that advertisement.');
+                    }
+                });
+        });
+    });
+</script>

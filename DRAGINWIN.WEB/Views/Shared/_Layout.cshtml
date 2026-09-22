@@ -418,14 +418,20 @@ letter-spacing: normal;">
             // Shared login modal - lives here (not per-page) so any page can
             // open a "Login to Continue" prompt the same way the play board does.
             $(".login-button.login").on('click', function(event){
-                loginModalShow();
+                loginModalShow('join');
             });
 
-            function loginModalShow(){
+            function loginModalShow(tab){
                 $("#loginModal").modal("show");
                 $(".gameChoosePanel").addClass("after_modal_appended");
                 $('.modal-backdrop').appendTo('.gameChoosePanel');
                 $('.body').removeClass();
+                if (tab) {
+                    $('#loginModal .modal-nav-link').removeClass('active');
+                    $('#loginModal .tab-pane').removeClass('active show');
+                    $('#loginModal .modal-nav-link[href="#' + tab + '"]').addClass('active');
+                    $('#loginModal #' + tab).addClass('active show');
+                }
             }
 
             function clickLoginButton() {

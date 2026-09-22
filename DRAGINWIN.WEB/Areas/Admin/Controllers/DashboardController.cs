@@ -122,6 +122,34 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
             return View();
         }
 
+        public IActionResult ExportUsersCsv()
+        {
+            var users = _userManager.GetAll().OrderBy(x => x.UserId).ToList();
+
+            var csv = new System.Text.StringBuilder();
+            csv.AppendLine("UserId,UserName,Email,CreateDate,Role");
+            foreach (var u in users)
+            {
+                csv.AppendLine(string.Join(",",
+                    u.UserId,
+                    CsvField(u.UserName),
+                    CsvField(u.Email),
+                    CsvField(u.CreateDate.ToString("yyyy-MM-dd HH:mm:ss")),
+                    u.Role == 1 ? "Admin" : "User"));
+            }
+
+            var bytes = System.Text.Encoding.UTF8.GetBytes(csv.ToString());
+            return File(bytes, "text/csv", $"draginwin-users-{DateTime.Now:yyyyMMdd}.csv");
+        }
+
+        private static string CsvField(string value)
+        {
+            value ??= "";
+            return value.Contains(',') || value.Contains('"')
+                ? "\"" + value.Replace("\"", "\"\"") + "\""
+                : value;
+        }
+
         [HttpPost]
         public IActionResult SetUserRole(int userId, int role)
         {
