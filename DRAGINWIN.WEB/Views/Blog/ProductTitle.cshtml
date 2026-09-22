@@ -3,8 +3,18 @@
     ViewData["Title"] = Model.Title;
 }
 
+<style>
+    /* Site-wide h1-h6{color:#fff} (style.css) makes the title invisible
+       against this card's white background - same trap hit repeatedly
+       elsewhere (Profile page, ad modal, congrats screen, Instructions). */
+    .blog-product-card h1, .blog-product-card h2, .blog-product-card h3,
+    .blog-product-card h4, .blog-product-card h5, .blog-product-card h6 {
+        color: #1C1421;
+    }
+</style>
+
 <div class="container-fluid" style="padding: 3%">
-    <div class="card p-4">
+    <div class="card p-4 blog-product-card">
         @if (!string.IsNullOrEmpty(Model.ImageFile))
         {
             <img src="~/Uploads/Advertisement/@Model.ImageFile" style="max-width:100%;max-height:300px" alt="" class="mb-3" />
