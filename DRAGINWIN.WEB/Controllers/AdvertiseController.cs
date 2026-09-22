@@ -35,31 +35,49 @@ namespace DRAGINWIN.WEB.Controllers
         [HttpPost]
         public IActionResult Index(AdvertisementVM model)
         {
+            var userId = HttpContext.Session.GetLoginUser()?.UserId ?? 0;
+
+            if (model.Id == 0 && model.ImageLoFile == null)
+            {
+                ModelState.AddModelError(nameof(model.ImageLoFile), "The Image File field is required.");
+            }
+
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
             Advertisement advertisement = _mapper.Map<Advertisement>(model);
-            advertisement.UserId = HttpContext.Session.GetLoginUser()?.UserId ?? 0;
+            advertisement.UserId = userId;
 
             ENTITIES.SweetAlert.SweetAlert msg;
             if (advertisement.Id == 0)
             {
-                if (model.ImageLoFile != null)
-                {
-                    advertisement.ImageFile = UploadedFile(model.ImageLoFile);
-                }
+                advertisement.ImageFile = UploadedFile(model.ImageLoFile);
 
                 int response = _advertisementManager.save(advertisement);// Save
                 msg = response == -1 ? sweetAlert.Existing() : response == 1 ? sweetAlert.Save() : sweetAlert.Error();
             }
             else
             {
-                if (model.ImageLoFile != null)
+                // The generic Update() attaches and saves whatever is on this
+                // entity with no ownership check of its own - verify the ad
+                // being edited actually belongs to the caller here, otherwise
+                // anyone could overwrite another user's ad by guessing its id.
+                var existing = _advertisementManager.GetFirstOrDefault(x => x.Id == advertisement.Id && x.UserId == userId);
+                if (existing == null)
                 {
-                    advertisement.ImageFile = UploadedFile(model.ImageLoFile);
+                    TempData["AlertCategory"] = "danger";
+                    TempData["AlertMessage"] = "Could not update that advertisement.";
+                    return Redirect("/Advertise");
                 }
+
+                // A fresh AdvertisementVM->Advertisement map has no ImageFile
+                // unless a new one was uploaded this request - keep the
+                // existing file in that case instead of overwriting it with null.
+                advertisement.ImageFile = model.ImageLoFile != null
+                    ? UploadedFile(model.ImageLoFile)
+                    : existing.ImageFile;
 
                 int response = _advertisementManager.updateAdvertisement(advertisement);// update
                 msg = response == -1 ? sweetAlert.Existing() : response == 1 ? sweetAlert.Update() : sweetAlert.Error();
@@ -75,6 +93,13 @@ namespace DRAGINWIN.WEB.Controllers
         {
             ViewBag.AlertCategory = TempData["AlertCategory"];
             ViewBag.AlertMessage = TempData["AlertMessage"];
+
+            var userId = HttpContext.Session.GetLoginUser()?.UserId;
+            if (userId != null)
+            {
+                ViewBag.MyAds = _advertisementManager.GetAll().Where(x => x.UserId == userId).ToList();
+            }
+
             return View();
         }
 

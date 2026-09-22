@@ -36,9 +36,10 @@ namespace DRAGINWIN.WEB.Models
         [Display(Name = "Price (USD)")]
         public decimal Price { get; set; }
 
-        [Required]
+        // Required only when creating a new ad (Id == 0) - enforced in
+        // AdvertiseController rather than here, so editing an existing ad
+        // doesn't force re-uploading its image every time.
         [Display(Name = "Image File")]
-       
         public IFormFile ImageLoFile { get; set; }
         public string ImageFile { get; set; }
     }

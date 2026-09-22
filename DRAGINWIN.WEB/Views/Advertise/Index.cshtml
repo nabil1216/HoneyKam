@@ -36,7 +36,8 @@
                 }
                 else
                 {
-                <form enctype="multipart/form-data" method="post" action="/Advertise">
+                <form enctype="multipart/form-data" method="post" action="/Advertise" id="advertiseForm">
+                <input type="hidden" name="Id" id="AdId" value="@(Model?.Id ?? 0)" />
                 <img id="image_upload_preview" style="height:80px;display:none" src="" alt="Product Image.." />
 
                 <div class="card-body">
@@ -116,10 +117,49 @@
                 </div>
                 <div class="card-footer text-muted">
                     <div class="form-group">
-                        <input type="submit" value="Create" class="badge-pill btn-warning" />
+                        <input type="submit" id="advertiseSubmitBtn" value="@(Model?.Id > 0 ? "Update" : "Create")" class="badge-pill btn-warning" />
+                        <button type="button" id="advertiseCancelEditBtn" class="badge-pill btn-danger" style="@(Model?.Id > 0 ? "" : "display:none")" onclick="resetAdvertiseForm()">Cancel Edit</button>
                     </div>
                 </div>
                  </form>
+
+                @if (ViewBag.MyAds != null && ((System.Collections.Generic.List<DRAGINWIN.ENTITIES.Advertisement>)ViewBag.MyAds).Count > 0)
+                {
+                    <div class="card-body text-left">
+                        <h5 class="mb-3">My Advertisements</h5>
+                        <div class="table-responsive">
+                            <table class="table table-bordered mb-0" id="myAdsTable">
+                                <thead>
+                                    <tr style="background:#1C1421;color:#fff">
+                                        <th>Action</th>
+                                        <th>Title</th>
+                                        <th>Product Link</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var ad in (System.Collections.Generic.List<DRAGINWIN.ENTITIES.Advertisement>)ViewBag.MyAds)
+                                    {
+                                        <tr data-id="@ad.Id">
+                                            <td class="text-nowrap">
+                                                <button type="button" class="btn btn-sm btn-outline-secondary my-ad-edit-btn"
+                                                        data-id="@ad.Id" data-title="@ad.Title" data-productlink="@ad.ProductLink"
+                                                        data-videolink="@ad.VideoLink" data-productinfo="@ad.ProductInfo"
+                                                        data-fullspecification="@ad.FullSpecification" data-price="@ad.Price">
+                                                    <i class="fa fa-pencil"></i> Edit
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-outline-danger my-ad-delete-btn" data-id="@ad.Id">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </td>
+                                            <td>@ad.Title</td>
+                                            <td><a href="@ad.ProductLink" target="_blank">@ad.ProductLink</a></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
                 }
 
             </div>
@@ -143,6 +183,52 @@
 
     $("#ImageLoFile").change(function () {
         readURL(this);
+    });
+
+    function resetAdvertiseForm() {
+        var form = document.getElementById('advertiseForm');
+        form.reset();
+        document.getElementById('AdId').value = 0;
+        document.getElementById('advertiseSubmitBtn').value = 'Create';
+        document.getElementById('advertiseCancelEditBtn').style.display = 'none';
+        $('#image_upload_preview').hide();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.my-ad-edit-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.getElementById('AdId').value = btn.getAttribute('data-id');
+            document.getElementById('Title').value = btn.getAttribute('data-title');
+            document.getElementById('ProductLink').value = btn.getAttribute('data-productlink');
+            document.getElementById('VideoLink').value = btn.getAttribute('data-videolink');
+            document.getElementById('ProductInfo').value = btn.getAttribute('data-productinfo');
+            document.getElementById('FullSpecification').value = btn.getAttribute('data-fullspecification');
+            document.getElementById('Price').value = btn.getAttribute('data-price');
+            document.getElementById('advertiseSubmitBtn').value = 'Update';
+            document.getElementById('advertiseCancelEditBtn').style.display = '';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    });
+
+    document.querySelectorAll('.my-ad-delete-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (!confirm('Remove this advertisement?')) return;
+            var id = btn.getAttribute('data-id');
+            fetch('/Advertise/DeleteAds', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'id=' + encodeURIComponent(id)
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (ok) {
+                    if (ok) {
+                        btn.closest('tr').remove();
+                        if (document.getElementById('AdId').value == id) resetAdvertiseForm();
+                    } else {
+                        alert('Could not remove that advertisement.');
+                    }
+                });
+        });
     });
     </script>
 }
