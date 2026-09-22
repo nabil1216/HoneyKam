@@ -41,12 +41,26 @@
         <div class="card-body table-responsive dashboard-table-scroll">
             <table class="table table-bordered" width="100%">
                 <thead>
-                    <tr><th>Id</th><th>Title</th><th>User</th><th>Rank</th><th>Admin Rank</th><th>Private</th></tr>
+                    <tr><th>Action</th><th>Id</th><th>Title</th><th>User</th><th>Rank</th><th>Admin Rank</th><th>Private</th></tr>
                 </thead>
                 <tbody>
                     @foreach (var v in ViewBag.Videos)
                     {
-                        <tr>
+                        bool isAdminRow = v.Link == "Admin";
+                        string previewHref = v.Status == 1 ? v.Link : (isAdminRow ? null : $"https://www.twitch.tv/{v.Link}");
+                        <tr data-id="@v.Id">
+                            <td class="text-nowrap">
+                                @if (previewHref != null)
+                                {
+                                    <a href="@previewHref" target="_blank" title="Preview" class="btn btn-sm btn-outline-secondary"><i class="fa fa-eye"></i></a>
+                                }
+                                @if (!isAdminRow)
+                                {
+                                    <button type="button" title="Set Primary" class="btn btn-sm btn-outline-primary video-primary-btn" data-id="@v.Id"><i class="fa fa-star"></i></button>
+                                    <button type="button" title="Toggle Private" class="btn btn-sm btn-outline-warning video-private-btn" data-id="@v.Id"><i class="fa fa-eye-slash"></i></button>
+                                    <button type="button" title="Remove" class="btn btn-sm btn-outline-danger video-remove-btn" data-id="@v.Id"><i class="fa fa-trash"></i></button>
+                                }
+                            </td>
                             <td>@v.Id</td>
                             <td>@v.Title</td>
                             <td>@v.UserName</td>
@@ -139,6 +153,42 @@
 </div>
 
 <script>
+    function postChannelAction(url, id, onOk, onFail) {
+        fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'channelId=' + encodeURIComponent(id)
+        })
+            .then(function (r) { return r.json(); })
+            .then(function (ok) { ok ? onOk() : onFail(); })
+            .catch(onFail);
+    }
+
+    document.querySelectorAll('.video-remove-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (!confirm('Confirm removal - remove this channel from the site?')) return;
+            postChannelAction('/Admin/Dashboard/DeleteChannelsAdmin', btn.getAttribute('data-id'),
+                function () { btn.closest('tr').remove(); },
+                function () { alert('Could not remove that channel.'); });
+        });
+    });
+
+    document.querySelectorAll('.video-primary-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            postChannelAction('/Admin/Dashboard/Primarychannelsforadmin', btn.getAttribute('data-id'),
+                function () { alert('Channel Updated! This channel is now the site-wide featured channel.'); location.reload(); },
+                function () { alert('Could not update that channel.'); });
+        });
+    });
+
+    document.querySelectorAll('.video-private-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            postChannelAction('/Admin/Dashboard/Privatechannelsforadmin', btn.getAttribute('data-id'),
+                function () { location.reload(); },
+                function () { alert('Could not update that channel.'); });
+        });
+    });
+
     document.querySelectorAll('.ad-remove-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
             if (!confirm('Remove this advertisement?')) return;
