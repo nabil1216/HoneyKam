@@ -7,9 +7,14 @@
 }
 
 .emoji-btn {
+  /* top:20px (half of .massege-input's own 40px height), not top:50% -
+     its positioned ancestor is .massege-area, which is taller than just
+     the input (it also holds .chat-char-count below), so 50% of THAT
+     centered the button ~6.5px below the input's actual center, pushing
+     it partway outside the pill's bottom edge. */
   position: absolute;
   left: 6px;
-  top: 50%;
+  top: 20px;
   transform: translateY(-50%);
   z-index: 2;
   background: none;
