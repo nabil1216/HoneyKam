@@ -26,7 +26,12 @@
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   grid-template-rows: repeat(5, minmax(0, 1fr));
-  gap: 6px;
+  /* More row-gap than column-gap on purpose - a product's brand-name
+     label sits right under its own image, so a tight vertical gap
+     between rows reads as the label overlapping/touching the next
+     row's card even where it technically doesn't. */
+  row-gap: 14px;
+  column-gap: 6px;
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
