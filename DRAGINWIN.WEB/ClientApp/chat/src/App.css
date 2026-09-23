@@ -35,9 +35,19 @@
 }
 
 .emoji-picker {
+  /* Anchored with bottom:100% (the exact top edge of massege-area, its
+     positioned ancestor) instead of a hardcoded "bottom: 48px" - that
+     number only accounted for the input row's own height, not the
+     .chat-char-count line rendered below it, so the picker's bottom
+     edge always overlapped into the input by however tall that count
+     line was. max-height + its own scroll is a safety net for when
+     there's little room above the input (e.g. a short chat panel). */
   position: absolute;
-  bottom: 48px;
+  bottom: 100%;
+  margin-bottom: 8px;
   left: 0;
+  max-height: 160px;
+  overflow-y: auto;
   background: #1E1623;
   border: 1px solid #333;
   border-radius: 10px;
