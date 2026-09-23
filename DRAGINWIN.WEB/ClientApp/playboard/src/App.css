@@ -12,25 +12,37 @@
   color: #666;
 }
 
+/* Nico: "5 rows of 5 boxes" is the actual game board, not a scrollable
+   list that happens to render 5-wide - all 5 rows must be visible at
+   once with no scroll ("remove scroll from the game box"). Explicit
+   grid-template-rows (not just columns) makes the 5 rows share the
+   grid's own allotted height instead of each sizing to its card's
+   natural aspect ratio and overflowing it - that's what overflow-y:auto
+   was compensating for. .pb-card drops its fixed aspect-ratio and fills
+   whatever its row's fraction of the available height actually is
+   instead (see below), which is what lets the rows compress to fit
+   rather than forcing a scroll. */
 .pb-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-content: start;
-  gap: 10px;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 6px;
   flex: 1 1 auto;
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden;
   padding: 4px;
 }
 
 .pb-cell {
   display: flex;
   flex-direction: column;
+  min-height: 0;
 }
 
 .pb-card {
   width: 100%;
-  aspect-ratio: 1 / 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow: hidden;
   position: relative;
   border-radius: 9px;

@@ -74,6 +74,14 @@
         display: none;
     }
 
+    /* #sticky-header carries Bootstrap's mb-5 (3rem/48px) utility class,
+       meant for normal content pages stacked below it - on this
+       fit-to-viewport page it's just 48px taken straight out of the play
+       area's budget for nothing. */
+    body.home-page #sticky-header {
+        margin-bottom: 0;
+    }
+
     body.home-page {
         display: flex;
         flex-direction: column;
@@ -222,9 +230,12 @@
            full phone width is ~214px, which alone would eat most of the
            row's available height and leave next to nothing for the game
            board (the main reason someone's on this page). The player
-           still works the same, just letterboxed a bit more. */
+           still works the same, just letterboxed a bit more. Now that the
+           game board must show all 5 rows with no scroll of its own
+           (Nico), video/chat need to be even leaner than before to leave
+           enough room for 5 legible rows underneath. */
         .streamView .embed-responsive-16by9::before {
-            padding-top: 32%;
+            padding-top: 20%;
         }
 
         /* Icon links here don't go anywhere yet (dead hrefs, waiting on
@@ -234,8 +245,18 @@
             display: none;
         }
 
+        /* Carousel dots - prev/next arrows on the video itself already
+           cover channel switching; not worth their own row of height here. */
+        .pr-20 {
+            display: none;
+        }
+
+        /* 34px, not a rounder-looking 28-30px: the mobile avatar (30px,
+           video.css) plus each <li>'s own 2px+2px padding needs ~34px for
+           one full message row to actually fit without visually
+           overlapping the video above it. */
         .comments ul.scroll {
-            max-height: 50px;
+            max-height: 34px;
         }
 
         /* The 5 tray slots' own min-width (70px) adds up to just barely
@@ -244,8 +265,21 @@
            the actual prize grid (the thing being picked from) down to a
            sliver. Shrinking the slots keeps all 5 on one row instead. */
         .pb-tray-slot {
-            min-width: 52px;
-            margin: 3px;
+            min-width: 40px;
+            margin: 2px;
+        }
+
+        .pb-tray-wrap {
+            padding: 4px 0;
+        }
+
+        .pb-grid {
+            gap: 3px;
+        }
+
+        .pb-submit-btn {
+            padding: 4px 16px;
+            margin-top: 4px;
         }
     }
 </style>

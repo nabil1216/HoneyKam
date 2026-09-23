@@ -1,7 +1,18 @@
 import { useEffect, useState, useCallback } from 'react'
 import './App.css'
 
-const TRAY_SIZE = 5
+const ROWS = 5
+const COLS = 5
+// Nico: "5 rows of 5 boxes... Player can click or drag one image from EACH
+// row into the final (6th) row for submission... Once 5 items (one from
+// each row) has been selected". Not "any 5 cards" - exactly one per row,
+// slot-machine style. TRAY_SIZE kept as the row count for the tray/submit
+// logic below, which only cares about "how many slots" either way.
+const TRAY_SIZE = ROWS
+
+function rowOf(index) {
+  return Math.floor(index / COLS)
+}
 // Nico's spec: ad thumbnails auto-cycle over time (page 12, "Random rotate
 // within Entire Row"). Set to 0 to disable, per his "can test also set to
 // zero (basically off)" note.
@@ -45,7 +56,9 @@ export default function App() {
   const [pool, setPool] = useState([])
   const [loggedIn, setLoggedIn] = useState(false)
   const [loading, setLoading] = useState(true)
-  const [picked, setPicked] = useState([]) // array of board indexes, length <= TRAY_SIZE
+  // picked[row] = the board index chosen from that row, or null - exactly
+  // one slot per row, not a free-form list of up to 5 picks.
+  const [picked, setPicked] = useState(Array(ROWS).fill(null))
   const [detailCard, setDetailCard] = useState(null) // board item shown in the detail modal
   const [dragIndex, setDragIndex] = useState(null)
   const [submitting, setSubmitting] = useState(false)
@@ -93,13 +106,20 @@ export default function App() {
       openLoginModal()
       return
     }
-    if (picked.includes(index)) return
-    if (picked.length >= TRAY_SIZE) return
-    setPicked((p) => [...p, index])
+    const row = rowOf(index)
+    setPicked((p) => {
+      const next = [...p]
+      next[row] = index
+      return next
+    })
   }
 
-  function unpickCard(index) {
-    setPicked((p) => p.filter((i) => i !== index))
+  function unpickRow(row) {
+    setPicked((p) => {
+      const next = [...p]
+      next[row] = null
+      return next
+    })
   }
 
   function handleCardClick(index) {
@@ -121,14 +141,17 @@ export default function App() {
     setDragIndex(index)
   }
 
-  function handleTrayDrop(slot) {
+  function handleTrayDrop() {
+    // Any tray slot accepts the drop - the dragged card always lands in
+    // ITS OWN row's slot (not whichever slot it was physically dropped on),
+    // since a row is where a pick actually belongs.
     if (dragIndex == null) return
     pickCard(dragIndex)
     setDragIndex(null)
   }
 
   async function handleSubmit() {
-    if (picked.length !== TRAY_SIZE || submitting) return
+    if (picked.some((p) => p == null) || submitting) return
     setSubmitting(true)
     setResult(null)
     try {
@@ -157,7 +180,7 @@ export default function App() {
 
   function playAgain() {
     setKeepPlayingSeconds(null)
-    setPicked([])
+    setPicked(Array(ROWS).fill(null))
     setResult(null)
     loadBoard()
   }
@@ -172,7 +195,7 @@ export default function App() {
       return undefined
     }
     if (keepPlayingSeconds === 2) {
-      setPicked([])
+      setPicked(Array(ROWS).fill(null))
     }
     const id = setTimeout(() => setKeepPlayingSeconds((s) => (s == null ? s : s - 1)), 1000)
     return () => clearTimeout(id)
@@ -233,12 +256,12 @@ export default function App() {
                 key={slot}
                 className="pb-tray-slot"
                 onDragOver={(e) => e.preventDefault()}
-                onDrop={() => handleTrayDrop(slot)}
+                onDrop={handleTrayDrop}
               >
                 {card ? (
                   <>
                     <img src={card.imageUrl} alt={card.title} />
-                    <button className="pb-tray-remove" onClick={() => unpickCard(card.index)}>×</button>
+                    <button className="pb-tray-remove" onClick={() => unpickRow(slot)}>×</button>
                   </>
                 ) : (
                   <span className="pb-tray-empty">Empty</span>
@@ -251,10 +274,10 @@ export default function App() {
         {loggedIn ? (
           <button
             className="pb-submit-btn"
-            disabled={picked.length !== TRAY_SIZE || submitting}
+            disabled={picked.some((p) => p == null) || submitting}
             onClick={handleSubmit}
           >
-            {submitting ? 'Submitting…' : `Submit (${picked.length}/${TRAY_SIZE})`}
+            {submitting ? 'Submitting…' : `Submit (${picked.filter((p) => p != null).length}/${TRAY_SIZE})`}
           </button>
         ) : (
           <a href="#" className="pb-submit-btn pb-login-link" onClick={(e) => { e.preventDefault(); openLoginModal() }}>
