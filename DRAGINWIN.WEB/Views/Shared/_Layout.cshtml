@@ -105,6 +105,19 @@
        /* margin-left:70px;*/
     }
 }
+
+    /* responsive.css (vendor theme file) hides .header-action entirely
+       below 410px - on this page that element is the ONLY Login/Join
+       control, and after logging in it's also the ONLY way to reach
+       Logout. On a real iPhone (390px, and even the Pro Max's own
+       notification/status area effectively narrows usable width) that
+       silently removed the one way in or out - looked like "the game
+       doesn't work" since a logged-out visitor had no obvious way to log
+       in. Keep it visible at every width instead of touching the vendor
+       file directly. */
+    .header-action {
+        display: block !important;
+    }
 </style>
 <body class="@ViewData["BodyClass"]">
         <!-- preloader -->

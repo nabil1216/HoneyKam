@@ -167,24 +167,75 @@
         display: flex;
     }
 
+    /* Stacked (video+chat above, game below) instead of side-by-side below
+       tablet width. The unconditional ".play-row > [class*=col] { height:
+       100% }" above is right for the desktop side-by-side case - each column
+       IS the row's full height there - but applied unchanged here it made
+       BOTH stacked columns independently claim 100% of the row's height,
+       overlapping each other and pushing the game board out of view instead
+       of the two sharing the screen.
+
+       A percentage flex split (e.g. 42/58) doesn't work here either: the
+       video is a full-width 16:9 embed, so on a narrow phone it needs
+       ~214px purely from its own aspect ratio regardless of how much
+       height a percentage share hands it - a smaller share just gets
+       overrun, squeezing chat to 0. So instead: let the video block size
+       to its own content (flex: 0 0 auto), give chat a small fixed
+       scrollable window instead of a flexible share it won't get, and let
+       the game board - the main reason someone's on this page - claim all
+       remaining space and shrink its own grid to fit (it already scrolls
+       internally via .pb-grid). */
     @@media (max-width: 991px) {
         .play-row {
             flex-direction: column;
-            overflow-y: auto;
         }
 
         .play-row > [class*="col"] {
-            flex: none;
+            height: auto;
+            min-height: 0;
+        }
+
+        .play-row > [class*="col"]:nth-child(1) {
+            flex: 0 0 auto;
+        }
+
+        .play-row > [class*="col"]:nth-child(2) {
+            flex: 1 1 0;
+            overflow: hidden;
         }
 
         .streamView {
-            flex: none;
-            min-height: 45vh;
+            flex: 0 0 auto;
         }
 
-        .gamePanel {
-            flex: none;
-            min-height: 50vh;
+        /* Flatten the video from 16:9 to a shorter frame - full 16:9 at
+           full phone width is ~214px, which alone would eat most of the
+           row's available height and leave next to nothing for the game
+           board (the main reason someone's on this page). The player
+           still works the same, just letterboxed a bit more. */
+        .streamView .embed-responsive-16by9::before {
+            padding-top: 32%;
+        }
+
+        /* Icon links here don't go anywhere yet (dead hrefs, waiting on
+           real account URLs) - hide on mobile so they don't cost the
+           video/chat area height they can't spare right now. */
+        .header-social {
+            display: none;
+        }
+
+        .comments ul.scroll {
+            max-height: 50px;
+        }
+
+        /* The 5 tray slots' own min-width (70px) adds up to just barely
+           more than a phone's width, so they wrap to 2 rows - which then
+           eats nearly the entire game panel budget on its own, squeezing
+           the actual prize grid (the thing being picked from) down to a
+           sliver. Shrinking the slots keeps all 5 on one row instead. */
+        .pb-tray-slot {
+            min-width: 52px;
+            margin: 3px;
         }
     }
 </style>
