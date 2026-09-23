@@ -89,13 +89,17 @@
            possible viewport (toolbar collapsed), not the shorter one the
            page actually first renders at (toolbar visible) - content sized
            to 100vh overflows below the real visible area, forcing a scroll
-           to reach the game board. Chromium's mobile device emulation
-           (used to test this locally) doesn't reproduce that quirk, which
-           is why it only showed up on a real iPhone. 100dvh tracks the
-           actual visible viewport instead; 100vh stays first as a fallback
-           for browsers that don't support dvh yet. */
+           to reach the game board. 100dvh (below) is the standard CSS fix
+           and should cover this on its own, but real-device testing showed
+           it still scrolling - dvh's exact behavior has known inconsistency
+           across iOS/Safari versions, so --real-vh (set from JS by actually
+           measuring window.innerHeight, see the script block) is the
+           bulletproof fallback layered on top: a real measurement of the
+           visible viewport can't be wrong the way a CSS unit's browser-
+           specific interpretation can. */
         height: 100vh;
         height: 100dvh;
+        height: calc(var(--vh, 1vh) * 100);
         overflow: hidden;
     }
 
@@ -283,6 +287,21 @@
         }
     }
 </style>
+<script>
+    // Real, measured viewport height instead of trusting the CSS vh/dvh
+    // units' own browser-specific interpretation (100dvh alone still left
+    // this page scrolling on a real iPhone during testing). Runs before the
+    // page content below so the very first paint already uses it, and again
+    // on resize/orientation change to track Safari's toolbar showing/hiding.
+    (function () {
+        function setRealVh() {
+            document.documentElement.style.setProperty('--vh', (window.innerHeight * 0.01) + 'px')
+        }
+        setRealVh()
+        window.addEventListener('resize', setRealVh)
+        window.addEventListener('orientationchange', setRealVh)
+    })()
+</script>
 <div class="row pt-2 play-row">
     <div class="col-sm-5">
         <div class="streamView">
