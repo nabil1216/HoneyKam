@@ -56,9 +56,14 @@
 }
 
 .pb-card img {
+  /* object-fit:cover on these now-short-and-wide cards (fitting 5 real
+     rows with no scroll left them far from square) cropped tall product
+     photos down to a thin sliver of background, hiding the actual
+     product - contain keeps the whole photo visible, letterboxed on the
+     card's own dark background instead. */
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .pb-info-icon {
