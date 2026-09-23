@@ -77,9 +77,14 @@
     /* #sticky-header carries Bootstrap's mb-5 (3rem/48px) utility class,
        meant for normal content pages stacked below it - on this
        fit-to-viewport page it's just 48px taken straight out of the play
-       area's budget for nothing. */
+       area's budget for nothing. Bootstrap's spacing utilities are all
+       !important by default, so the earlier attempt at this (without
+       !important) was silently losing and never actually applied - the
+       48px was still there the whole time. */
     body.home-page #sticky-header {
-        margin-bottom: 0;
+        margin-bottom: 0 !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
     }
 
     body.home-page {
