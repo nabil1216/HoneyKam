@@ -40,6 +40,12 @@
 }
 
 .pb-card {
+  /* The product photos (scraped from dazzle.com.bd) already have a
+     white background baked into the shot itself - a dark #1C1421 card
+     behind them just meant every image looked boxed-in against a
+     mismatched dark background ("black space around" it). White,
+     matching the photos' own background, makes that border invisible
+     instead of fighting it - same effect as the dazzle.com.bd reference. */
   width: 100%;
   flex: 1 1 auto;
   min-height: 0;
@@ -47,8 +53,8 @@
   position: relative;
   border-radius: 9px;
   cursor: pointer;
-  background: #1C1421;
-  border: 2px solid transparent;
+  background: #fff;
+  border: 2px solid #eee;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -59,16 +65,7 @@
 }
 
 .pb-card img {
-  /* These cells are wide-but-short (fitting 5 real rows with no scroll
-     left them far from square), while product photos are mostly square
-     or portrait. width:100%/height:100% (i.e. object-fit:contain sized
-     to the cell's WIDTH) forced tall letterbox bars top and bottom.
-     Sizing to the cell's height instead (width:auto, capped at 100%)
-     fills the cell vertically with no top/bottom bars - a square-ish
-     photo just leaves narrower gaps on the sides instead, which reads
-     as normal card padding rather than a mostly-empty box. */
-  width: auto;
-  max-width: 100%;
+  width: 100%;
   height: 100%;
   object-fit: contain;
 }
