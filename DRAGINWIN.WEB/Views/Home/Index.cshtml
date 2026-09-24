@@ -69,9 +69,18 @@
     }
 
     /* Fit the whole play screen into one viewport, no page scroll (desktop/tablet).
-       Pure CSS flex chain from the body element down - no JS height measurement needed. */
+       Pure CSS flex chain from the body element down - no JS height measurement needed.
+       Nico's goal-view spec explicitly lists a "Footer Row" as part of the one-screenshot
+       layout - it was previously hidden entirely to save height, but it belongs in the
+       budget as a slim row, not removed. */
     body.home-page footer {
-        display: none;
+        flex: 0 0 auto;
+        padding: 2px 0;
+    }
+
+    body.home-page footer p {
+        font-size: 11px !important;
+        margin: 0 !important;
     }
 
     /* #sticky-header carries Bootstrap's mb-5 (3rem/48px) utility class,
@@ -153,7 +162,7 @@
         margin: 0 auto;
     }
 
-    .streamView .pr-20 {
+    .streamView .channel-switch-row {
         flex: 0 0 auto;
     }
 
@@ -254,12 +263,6 @@
             display: none;
         }
 
-        /* Carousel dots - prev/next arrows on the video itself already
-           cover channel switching; not worth their own row of height here. */
-        .pr-20 {
-            display: none;
-        }
-
         /* 34px, not a rounder-looking 28-30px: the mobile avatar (30px,
            video.css) plus each <li>'s own 2px+2px padding needs ~34px for
            one full message row to actually fit without visually
@@ -268,19 +271,11 @@
             max-height: 34px;
         }
 
-        /* The 5 tray slots' own min-width (70px) adds up to just barely
-           more than a phone's width, so they wrap to 2 rows - which then
-           eats nearly the entire game panel budget on its own, squeezing
-           the actual prize grid (the thing being picked from) down to a
-           sliver. Shrinking the slots keeps all 5 on one row instead. */
+        /* Tray slots are now grid cells (row 6 of .pb-grid, same 5 column
+           tracks as the prize rows) so they can no longer wrap to 2 rows -
+           just shrink the row's own height to fit the tighter mobile budget. */
         .pb-tray-slot {
-            min-width: 40px;
             height: 36px;
-            margin: 2px;
-        }
-
-        .pb-tray-wrap {
-            padding: 4px 0;
         }
 
         .pb-grid {

@@ -64,22 +64,22 @@ export default function App() {
             <i className="fas fa-external-link-alt" aria-hidden="true" />
           </button>
         </div>
-        {slides.length > 1 && (
-          <>
-            <a className="prev" onClick={() => setIndex(safeIndex - 1)}>&#10094;</a>
-            <a className="next" onClick={() => setIndex(safeIndex + 1)}>&#10095;</a>
-          </>
-        )}
       </div>
-      <div className="pr-20" style={{ textAlign: 'right' }}>
-        {slides.map((_, i) => (
-          <span
-            key={i}
-            className={`dot${i === safeIndex ? ' active' : ''}`}
-            onClick={() => setIndex(i)}
-          />
-        ))}
-      </div>
+      {/* Nico's goal-view spec: a dedicated "Change Channel" row between the
+          video and the chat, with two buttons to switch channel - not the
+          old tiny overlay arrows + dot indicators, which weren't its own
+          row and got hidden on mobile to save height. */}
+      {slides.length > 1 && (
+        <div className="channel-switch-row">
+          <button type="button" className="channel-switch-btn" onClick={() => setIndex(safeIndex - 1)}>
+            <i className="fas fa-chevron-left" aria-hidden="true" /> Prev Channel
+          </button>
+          <span className="channel-switch-label">{slide.title || `Channel ${safeIndex + 1} / ${slides.length}`}</span>
+          <button type="button" className="channel-switch-btn" onClick={() => setIndex(safeIndex + 1)}>
+            Next Channel <i className="fas fa-chevron-right" aria-hidden="true" />
+          </button>
+        </div>
+      )}
       {poppedOut && (
         <div className="pop-out-float">
           <div className="pop-out-float-header">

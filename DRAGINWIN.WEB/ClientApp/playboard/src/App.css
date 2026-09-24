@@ -25,7 +25,11 @@
 .pb-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-template-rows: repeat(5, minmax(0, 1fr));
+  /* Rows 1-5 are the 5 prize rows, sharing the available height equally;
+     row 6 (the submission tray) is a slim "border buffer" row that only
+     takes the height its own slots need, per Nico's goal-view spec - the
+     tray is this grid's 6th row, not a separate widget below it. */
+  grid-template-rows: repeat(5, minmax(0, 1fr)) auto;
   /* More row-gap than column-gap on purpose - a product's brand-name
      label sits right under its own image, so a tight vertical gap
      between rows reads as the label overlapping/touching the next
@@ -118,32 +122,15 @@ a.pb-title {
   color: #007bff;
 }
 
-.pb-tray-wrap {
-  background: linear-gradient(180deg, #FFD863 0%, #FFBF00 100%);
-  box-shadow: 0px -2px 20px #00000029;
-  border-radius: 12px;
-  padding: 6px 0;
-}
-
-.pb-tray {
-  display: flex;
-  justify-content: space-around;
-  width: 100%;
-  flex-wrap: wrap;
-}
-
+/* Row 6 of .pb-grid - same 5 column tracks as the prize cards above it,
+   styled to read as a continuation of the same grid (white card look,
+   matching .pb-card) rather than a separately-themed widget, with a top
+   border as the "buffer" connecting it to row 5. */
 .pb-tray-slot {
-  /* Was aspect-ratio:1/1 at up to 18% of a wide row's width, which made
-     this "6th row" a big square strip competing with the 5 rows above
-     it for height that matters more (the actual prizes being picked
-     from). A flat, fixed height keeps it a slim strip regardless of
-     width, giving that space back to the grid above. */
-  width: 18%;
-  min-width: 70px;
   height: 56px;
-  margin: 3px;
   background: #fff;
-  border: 2px dashed #ccc;
+  border: 2px solid #eee;
+  border-top: 3px solid #FFC000;
   border-radius: 9px;
   position: relative;
   overflow: hidden;
@@ -152,6 +139,12 @@ a.pb-title {
   justify-content: center;
   font-size: 11px;
   text-align: center;
+}
+
+.pb-submit-row {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
 }
 
 .pb-tray-slot img {

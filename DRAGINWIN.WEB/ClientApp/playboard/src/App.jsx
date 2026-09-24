@@ -212,6 +212,12 @@ export default function App() {
 
   return (
     <div className="pb-root">
+      {/* Nico's goal-view spec: "5 columns of each 6 individual boxes... a
+          border buffer for the final 6th box to connect the bottom row of 5
+          columns" - the submission row is the SAME 5-column grid's 6th row,
+          not a separate styled widget floating below it. Board cards (rows
+          1-5) and tray slots (row 6) are both direct grid children so they
+          share the exact same 5 column tracks. */}
       <div className="pb-grid">
         {board.map((card) => {
           const isPicked = picked.includes(card.index)
@@ -244,33 +250,31 @@ export default function App() {
             </div>
           )
         })}
+
+        {Array.from({ length: TRAY_SIZE }).map((_, slot) => {
+          const index = picked[slot]
+          const card = index != null ? board[index] : null
+          return (
+            <div
+              key={`tray-${slot}`}
+              className="pb-tray-slot"
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={handleTrayDrop}
+            >
+              {card ? (
+                <>
+                  <img src={card.imageUrl} alt={card.title} />
+                  <button className="pb-tray-remove" onClick={() => unpickRow(slot)}>×</button>
+                </>
+              ) : (
+                <span className="pb-tray-empty">Empty</span>
+              )}
+            </div>
+          )
+        })}
       </div>
 
-      <div className="pb-tray-wrap">
-        <div className="pb-tray">
-          {Array.from({ length: TRAY_SIZE }).map((_, slot) => {
-            const index = picked[slot]
-            const card = index != null ? board[index] : null
-            return (
-              <div
-                key={slot}
-                className="pb-tray-slot"
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={handleTrayDrop}
-              >
-                {card ? (
-                  <>
-                    <img src={card.imageUrl} alt={card.title} />
-                    <button className="pb-tray-remove" onClick={() => unpickRow(slot)}>×</button>
-                  </>
-                ) : (
-                  <span className="pb-tray-empty">Empty</span>
-                )}
-              </div>
-            )
-          })}
-        </div>
-
+      <div className="pb-submit-row">
         {loggedIn ? (
           <button
             className="pb-submit-btn"
