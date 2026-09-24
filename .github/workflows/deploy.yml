@@ -1,0 +1,115 @@
+name: Build and deploy DRAGINWIN.WEB
+
+# build: runs on GitHub's hosted Linux runner - builds every React
+#   micro-frontend under DRAGINWIN.WEB/ClientApp (several of those build
+#   outputs are gitignored, so they must be rebuilt every time, not assumed
+#   to already be in wwwroot), then `dotnet publish`s the site.
+# deploy: runs on a self-hosted Windows runner that must be installed on
+#   the production VPS itself, since that's where IIS lives. It stops the
+#   app pool, mirrors the published files into the site's physical path,
+#   and restarts it. Only runs on pushes to main.
+#
+# Required repo secrets/variables (Settings > Secrets and variables >
+# Actions), used by the deploy job:
+#   IIS_SITE_PATH      e.g. C:\inetpub\wwwroot\draginwin
+#   IIS_APP_POOL_NAME  e.g. DragInWin
+#   HEALTH_CHECK_URL   e.g. http://127.0.0.1/  (checked after restart)
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      # Each ClientApp/* app's own package.json "build" script (vite build)
+      # writes straight into the matching DRAGINWIN.WEB/wwwroot/<name>/
+      # folder that Index.cshtml/_Layout.cshtml reference - dotnet publish
+      # below just copies wwwroot as-is, it does not build these itself.
+      - name: Build React micro-frontends
+        run: |
+          for app in playboard chat video session-timeout change-picture channel-manager payment; do
+            echo "Building ClientApp/$app..."
+            npm --prefix "DRAGINWIN.WEB/ClientApp/$app" ci
+            npm --prefix "DRAGINWIN.WEB/ClientApp/$app" run build
+          done
+
+      - name: Publish DRAGINWIN.WEB
+        run: |
+          dotnet restore DRAGINWIN.WEB/DRAGINWIN.WEB.csproj
+          dotnet publish DRAGINWIN.WEB/DRAGINWIN.WEB.csproj -c Release -o publish_output --no-restore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: publish_output
+          path: publish_output/
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: [self-hosted, windows-vps]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: publish_output
+          path: publish_output
+
+      - name: Deploy to IIS
+        shell: pwsh
+        env:
+          IIS_SITE_PATH: ${{ secrets.IIS_SITE_PATH }}
+          IIS_APP_POOL_NAME: ${{ secrets.IIS_APP_POOL_NAME }}
+          HEALTH_CHECK_URL: ${{ secrets.HEALTH_CHECK_URL }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          Import-Module WebAdministration
+
+          $sitePath = $env:IIS_SITE_PATH
+          $poolName = $env:IIS_APP_POOL_NAME
+
+          if (-not $sitePath -or -not $poolName) {
+            throw "IIS_SITE_PATH / IIS_APP_POOL_NAME secrets are not set."
+          }
+
+          Write-Host "Stopping app pool '$poolName' so files aren't locked..."
+          Stop-WebAppPool -Name $poolName
+          Start-Sleep -Seconds 3
+
+          Write-Host "Mirroring published files into $sitePath ..."
+          # /XD excludes wwwroot\Uploads (user-uploaded profile pictures etc,
+          # not part of the repo/publish output) from being touched at all -
+          # without this, /MIR would delete it since it doesn't exist in source.
+          # /XF excludes appsettings.json - the real DB/SMTP password is saved
+          # directly in that file ON THE SERVER, not in the repo's copy (which
+          # deliberately has no password) - overwriting it would break the
+          # site's DB connection on every single deploy.
+          robocopy "publish_output" "$sitePath" /MIR /XD "$sitePath\wwwroot\Uploads" /XF "appsettings.json" /R:3 /W:5
+          if ($LASTEXITCODE -ge 8) {
+            throw "robocopy failed with exit code $LASTEXITCODE"
+          }
+
+          Write-Host "Starting app pool '$poolName'..."
+          Start-WebAppPool -Name $poolName
+          Start-Sleep -Seconds 5
+
+          if ($env:HEALTH_CHECK_URL) {
+            Write-Host "Health check: $($env:HEALTH_CHECK_URL)"
+            $resp = Invoke-WebRequest -Uri $env:HEALTH_CHECK_URL -UseBasicParsing -TimeoutSec 30
+            if ($resp.StatusCode -ne 200) {
+              throw "Health check failed: HTTP $($resp.StatusCode)"
+            }
+            Write-Host "Health check OK ($($resp.StatusCode))"
+          }
+
+          Write-Host "Deploy complete."
