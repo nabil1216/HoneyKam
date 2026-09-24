@@ -83,14 +83,20 @@ jobs:
 
       - name: Set up SSH
         run: |
-          port="${VPS_SSH_PORT:-22}"
+          host="$(printf '%s' "$VPS_HOST" | tr -d '\r\n')"
+          username="$(printf '%s' "$VPS_USERNAME" | tr -d '\r\n')"
+          port="$(printf '%s' "${VPS_SSH_PORT:-22}" | tr -d '\r\n')"
+          if [ -z "$host" ] || [ -z "$username" ]; then
+            echo "VPS_HOST and VPS_USERNAME must be set (after trimming whitespace)." >&2
+            exit 1
+          fi
           mkdir -p ~/.ssh
-          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/deploy_key
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" | tr -d '\r' > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           cat >> ~/.ssh/config <<EOF
           Host vps
-            HostName $VPS_HOST
-            User $VPS_USERNAME
+            HostName $host
+            User $username
             Port $port
             IdentityFile ~/.ssh/deploy_key
             IdentitiesOnly yes
@@ -98,7 +104,7 @@ jobs:
             UserKnownHostsFile /dev/null
             ConnectTimeout 15
           EOF
-          echo "Testing connectivity to $VPS_HOST:$port ..."
+          echo "Testing connectivity to $host:$port ..."
           # whoami works the same whether the VPS's default SSH shell is
           # cmd.exe or PowerShell - unlike $env:USERNAME (PowerShell-only
           # syntax), which would just print literally under cmd.exe.
