@@ -88,7 +88,11 @@ deploy:
       # /XD excludes wwwroot\Uploads (user-uploaded profile pictures etc,
       # not part of the repo/publish output) from being touched at all -
       # without this, /MIR would delete it since it doesn't exist in source.
-      robocopy "publish_output" "$sitePath" /MIR /XD "$sitePath\wwwroot\Uploads" /R:3 /W:5
+      # /XF excludes appsettings.json - the real DB/SMTP password is saved
+      # directly in that file ON THE SERVER, not in the repo's copy (which
+      # deliberately has no password) - overwriting it would break the
+      # site's DB connection on every single deploy.
+      robocopy "publish_output" "$sitePath" /MIR /XD "$sitePath\wwwroot\Uploads" /XF "appsettings.json" /R:3 /W:5
       if ($LASTEXITCODE -ge 8) {
         throw "robocopy failed with exit code $LASTEXITCODE"
       }
