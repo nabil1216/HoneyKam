@@ -34,10 +34,34 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
+          # Caches ~/.npm keyed by all 7 apps' lock files combined - `npm ci`
+          # for each one then reuses that cache instead of re-downloading
+          # every dependency from the registry on every single run. This is
+          # the single biggest time cost in the pipeline (free-tier minutes).
+          cache: npm
+          cache-dependency-path: |
+            DRAGINWIN.WEB/ClientApp/playboard/package-lock.json
+            DRAGINWIN.WEB/ClientApp/chat/package-lock.json
+            DRAGINWIN.WEB/ClientApp/video/package-lock.json
+            DRAGINWIN.WEB/ClientApp/session-timeout/package-lock.json
+            DRAGINWIN.WEB/ClientApp/change-picture/package-lock.json
+            DRAGINWIN.WEB/ClientApp/channel-manager/package-lock.json
+            DRAGINWIN.WEB/ClientApp/payment/package-lock.json
 
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "9.0.x"
+
+      # Caches ~/.nuget/packages keyed by every .csproj in the solution -
+      # dotnet restore reuses it instead of re-downloading every NuGet
+      # package from scratch each run.
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
 
       # Each ClientApp/* app's own package.json "build" script (vite build)
       # writes straight into the matching DRAGINWIN.WEB/wwwroot/<name>/
