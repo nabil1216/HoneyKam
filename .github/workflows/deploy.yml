@@ -4,13 +4,19 @@ name: Build and deploy DRAGINWIN.WEB
 #   micro-frontend under DRAGINWIN.WEB/ClientApp (several of those build
 #   outputs are gitignored, so they must be rebuilt every time, not assumed
 #   to already be in wwwroot), then `dotnet publish`s the site.
-# deploy: runs on a self-hosted Windows runner that must be installed on
-#   the production VPS itself, since that's where IIS lives. It stops the
-#   app pool, mirrors the published files into the site's physical path,
-#   and restarts it. Only runs on pushes to main.
+# deploy: also runs on GitHub's hosted Linux runner - no runner needs to be
+#   installed on the VPS. It SCPs the published output + a generated
+#   PowerShell script over SSH (OpenSSH Server on the VPS, already set up),
+#   then SSHes in to run that script: stop the IIS app pool, mirror the
+#   files into the site's physical path, restart it, health-check it.
+#   Only runs on pushes to main.
 #
-# Required repo secrets/variables (Settings > Secrets and variables >
-# Actions), used by the deploy job:
+# Required repo secrets (Settings > Secrets and variables > Actions):
+#   VPS_HOST           e.g. 173.225.103.118
+#   VPS_USERNAME       the OpenSSH login on the VPS (e.g. Administrator)
+#   VPS_SSH_PORT       e.g. 22 (optional, defaults to 22)
+#   VPS_SSH_KEY        private key matching a public key in that account's
+#                       authorized_keys on the VPS
 #   IIS_SITE_PATH      e.g. C:\inetpub\wwwroot\draginwin
 #   IIS_APP_POOL_NAME  e.g. DragInWin
 #   HEALTH_CHECK_URL   e.g. http://127.0.0.1/  (checked after restart)
@@ -58,35 +64,45 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: [self-hosted, windows-vps]
+    runs-on: ubuntu-latest
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_USERNAME: ${{ secrets.VPS_USERNAME }}
+      VPS_SSH_PORT: ${{ secrets.VPS_SSH_PORT }}
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: publish_output
           path: publish_output
 
-      - name: Deploy to IIS
-        shell: pwsh
-        env:
-          IIS_SITE_PATH: ${{ secrets.IIS_SITE_PATH }}
-          IIS_APP_POOL_NAME: ${{ secrets.IIS_APP_POOL_NAME }}
-          HEALTH_CHECK_URL: ${{ secrets.HEALTH_CHECK_URL }}
+      - name: Set up SSH
         run: |
-          $ErrorActionPreference = "Stop"
+          port="${VPS_SSH_PORT:-22}"
+          mkdir -p ~/.ssh
+          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$port" "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      # Rendered as a plain file (no inline SSH command-line arguments) so
+      # there's no bash -> ssh -> PowerShell nested-quoting to get wrong -
+      # the secrets are baked straight into the script text as PowerShell
+      # single-quoted strings, then the whole file is run with zero args.
+      - name: Render deploy script
+        run: |
+          cat > deploy_rendered.ps1 <<EOF
+          \$ErrorActionPreference = "Stop"
           Import-Module WebAdministration
 
-          $sitePath = $env:IIS_SITE_PATH
-          $poolName = $env:IIS_APP_POOL_NAME
+          \$sourcePath = 'C:\deploy_staging\publish_output'
+          \$sitePath = '${{ secrets.IIS_SITE_PATH }}'
+          \$poolName = '${{ secrets.IIS_APP_POOL_NAME }}'
+          \$healthCheckUrl = '${{ secrets.HEALTH_CHECK_URL }}'
 
-          if (-not $sitePath -or -not $poolName) {
-            throw "IIS_SITE_PATH / IIS_APP_POOL_NAME secrets are not set."
-          }
-
-          Write-Host "Stopping app pool '$poolName' so files aren't locked..."
-          Stop-WebAppPool -Name $poolName
+          Write-Host "Stopping app pool '\$poolName' so files aren't locked..."
+          Stop-WebAppPool -Name \$poolName
           Start-Sleep -Seconds 3
 
-          Write-Host "Mirroring published files into $sitePath ..."
+          Write-Host "Mirroring \$sourcePath into \$sitePath ..."
           # /XD excludes wwwroot\Uploads (user-uploaded profile pictures etc,
           # not part of the repo/publish output) from being touched at all -
           # without this, /MIR would delete it since it doesn't exist in source.
@@ -94,22 +110,38 @@ jobs:
           # directly in that file ON THE SERVER, not in the repo's copy (which
           # deliberately has no password) - overwriting it would break the
           # site's DB connection on every single deploy.
-          robocopy "publish_output" "$sitePath" /MIR /XD "$sitePath\wwwroot\Uploads" /XF "appsettings.json" /R:3 /W:5
-          if ($LASTEXITCODE -ge 8) {
-            throw "robocopy failed with exit code $LASTEXITCODE"
+          robocopy \$sourcePath \$sitePath /MIR /XD "\$sitePath\wwwroot\Uploads" /XF "appsettings.json" /R:3 /W:5
+          if (\$LASTEXITCODE -ge 8) {
+            throw "robocopy failed with exit code \$LASTEXITCODE"
           }
 
-          Write-Host "Starting app pool '$poolName'..."
-          Start-WebAppPool -Name $poolName
+          Write-Host "Starting app pool '\$poolName'..."
+          Start-WebAppPool -Name \$poolName
           Start-Sleep -Seconds 5
 
-          if ($env:HEALTH_CHECK_URL) {
-            Write-Host "Health check: $($env:HEALTH_CHECK_URL)"
-            $resp = Invoke-WebRequest -Uri $env:HEALTH_CHECK_URL -UseBasicParsing -TimeoutSec 30
-            if ($resp.StatusCode -ne 200) {
-              throw "Health check failed: HTTP $($resp.StatusCode)"
+          if (\$healthCheckUrl) {
+            Write-Host "Health check: \$healthCheckUrl"
+            \$resp = Invoke-WebRequest -Uri \$healthCheckUrl -UseBasicParsing -TimeoutSec 30
+            if (\$resp.StatusCode -ne 200) {
+              throw "Health check failed: HTTP \$(\$resp.StatusCode)"
             }
-            Write-Host "Health check OK ($($resp.StatusCode))"
+            Write-Host "Health check OK (\$(\$resp.StatusCode))"
           }
 
-          Write-Host "Deploy complete."
+          Write-Host "Deploy complete. Cleaning up staging folder..."
+          Remove-Item -Recurse -Force \$sourcePath
+          EOF
+
+      - name: Upload published files + deploy script to the VPS
+        run: |
+          port="${VPS_SSH_PORT:-22}"
+          ssh -p "$port" -i ~/.ssh/deploy_key "$VPS_USERNAME@$VPS_HOST" \
+            "powershell -NoProfile -Command \"if (Test-Path C:\deploy_staging) { Remove-Item -Recurse -Force C:\deploy_staging }; New-Item -ItemType Directory -Force -Path C:\deploy_staging | Out-Null\""
+          scp -P "$port" -i ~/.ssh/deploy_key -r publish_output "$VPS_USERNAME@$VPS_HOST:C:/deploy_staging/"
+          scp -P "$port" -i ~/.ssh/deploy_key deploy_rendered.ps1 "$VPS_USERNAME@$VPS_HOST:C:/deploy_staging/deploy.ps1"
+
+      - name: Run deploy script on the VPS
+        run: |
+          port="${VPS_SSH_PORT:-22}"
+          ssh -p "$port" -i ~/.ssh/deploy_key "$VPS_USERNAME@$VPS_HOST" \
+            "powershell -NoProfile -ExecutionPolicy Bypass -File C:\deploy_staging\deploy.ps1"
