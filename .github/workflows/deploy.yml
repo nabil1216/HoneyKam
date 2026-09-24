@@ -65,6 +65,12 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    # All 7 deploy secrets (VPS_HOST, VPS_USERNAME, VPS_SSH_PORT, VPS_SSH_KEY,
+    # IIS_SITE_PATH, IIS_APP_POOL_NAME, HEALTH_CHECK_URL) are stored as
+    # environment secrets under "production" (Settings > Environments), not
+    # plain repo secrets - without this, ${{ secrets.* }} below would just
+    # resolve to empty strings for all of them.
+    environment: production
     env:
       VPS_HOST: ${{ secrets.VPS_HOST }}
       VPS_USERNAME: ${{ secrets.VPS_USERNAME }}
