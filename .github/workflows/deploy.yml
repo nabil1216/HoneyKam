@@ -83,14 +83,27 @@ jobs:
 
       - name: Set up SSH
         run: |
-          port="${VPS_SSH_PORT:-22}"
+          # Trim stray \r (Windows-style line endings survive a copy/paste
+          # into a GitHub secret) and surrounding whitespace from every
+          # value - both host/user/port AND the private key content below.
+          host="$(printf '%s' "$VPS_HOST" | tr -d '\r' | xargs)"
+          username="$(printf '%s' "$VPS_USERNAME" | tr -d '\r' | xargs)"
+          port="$(printf '%s' "${VPS_SSH_PORT:-22}" | tr -d '\r' | xargs)"
+          if [ -z "$host" ] || [ -z "$username" ]; then
+            echo "VPS_HOST / VPS_USERNAME are empty after trimming - check the secrets." >&2
+            exit 1
+          fi
+
           mkdir -p ~/.ssh
-          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/deploy_key
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" | tr -d '\r' > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
+          echo "Key fingerprint (confirms the secret decoded as a real private key):"
+          ssh-keygen -lf ~/.ssh/deploy_key || echo "ssh-keygen couldn't read it - not valid PEM/OpenSSH key content."
+
           cat >> ~/.ssh/config <<EOF
           Host vps
-            HostName $VPS_HOST
-            User $VPS_USERNAME
+            HostName $host
+            User $username
             Port $port
             IdentityFile ~/.ssh/deploy_key
             IdentitiesOnly yes
@@ -98,11 +111,11 @@ jobs:
             UserKnownHostsFile /dev/null
             ConnectTimeout 15
           EOF
-          echo "Testing connectivity to $VPS_HOST:$port ..."
+          echo "Testing connectivity to $host:$port ..."
           # whoami works the same whether the VPS's default SSH shell is
           # cmd.exe or PowerShell - unlike $env:USERNAME (PowerShell-only
           # syntax), which would just print literally under cmd.exe.
-          ssh vps whoami
+          ssh -v vps whoami
 
       # Rendered as a plain file (no inline SSH command-line arguments) so
       # there's no bash -> ssh -> PowerShell nested-quoting to get wrong -
