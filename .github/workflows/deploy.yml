@@ -125,6 +125,11 @@ jobs:
         run: |
           cat > deploy_rendered.ps1 <<EOF
           \$ErrorActionPreference = "Stop"
+          # Expand-Archive calls Write-Progress internally, which throws
+          # "Access is denied ... while reading the console output buffer"
+          # over a non-interactive SSH session (no real console attached) -
+          # silencing progress output avoids it hitting that code path at all.
+          \$ProgressPreference = "SilentlyContinue"
           Import-Module WebAdministration
 
           \$zipPath = 'C:\deploy_staging\publish_output.zip'
