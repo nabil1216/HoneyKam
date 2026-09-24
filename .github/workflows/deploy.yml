@@ -127,10 +127,15 @@ jobs:
           \$ErrorActionPreference = "Stop"
           Import-Module WebAdministration
 
+          \$zipPath = 'C:\deploy_staging\publish_output.zip'
           \$sourcePath = 'C:\deploy_staging\publish_output'
           \$sitePath = '${{ secrets.IIS_SITE_PATH }}'
           \$poolName = '${{ secrets.IIS_APP_POOL_NAME }}'
           \$healthCheckUrl = '${{ secrets.HEALTH_CHECK_URL }}'
+
+          Write-Host "Extracting \$zipPath ..."
+          if (Test-Path \$sourcePath) { Remove-Item -Recurse -Force \$sourcePath }
+          Expand-Archive -Path \$zipPath -DestinationPath \$sourcePath -Force
 
           Write-Host "Stopping app pool '\$poolName' so files aren't locked..."
           Stop-WebAppPool -Name \$poolName
@@ -163,13 +168,20 @@ jobs:
           }
 
           Write-Host "Deploy complete. Cleaning up staging folder..."
-          Remove-Item -Recurse -Force \$sourcePath
+          Remove-Item -Recurse -Force \$sourcePath, \$zipPath
           EOF
 
       - name: Upload published files + deploy script to the VPS
         run: |
+          # A framework-dependent dotnet publish output easily has 100+
+          # individual files (one DLL per dependency, plus dozens of
+          # per-locale resource subfolders) - plain `scp -r` sends each one
+          # with its own handshake, which over a slower link can take many
+          # minutes. Zipping into one file first turns that into a single
+          # fast transfer; the deploy script unzips it on the VPS side.
+          zip -rq publish_output.zip publish_output
           ssh vps "powershell -NoProfile -Command \"if (Test-Path C:\deploy_staging) { Remove-Item -Recurse -Force C:\deploy_staging }; New-Item -ItemType Directory -Force -Path C:\deploy_staging | Out-Null\""
-          scp -r publish_output vps:C:/deploy_staging/
+          scp publish_output.zip vps:C:/deploy_staging/publish_output.zip
           scp deploy_rendered.ps1 vps:C:/deploy_staging/deploy.ps1
 
       - name: Run deploy script on the VPS
