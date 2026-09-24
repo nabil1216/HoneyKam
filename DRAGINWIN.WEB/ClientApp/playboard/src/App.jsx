@@ -274,8 +274,12 @@ export default function App() {
         })}
       </div>
 
-      <div className="pb-submit-row">
-        {loggedIn ? (
+      {/* Logged-out visitors already hit the login modal the moment they
+          click/drag any card (pickCard/handleCardClick both call
+          openLoginModal() when !loggedIn) - a second "Login to Play"
+          button here was a redundant, unneeded second entry point. */}
+      {loggedIn && (
+        <div className="pb-submit-row">
           <button
             className="pb-submit-btn"
             disabled={picked.some((p) => p == null) || submitting}
@@ -283,12 +287,8 @@ export default function App() {
           >
             {submitting ? 'Submitting…' : `Submit (${picked.filter((p) => p != null).length}/${TRAY_SIZE})`}
           </button>
-        ) : (
-          <a href="#" className="pb-submit-btn pb-login-link" onClick={(e) => { e.preventDefault(); openLoginModal() }}>
-            Login to Play
-          </a>
-        )}
-      </div>
+        </div>
+      )}
 
       {result && result.status === 'Win' && result.awarded && (
         <div className="pb-congrats-backdrop">

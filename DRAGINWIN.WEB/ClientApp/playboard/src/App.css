@@ -189,11 +189,6 @@ a.pb-title {
   cursor: not-allowed;
 }
 
-.pb-login-link {
-  text-decoration: none;
-  text-align: center;
-}
-
 .pb-modal-backdrop {
   position: fixed;
   inset: 0;
