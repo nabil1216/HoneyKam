@@ -208,7 +208,15 @@ jobs:
           # with its own handshake, which over a slower link can take many
           # minutes. Zipping into one file first turns that into a single
           # fast transfer; the deploy script unzips it on the VPS side.
-          zip -rq publish_output.zip publish_output
+          # cd into the folder first so the zip's paths are relative to ITS
+          # CONTENTS (DRAGINWIN.WEB.dll at the zip root) - zipping the
+          # folder by name instead (`zip -rq x.zip publish_output`) bakes
+          # "publish_output/" itself in as a path prefix inside every entry,
+          # so Expand-Archive on the VPS lands everything one directory too
+          # deep (…\publish\publish\publish_output\ instead of …\publish\publish\),
+          # leaving no web.config/DLL at the site root - the direct cause of
+          # the "403 Forbidden" IIS threw when this shipped.
+          (cd publish_output && zip -rq ../publish_output.zip .)
           ssh vps "powershell -NoProfile -Command \"if (Test-Path C:\deploy_staging) { Remove-Item -Recurse -Force C:\deploy_staging }; New-Item -ItemType Directory -Force -Path C:\deploy_staging | Out-Null\""
           scp publish_output.zip vps:C:/deploy_staging/publish_output.zip
           scp deploy_rendered.ps1 vps:C:/deploy_staging/deploy.ps1
