@@ -87,7 +87,22 @@ jobs:
           mkdir -p ~/.ssh
           echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -p "$port" "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          cat >> ~/.ssh/config <<EOF
+          Host vps
+            HostName $VPS_HOST
+            User $VPS_USERNAME
+            Port $port
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking no
+            UserKnownHostsFile /dev/null
+            ConnectTimeout 15
+          EOF
+          echo "Testing connectivity to $VPS_HOST:$port ..."
+          # whoami works the same whether the VPS's default SSH shell is
+          # cmd.exe or PowerShell - unlike $env:USERNAME (PowerShell-only
+          # syntax), which would just print literally under cmd.exe.
+          ssh vps whoami
 
       # Rendered as a plain file (no inline SSH command-line arguments) so
       # there's no bash -> ssh -> PowerShell nested-quoting to get wrong -
@@ -140,14 +155,10 @@ jobs:
 
       - name: Upload published files + deploy script to the VPS
         run: |
-          port="${VPS_SSH_PORT:-22}"
-          ssh -p "$port" -i ~/.ssh/deploy_key "$VPS_USERNAME@$VPS_HOST" \
-            "powershell -NoProfile -Command \"if (Test-Path C:\deploy_staging) { Remove-Item -Recurse -Force C:\deploy_staging }; New-Item -ItemType Directory -Force -Path C:\deploy_staging | Out-Null\""
-          scp -P "$port" -i ~/.ssh/deploy_key -r publish_output "$VPS_USERNAME@$VPS_HOST:C:/deploy_staging/"
-          scp -P "$port" -i ~/.ssh/deploy_key deploy_rendered.ps1 "$VPS_USERNAME@$VPS_HOST:C:/deploy_staging/deploy.ps1"
+          ssh vps "powershell -NoProfile -Command \"if (Test-Path C:\deploy_staging) { Remove-Item -Recurse -Force C:\deploy_staging }; New-Item -ItemType Directory -Force -Path C:\deploy_staging | Out-Null\""
+          scp -r publish_output vps:C:/deploy_staging/
+          scp deploy_rendered.ps1 vps:C:/deploy_staging/deploy.ps1
 
       - name: Run deploy script on the VPS
         run: |
-          port="${VPS_SSH_PORT:-22}"
-          ssh -p "$port" -i ~/.ssh/deploy_key "$VPS_USERNAME@$VPS_HOST" \
-            "powershell -NoProfile -ExecutionPolicy Bypass -File C:\deploy_staging\deploy.ps1"
+          ssh vps "powershell -NoProfile -ExecutionPolicy Bypass -File C:\deploy_staging\deploy.ps1"
