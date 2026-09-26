@@ -171,14 +171,18 @@ jobs:
           Start-Sleep -Seconds 3
 
           Write-Host "Mirroring \$sourcePath into \$sitePath ..."
-          # /XD excludes wwwroot\Uploads (user-uploaded profile pictures etc,
-          # not part of the repo/publish output) from being touched at all -
-          # without this, /MIR would delete it since it doesn't exist in source.
+          # /XD Uploads excludes any folder NAMED Uploads (user-uploaded ad and
+          # profile images, not part of the repo) from being touched at all.
+          # It must be the bare name, not the full destination path: the repo
+          # tracks a file inside wwwroot/Uploads, so the publish output has
+          # its own Uploads folder, and a path-based exclude only matched the
+          # destination - /MIR then purged every server-side upload that
+          # wasn't that one tracked file (wiped all product images once).
           # /XF excludes appsettings.json - the real DB/SMTP password is saved
           # directly in that file ON THE SERVER, not in the repo's copy (which
           # deliberately has no password) - overwriting it would break the
           # site's DB connection on every single deploy.
-          robocopy \$sourcePath \$sitePath /MIR /XD "\$sitePath\wwwroot\Uploads" /XF "appsettings.json" /R:3 /W:5
+          robocopy \$sourcePath \$sitePath /MIR /XD "Uploads" /XF "appsettings.json" /R:3 /W:5
           if (\$LASTEXITCODE -ge 8) {
             throw "robocopy failed with exit code \$LASTEXITCODE"
           }
