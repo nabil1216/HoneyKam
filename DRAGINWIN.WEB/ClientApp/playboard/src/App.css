@@ -142,6 +142,11 @@
 }
 
 .pb-title {
+  /* flex: 0 0 auto - overflow:hidden below lets a flex item shrink to 0, so
+     in a tight row the brand label was squeezed and cut in half instead of
+     the image giving up the space. Label keeps its full line; card flexes. */
+  flex: 0 0 auto;
+  line-height: 14px;
   display: block;
   text-align: center;
   color: black;
