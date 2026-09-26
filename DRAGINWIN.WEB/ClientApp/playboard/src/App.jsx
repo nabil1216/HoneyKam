@@ -13,10 +13,10 @@ const TRAY_SIZE = ROWS
 function rowOf(index) {
   return Math.floor(index / COLS)
 }
-// Nico's spec: ad thumbnails auto-cycle over time (page 12, "Random rotate
-// within Entire Row"). Set to 0 to disable, per his "can test also set to
-// zero (basically off)" note.
-const ROTATE_INTERVAL_MS = 4000
+// Touch devices have no hover and unreliable double-tap, so a single tap
+// picks there; mouse users double-click. Evaluated once - a device doesn't
+// switch pointer type mid-session.
+const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches
 // "KEEP PLAYING!" loss screen (Doc #2 pg 2): auto-counts down to the next
 // round instead of requiring a manual click. No exact duration was given,
 // this is a placeholder.
@@ -53,7 +53,6 @@ function openLoginModal() {
 
 export default function App() {
   const [board, setBoard] = useState([])
-  const [pool, setPool] = useState([])
   const [loggedIn, setLoggedIn] = useState(false)
   const [loading, setLoading] = useState(true)
   // picked[row] = the board index chosen from that row, or null - exactly
@@ -71,7 +70,6 @@ export default function App() {
       .then((r) => r.json())
       .then((data) => {
         setBoard(data.board || [])
-        setPool(data.pool || [])
         setLoggedIn(!!data.loggedIn)
         setLoading(false)
       })
@@ -81,25 +79,6 @@ export default function App() {
   useEffect(() => {
     loadBoard()
   }, [loadBoard])
-
-  // Auto-cycle unpicked cards through the ad pool so the board doesn't sit
-  // static - picked cards are frozen so a user's tray selection never
-  // changes out from under them.
-  useEffect(() => {
-    if (!ROTATE_INTERVAL_MS || pool.length < 2) return undefined
-    const id = setInterval(() => {
-      setBoard((prev) =>
-        prev.map((card) => {
-          if (picked.includes(card.index)) return card
-          const choices = pool.filter((p) => p.id !== card.id)
-          if (choices.length === 0) return card
-          const next = choices[Math.floor(Math.random() * choices.length)]
-          return { ...next, index: card.index }
-        })
-      )
-    }, ROTATE_INTERVAL_MS)
-    return () => clearInterval(id)
-  }, [pool, picked])
 
   function pickCard(index) {
     if (!loggedIn) {
@@ -122,12 +101,12 @@ export default function App() {
     })
   }
 
-  function handleCardClick(index) {
+  function openDetail(card) {
     if (!loggedIn) {
       openLoginModal()
       return
     }
-    setDetailCard(board[index])
+    setDetailCard(card)
   }
 
   function handleFeelingLucky() {
@@ -227,10 +206,13 @@ export default function App() {
                 className={`pb-card${isPicked ? ' pb-card-picked' : ''}`}
                 draggable={loggedIn}
                 onDragStart={() => handleDragStart(card.index)}
-                onClick={() => handleCardClick(card.index)}
+                onClick={IS_TOUCH ? () => pickCard(card.index) : undefined}
+                onDoubleClick={IS_TOUCH ? undefined : () => pickCard(card.index)}
               >
                 <img src={card.imageUrl} alt={card.title} draggable={false} />
-                {loggedIn && <i className="fas fa-info-circle pb-info-icon" onClick={(e) => { e.stopPropagation(); setDetailCard(card) }} />}
+                <div className="pb-info-zone" onClick={(e) => { e.stopPropagation(); openDetail(card) }} onDoubleClick={(e) => e.stopPropagation()}>
+                  <i className="fas fa-info-circle pb-info-icon" />
+                </div>
                 {isPicked && <div className="pb-picked-badge">✓</div>}
               </div>
               {card.productLink ? (
@@ -275,7 +257,7 @@ export default function App() {
       </div>
 
       {/* Logged-out visitors already hit the login modal the moment they
-          click/drag any card (pickCard/handleCardClick both call
+          double-click/tap or drag any card (pickCard/openDetail both call
           openLoginModal() when !loggedIn) - a second "Login to Play"
           button here was a redundant, unneeded second entry point. */}
       {loggedIn && (

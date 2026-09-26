@@ -79,13 +79,41 @@
   object-fit: contain;
 }
 
-.pb-info-icon {
-  cursor: pointer;
+/* Nico: the "info" icon only appears when hovering the top-right corner of
+   an image. The zone is a fixed hit area (so the icon is easy to land on
+   even though it's invisible until then); touch devices have no hover, so
+   there it's always visible. */
+.pb-info-zone {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  color: white;
+  top: 0;
+  right: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 4px;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.pb-info-icon {
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 50%;
   text-shadow: 0 0 3px black;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.pb-info-zone:hover .pb-info-icon {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .pb-info-icon {
+    opacity: 1;
+  }
 }
 
 .pb-picked-badge {
