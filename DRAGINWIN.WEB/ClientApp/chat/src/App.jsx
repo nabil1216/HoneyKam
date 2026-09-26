@@ -132,7 +132,7 @@ export default function App() {
   }
 
   return (
-    <div className="comments" id="allchat" style={{ marginTop: 15 }}>
+    <div className="comments" id="allchat" style={{ marginTop: 6 }}>
       <ul className="scroll" id="newmessage" ref={listRef}>
         {messages.map((m) => (
           <li key={m.chatId}>
@@ -158,7 +158,7 @@ export default function App() {
           </li>
         ))}
       </ul>
-      <div className="massege-area" style={{ paddingBottom: 7, marginTop: 7 }}>
+      <div className="massege-area" style={{ paddingBottom: 3, marginTop: 4 }}>
         <span className="typing-flag">(slow mode is on)</span>
         <button
           type="button"

@@ -1,10 +1,41 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import './App.css'
+
+const FLOAT_HEADER = 28
+const MIN_W = 240
+const MIN_H = 160
+
+function initialFloatBox() {
+  const w = 360
+  const h = Math.round((w * 9) / 16) + FLOAT_HEADER
+  return {
+    x: Math.max(8, window.innerWidth - w - 16),
+    y: Math.max(8, window.innerHeight - h - 16),
+    w,
+    h,
+  }
+}
+
+function embedUrl(s) {
+  if (s.status === 0) {
+    return `https://player.twitch.tv/?channel=${encodeURIComponent(s.link)}&parent=${window.location.hostname}&autoplay=1&muted=1`
+  }
+  return `${s.link}?rel=0&autoplay=1&mute=1`
+}
+
+const FRAME_ALLOW = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'
 
 export default function App() {
   const [slides, setSlides] = useState([])
   const [index, setIndex] = useState(0)
-  const [poppedOut, setPoppedOut] = useState(false)
+  // 'inline' = in the page at the live spot; 'float' = in-page window
+  // (draggable/resizable); 'pip' = OS-level always-on-top window.
+  const [mode, setMode] = useState('inline')
+  const [box, setBox] = useState(initialFloatBox)
+  const [interacting, setInteracting] = useState(false)
+  const [pipWindow, setPipWindow] = useState(null)
+  const pipRef = useRef(null)
 
   useEffect(() => {
     fetch('/Home/GetVideoSlides')
@@ -13,62 +44,145 @@ export default function App() {
       .catch(() => {})
   }, [])
 
+  useEffect(() => () => pipRef.current?.close(), [])
+
   if (slides.length === 0) return null
 
   const safeIndex = ((index % slides.length) + slides.length) % slides.length
   const slide = slides[safeIndex]
 
-  function embedUrl(s) {
-    if (s.status === 0) {
-      return `https://player.twitch.tv/?channel=${encodeURIComponent(s.link)}&parent=${window.location.hostname}&autoplay=1&muted=1`
+  async function popOut() {
+    // Document Picture-in-Picture (Chrome/Edge) is the only web API that
+    // floats above other applications; elsewhere fall back to the in-page
+    // window. The stream can't be carried into a different window without
+    // a reload, but a live stream just resumes at the live edge.
+    if ('documentPictureInPicture' in window) {
+      try {
+        const w = await window.documentPictureInPicture.requestWindow({ width: 480, height: 300 })
+        w.document.body.style.cssText = 'margin:0;background:#000;overflow:hidden'
+        w.addEventListener('pagehide', () => {
+          pipRef.current = null
+          setPipWindow(null)
+          setMode('inline')
+        })
+        pipRef.current = w
+        setPipWindow(w)
+        setMode('pip')
+        return
+      } catch {
+        // denied or unsupported - use the in-page window instead
+      }
     }
-    return `${s.link}?rel=0&autoplay=1&mute=1`
+    setBox(initialFloatBox())
+    setMode('float')
   }
 
-  // Key by slide identity, not poppedOut, so the iframe doesn't reload
-  // (and restart the stream) when moving between the inline slot and the
-  // floating pop-out - it's the same <iframe>, just re-parented by React.
-  const player = (
-    <div className="embed-responsive embed-responsive-16by9" style={{ borderRadius: 10 }}>
-      <iframe
-        key={safeIndex}
-        className="embed-responsive-item"
-        src={embedUrl(slide)}
-        frameBorder="0"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowFullScreen
-      />
-    </div>
-  )
+  function returnToLive() {
+    pipRef.current?.close()
+    setMode('inline')
+  }
+
+  // Pointer capture keeps drag/resize tracking even when the cursor moves
+  // over the iframe (which would otherwise swallow the events).
+  function track(e, onMove) {
+    const el = e.currentTarget
+    el.setPointerCapture(e.pointerId)
+    setInteracting(true)
+    const up = () => {
+      setInteracting(false)
+      el.removeEventListener('pointermove', onMove)
+      el.removeEventListener('pointerup', up)
+    }
+    el.addEventListener('pointermove', onMove)
+    el.addEventListener('pointerup', up)
+  }
+
+  function startDrag(e) {
+    if (e.target.closest('button')) return
+    const offX = e.clientX - box.x
+    const offY = e.clientY - box.y
+    track(e, (ev) =>
+      setBox((b) => ({
+        ...b,
+        x: Math.min(Math.max(0, ev.clientX - offX), window.innerWidth - b.w),
+        y: Math.min(Math.max(0, ev.clientY - offY), window.innerHeight - b.h),
+      }))
+    )
+  }
+
+  function startResize(e) {
+    const { clientX: sx, clientY: sy } = e
+    const { w: sw, h: sh } = box
+    track(e, (ev) =>
+      setBox((b) => ({
+        ...b,
+        w: Math.min(Math.max(MIN_W, sw + ev.clientX - sx), window.innerWidth - b.x),
+        h: Math.min(Math.max(MIN_H, sh + ev.clientY - sy), window.innerHeight - b.y),
+      }))
+    )
+  }
+
+  const src = embedUrl(slide)
+  const floating = mode === 'float'
 
   return (
     <>
       <div className="slideshow-container">
         <div className="mySlides" style={{ display: 'block' }}>
-          {poppedOut ? (
-            <div className="pop-out-placeholder">
-              <span>Playing in pop-out</span>
-              <button className="pop-out-return-btn" onClick={() => setPoppedOut(false)}>
-                Return here
-              </button>
-            </div>
-          ) : (
-            player
-          )}
-          <button
-            className="pop-out-btn"
-            title="Pop out video"
-            onClick={() => setPoppedOut(true)}
-            hidden={poppedOut}
-          >
+          <div className="embed-responsive embed-responsive-16by9" style={{ borderRadius: 10 }}>
+            {mode !== 'inline' && (
+              <div className="pop-out-placeholder">
+                <span>Playing in pop-out</span>
+                <button className="pop-out-return-btn" onClick={returnToLive}>
+                  Return here
+                </button>
+              </div>
+            )}
+            {/* Same element in the same tree position in inline and float
+                modes - only its CSS changes - so the iframe is never
+                re-parented and the stream keeps playing without a restart. */}
+            {mode !== 'pip' && (
+              <div
+                className={`player-frame${floating ? ' player-floating' : ''}${interacting ? ' player-interacting' : ''}`}
+                style={floating ? { left: box.x, top: box.y, width: box.w, height: box.h } : undefined}
+              >
+                {floating && (
+                  <div className="float-header" onPointerDown={startDrag}>
+                    <span>Now playing</span>
+                    <button onClick={returnToLive} title="Return to page">&times;</button>
+                  </div>
+                )}
+                <iframe
+                  key={safeIndex}
+                  className="player-iframe"
+                  src={src}
+                  frameBorder="0"
+                  allow={FRAME_ALLOW}
+                  allowFullScreen
+                />
+                {floating && <div className="float-resize" onPointerDown={startResize} title="Drag to resize" />}
+              </div>
+            )}
+            {mode === 'pip' && pipWindow &&
+              createPortal(
+                <iframe
+                  key={safeIndex}
+                  src={src}
+                  frameBorder="0"
+                  allow={FRAME_ALLOW}
+                  allowFullScreen
+                  style={{ width: '100%', height: '100vh', border: 0, display: 'block' }}
+                />,
+                pipWindow.document.body
+              )}
+          </div>
+          <button className="pop-out-btn" title="Pop out video" onClick={popOut} hidden={mode !== 'inline'}>
             <i className="fas fa-external-link-alt" aria-hidden="true" />
           </button>
         </div>
       </div>
       {/* Nico's goal-view spec: a dedicated "Change Channel" row between the
-          video and the chat, with two buttons to switch channel - not the
-          old tiny overlay arrows + dot indicators, which weren't its own
-          row and got hidden on mobile to save height. */}
+          video and the chat, with two buttons to switch channel. */}
       {slides.length > 1 && (
         <div className="channel-switch-row">
           <button type="button" className="channel-switch-btn" onClick={() => setIndex(safeIndex - 1)}>
@@ -78,15 +192,6 @@ export default function App() {
           <button type="button" className="channel-switch-btn" onClick={() => setIndex(safeIndex + 1)}>
             Next Channel <i className="fas fa-chevron-right" aria-hidden="true" />
           </button>
-        </div>
-      )}
-      {poppedOut && (
-        <div className="pop-out-float">
-          <div className="pop-out-float-header">
-            <span>Now playing</span>
-            <button onClick={() => setPoppedOut(false)} title="Close pop-out">&times;</button>
-          </div>
-          {player}
         </div>
       )}
     </>

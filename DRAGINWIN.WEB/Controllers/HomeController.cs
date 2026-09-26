@@ -86,21 +86,36 @@ namespace DRAGINWIN.WEB.Controllers
 
         public JsonResult GetPlayBoard()
         {
-            var ads = _advertisementManager.GetAll().OrderBy(x => Guid.NewGuid()).ToList();
-
-            var board = new List<object>();
-            for (int i = 0; i < 25 && ads.Count > 0; i++)
-            {
-                board.Add(ShapeAdCard(ads[i % ads.Count], i));
-            }
-
-            // Full ad pool (client-side rotation picks from this to auto-cycle
-            // unpicked board slots - Nico's "random rotate within entire row").
-            var pool = ads.Select(ad => ShapeAdCard(ad)).ToList();
-
+            var board = BuildBoard(_advertisementManager.GetAll().ToList());
             var loggedIn = HttpContext.Session.GetLoginUser() != null;
 
-            return Json(new { board, pool, loggedIn });
+            return Json(new { board, loggedIn });
+        }
+
+        // The single place that decides what the 5x5 board contains, so game
+        // rules can be applied here. Cards no longer move on the client, so
+        // whatever this returns IS the round. Current rule: deal the shuffled
+        // ads across the rows so no product repeats within a row (as long as
+        // there are at least ColsPerRow ads), spreading products evenly
+        // across rows instead of the old fully random per-slot pick.
+        private const int BoardRows = 5;
+        private const int ColsPerRow = 5;
+
+        private List<object> BuildBoard(List<Advertisement> allAds)
+        {
+            var board = new List<object>();
+            if (allAds.Count == 0) return board;
+
+            var ads = allAds.OrderBy(x => Guid.NewGuid()).ToList();
+            for (int row = 0; row < BoardRows; row++)
+            {
+                for (int col = 0; col < ColsPerRow; col++)
+                {
+                    var ad = ads[(row * ColsPerRow + col) % ads.Count];
+                    board.Add(ShapeAdCard(ad, row * ColsPerRow + col));
+                }
+            }
+            return board;
         }
 
         private static string YouTubeEmbedUrl(string url)

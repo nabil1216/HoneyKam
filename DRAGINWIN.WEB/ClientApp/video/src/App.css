@@ -28,9 +28,8 @@
 }
 
 .pop-out-placeholder {
-  width: 100%;
-  height: 100%;
-  min-height: 160px;
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -51,30 +50,63 @@
   cursor: pointer;
 }
 
-.pop-out-float {
+/* Inline: fills the 16:9 slot. Floating: same element, just repositioned
+   by CSS (fixed), so the iframe keeps playing - no re-parenting, no restart. */
+.player-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.player-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.player-floating {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
-  width: 320px;
+  inset: auto;
   z-index: 1030;
+  display: flex;
+  flex-direction: column;
   background: #1C1421;
   border-radius: 10px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
   overflow: hidden;
 }
 
-.pop-out-float-header {
+/* Bootstrap's ".embed-responsive iframe" forces position:absolute on every
+   iframe inside it, which would pull this one out of the flex column and
+   lay it over the header - put it back in normal flow here. */
+.player-floating .player-iframe {
+  position: static;
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+}
+
+.player-interacting .player-iframe {
+  pointer-events: none;
+}
+
+.float-header {
+  flex: 0 0 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 10px;
+  padding: 0 10px;
   background: #FFC000;
   color: #1C1421;
   font-size: 12px;
   font-weight: 600;
+  cursor: move;
+  user-select: none;
+  touch-action: none;
 }
 
-.pop-out-float-header button {
+.float-header button {
   border: none;
   background: none;
   font-size: 18px;
@@ -83,10 +115,16 @@
   color: #1C1421;
 }
 
-@media (max-width: 991px) {
-  .pop-out-float {
-    width: 220px;
-  }
+.float-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+  touch-action: none;
+  background: linear-gradient(135deg, transparent 50%, #FFC000 50%);
+  border-bottom-right-radius: 10px;
 }
 
 .channel-switch-row {

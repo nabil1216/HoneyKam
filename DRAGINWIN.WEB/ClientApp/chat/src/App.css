@@ -30,13 +30,21 @@
   padding-left: 38px;
 }
 
+/* Sits on the input's top edge (like the slow-mode flag) instead of on its
+   own line underneath - that line, plus padding around it, was ~25px that
+   could show another chat message instead. */
 .chat-char-count {
-  display: block;
-  text-align: right;
+  position: absolute;
+  top: -14px;
+  right: 8px;
   font-size: 10px;
+  line-height: 14px;
   color: #aaa;
-  margin-top: 4px;
-  padding-right: 4px;
+}
+
+.comments ul.scroll {
+  padding-bottom: 4px;
+  margin-bottom: 0;
 }
 
 .emoji-picker {
