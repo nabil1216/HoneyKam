@@ -114,6 +114,15 @@
   .pb-info-icon {
     opacity: 1;
   }
+
+  /* Touch: shrink the hit area to the icon itself - phones "snap" a tap
+     to the nearest clickable target, so a big zone steals taps meant to
+     pick the card. */
+  .pb-info-zone {
+    width: 22px;
+    height: 22px;
+    padding: 2px;
+  }
 }
 
 .pb-picked-badge {

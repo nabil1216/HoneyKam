@@ -288,6 +288,69 @@
             margin-top: 4px;
         }
     }
+
+    /* PHONES: two full-height screens you swipe between, instead of
+       squeezing everything onto one. Screen 1 = video, channel buttons,
+       chat (its own scrollbar for older messages) with the message bar
+       at the bottom. Screen 2 = the full game, all 6 rows. Swiping to
+       screen 2 pops the video out to the bottom-right (see the video
+       app's IntersectionObserver) so it keeps playing; the header
+       shrinks to Big Mike, the logo and the hamburger menu (Join/Login
+       and Privacy move into that menu, the footer is hidden). Tablets
+       (576-991px) keep the stacked layout above. */
+    @@media (max-width: 575px) {
+        body.home-page .header-action,
+        body.home-page footer {
+            display: none !important;
+        }
+
+        body.home-page #sticky-header {
+            padding-top: 6px !important;
+            padding-bottom: 6px !important;
+        }
+
+        .play-row {
+            flex-direction: column;
+            flex-wrap: nowrap;
+            overflow-x: hidden;
+            overflow-y: auto;
+            scroll-snap-type: y mandatory;
+            overscroll-behavior-y: contain;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .play-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .play-row > [class*="col"]:nth-child(1),
+        .play-row > [class*="col"]:nth-child(2) {
+            flex: 0 0 100%;
+            height: 100%;
+            min-height: 100%;
+            max-width: 100%;
+            overflow: hidden;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+        }
+
+        .streamView {
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+
+        .streamView .embed-responsive-16by9::before {
+            padding-top: 56.25%;
+        }
+
+        .comments ul.scroll {
+            max-height: none;
+            /* keeps the last message clear of the "0/200" counter that
+               sits on the input's top edge */
+            padding-bottom: 16px;
+        }
+    }
 </style>
 <script>
     // Real, measured viewport height instead of trusting the CSS vh/dvh

@@ -119,6 +119,16 @@
     .header-action {
         display: block !important;
     }
+
+    .phone-only {
+        display: none;
+    }
+
+    @@media (max-width: 575px) {
+        .phone-only {
+            display: list-item;
+        }
+    }
 </style>
 <body class="@ViewData["BodyClass"]">
         <!-- preloader -->
@@ -191,6 +201,18 @@ border-radius: 12px;">
                                         }
                                         <li class="drop-menu @(ViewContext.RouteData.Values["Action"].ToString() == "Instructions"? "active":"" )"><a href="/Account/Instructions">Instructions</a></li>
                                         <li class="drop-menu @(ViewContext.RouteData.Values["Action"].ToString() == "Help"? "active":"" )"><a href="/Account/Help">Help</a></li>
+                                        <li class="drop-menu"><a href="/Account/Privacy">Privacy Policy</a></li>
+                                        @* Phones collapse the header to just the two logos + this menu (the
+                                           Join/Logout control and footer are hidden there), so those live
+                                           here at that width. *@
+                                        @if (LoginCred == null)
+                                        {
+                                            <li class="drop-menu phone-only"><a href="#" class="js-open-login">Join / Login</a></li>
+                                        }
+                                        else
+                                        {
+                                            <li class="drop-menu phone-only"><a href="/Account/Logout">Logout</a></li>
+                                        }
                                     </ul>
                                     </div>
                                     <div class="header-action" style="margin-left: auto;
@@ -430,7 +452,8 @@ letter-spacing: normal;">
 
             // Shared login modal - lives here (not per-page) so any page can
             // open a "Login to Continue" prompt the same way the play board does.
-            $(".login-button.login").on('click', function(event){
+            $(".login-button.login, .js-open-login").on('click', function(event){
+                event.preventDefault();
                 loginModalShow('join');
             });
 

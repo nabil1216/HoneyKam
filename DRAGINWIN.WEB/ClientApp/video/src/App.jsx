@@ -3,15 +3,29 @@ import { createPortal } from 'react-dom'
 import './App.css'
 
 const FLOAT_HEADER = 28
-const MIN_W = 240
-const MIN_H = 160
+const MIN_W = 150
+const MIN_H = 110
+
+const PHONE = '(max-width: 575px)'
+
+// Height of the tray row + Submit button strip at the bottom of the phone's
+// game screen - the default pop-out spot sits just above it so it doesn't
+// cover the drop targets or the Submit button (still bottom-right, and the
+// viewer can move it anywhere).
+const PHONE_GAME_FOOTER = 84
 
 function initialFloatBox() {
-  const w = 360
+  const phone = window.matchMedia(PHONE).matches
+  const w = phone ? 150 : 360
   const h = Math.round((w * 9) / 16) + FLOAT_HEADER
+  let y = window.innerHeight - h - 16
+  if (phone) {
+    const root = document.querySelector('.play-row')
+    if (root) y = root.getBoundingClientRect().bottom - PHONE_GAME_FOOTER - h - 6
+  }
   return {
-    x: Math.max(8, window.innerWidth - w - 16),
-    y: Math.max(8, window.innerHeight - h - 16),
+    x: Math.max(8, window.innerWidth - w - 12),
+    y: Math.max(8, y),
     w,
     h,
   }
@@ -36,6 +50,39 @@ export default function App() {
   const [interacting, setInteracting] = useState(false)
   const [pipWindow, setPipWindow] = useState(null)
   const pipRef = useRef(null)
+  const modeRef = useRef(mode)
+  modeRef.current = mode
+  const autoPopped = useRef(false)
+
+  // Phones: the page is two swipe screens (video/chat, then the game).
+  // When the video screen scrolls mostly out of view, pop the player out
+  // to a floating window so it keeps playing over the game, and put it
+  // back at its live spot when swiping back. It's the same iframe either
+  // way (see the float comment below), so the stream never restarts.
+  useEffect(() => {
+    const root = document.querySelector('.play-row')
+    const target = document.querySelector('.streamView')
+    if (!root || !target) return undefined
+    const mq = window.matchMedia(PHONE)
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!mq.matches) return
+        if (entry.intersectionRatio < 0.5) {
+          if (modeRef.current === 'inline') {
+            autoPopped.current = true
+            setBox(initialFloatBox())
+            setMode('float')
+          }
+        } else if (autoPopped.current) {
+          autoPopped.current = false
+          if (modeRef.current === 'float') setMode('inline')
+        }
+      },
+      { root, threshold: [0.5] }
+    )
+    io.observe(target)
+    return () => io.disconnect()
+  }, [])
 
   useEffect(() => {
     fetch('/Home/GetVideoSlides')
@@ -52,6 +99,7 @@ export default function App() {
   const slide = slides[safeIndex]
 
   async function popOut() {
+    autoPopped.current = false
     // Document Picture-in-Picture (Chrome/Edge) is the only web API that
     // floats above other applications; elsewhere fall back to the in-page
     // window. The stream can't be carried into a different window without
@@ -78,6 +126,7 @@ export default function App() {
   }
 
   function returnToLive() {
+    autoPopped.current = false
     pipRef.current?.close()
     setMode('inline')
   }
