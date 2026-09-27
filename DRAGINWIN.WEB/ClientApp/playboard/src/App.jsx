@@ -328,7 +328,6 @@ export default function App() {
                   <button type="button" className="pb-keep-playing-guest-btn pb-keep-playing-guest-join" onClick={() => openLoginModal('join')}>Join</button>
                 </div>
                 <a href="/Account/Instructions" target="_blank" rel="noreferrer" className="pb-keep-playing-guest-more">Click here to learn more</a>
-                <p className="pb-keep-playing-guest-countdown">Next round in {keepPlayingSeconds}…</p>
               </div>
             )}
           </div>

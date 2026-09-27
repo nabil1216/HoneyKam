@@ -361,12 +361,6 @@ a.pb-title {
   text-decoration: underline;
 }
 
-.pb-keep-playing-guest-countdown {
-  margin: 10px 0 0;
-  font-size: 12px;
-  color: #ddd;
-}
-
 .pb-congrats-backdrop {
   position: fixed;
   inset: 0;
