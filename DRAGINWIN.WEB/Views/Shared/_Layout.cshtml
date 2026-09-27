@@ -153,6 +153,14 @@
         transform: scale(1.3);
     }
 
+    /* Shrink the JOIN/profile button to match the thinner header - vendor
+       style.css hardcodes 35px, sized for the original taller header. */
+    .header-user-login > a,
+    .header-user-login > a i {
+        height: 30px !important;
+        line-height: 30px !important;
+    }
+
     .phone-only {
         display: none;
     }
@@ -207,11 +215,11 @@
                             <div class="main-menu">
                                 <nav>
                                     <a class="advertise-now-btn" href="/Advertise" title="Advertise with us" style="background: #FFF1CA;margin-right: 3px;border-radius: 8px;line-height:0">
-                                        <img src="@Url.Content("~/img/big-mike.png")" alt="Advertise" style="height:40px;width:40px;border-radius:8px;display:block">
+                                        <img src="@Url.Content("~/img/big-mike.png")" alt="Advertise" style="height:32px;width:32px;border-radius:8px;display:block">
 
                                     </a>                                    
                                     <div class="logo">
-                                        <a href="/"><img src="~/img/logo/logo-text.png" asp-append-version="true" style="height:32px;width:auto;border-radius:8px;display:block;padding-left:6px;background-color:#FAC90B;box-sizing:content-box" alt="DragInWin"></a>
+                                        <a href="/"><img src="~/img/logo/logo-text.png" asp-append-version="true" style="height:28px;width:auto;border-radius:8px;display:block;padding-left:5px;background-color:#FAC90B;box-sizing:content-box" alt="DragInWin"></a>
                                     </div>
                                      <div class="dropdown" style="margin-left: 20px;">
                                       <a data-toggle="dropdown" style="background-color: #1C1421;
