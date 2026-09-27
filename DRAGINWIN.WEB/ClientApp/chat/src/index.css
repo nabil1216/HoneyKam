@@ -22,6 +22,9 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  /* Client: trim the message list slightly shorter than the full
+     available height. */
+  margin-bottom: 20px;
 }
 
 .massege-area {
