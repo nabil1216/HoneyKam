@@ -38,7 +38,7 @@ function embedUrl(s) {
   return `${s.link}?rel=0&autoplay=1&mute=1`
 }
 
-const FRAME_ALLOW = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture'
+const FRAME_ALLOW = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
 
 export default function App() {
   const [slides, setSlides] = useState([])
@@ -207,6 +207,7 @@ export default function App() {
                   src={src}
                   frameBorder="0"
                   allow={FRAME_ALLOW}
+                  referrerPolicy="strict-origin-when-cross-origin"
                   allowFullScreen
                 />
                 {floating && <div className="float-resize" onPointerDown={startResize} title="Drag to resize" />}
@@ -233,6 +234,7 @@ export default function App() {
                   src={src}
                   frameBorder="0"
                   allow={FRAME_ALLOW}
+                  referrerPolicy="strict-origin-when-cross-origin"
                   allowFullScreen
                   style={{ width: '100%', height: '100vh', border: 0, display: 'block' }}
                 />,
