@@ -210,6 +210,20 @@ export default function App() {
                   allowFullScreen
                 />
                 {floating && <div className="float-resize" onPointerDown={startResize} title="Drag to resize" />}
+                {/* Double placement (Nico): the same prev/next control also
+                    lives ON the player itself, not just in the row below -
+                    small round, hidden until hovered so it doesn't sit on
+                    top of the stream at all times. */}
+                {!floating && slides.length > 1 && (
+                  <>
+                    <button className="chan-overlay-btn chan-overlay-prev" onClick={() => setIndex(safeIndex - 1)} title="Previous channel">
+                      <i className="fas fa-chevron-left" aria-hidden="true" />
+                    </button>
+                    <button className="chan-overlay-btn chan-overlay-next" onClick={() => setIndex(safeIndex + 1)} title="Next channel">
+                      <i className="fas fa-chevron-right" aria-hidden="true" />
+                    </button>
+                  </>
+                )}
               </div>
             )}
             {mode === 'pip' && pipWindow &&
@@ -230,19 +244,35 @@ export default function App() {
           </button>
         </div>
       </div>
-      {/* Nico's goal-view spec: a dedicated "Change Channel" row between the
-          video and the chat, with two buttons to switch channel. */}
-      {slides.length > 1 && (
-        <div className="channel-switch-row">
-          <button type="button" className="channel-switch-btn" onClick={() => setIndex(safeIndex - 1)}>
-            <i className="fas fa-chevron-left" aria-hidden="true" /> Prev Channel
-          </button>
-          <span className="channel-switch-label">{slide.title || `Channel ${safeIndex + 1} / ${slides.length}`}</span>
-          <button type="button" className="channel-switch-btn" onClick={() => setIndex(safeIndex + 1)}>
-            Next Channel <i className="fas fa-chevron-right" aria-hidden="true" />
-          </button>
-        </div>
-      )}
+      {/* Nico: one row between the video and the chat with everything that
+          used to be two separate rows (social icons + channel switcher).
+          Dots default small (for space) - hovering one pops a small bubble
+          with that channel's name instead of a full always-on label, and
+          "jump" straight to any channel instead of only stepping one at a
+          time with prev/next. */}
+      <div className="channel-switch-row">
+        <ul className="channel-social">
+          <li><a href="#"><i className="fab fa-facebook-f" /></a></li>
+          <li><a href="#"><i className="fab fa-instagram" /></a></li>
+          <li><a href="#"><i className="fab fa-twitter" /></a></li>
+          <li><a href="#"><i className="fab fa-youtube" /></a></li>
+          <li><a href="#"><i className="fab fa-twitch" /></a></li>
+        </ul>
+        {slides.length > 1 && (
+          <div className="channel-dots">
+            {slides.map((s, i) => (
+              <button
+                key={i}
+                type="button"
+                className={`channel-dot${i === safeIndex ? ' channel-dot-active' : ''}`}
+                onClick={() => setIndex(i)}
+              >
+                <span className="channel-dot-bubble">{s.title || `Channel ${i + 1}`}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </>
   )
 }

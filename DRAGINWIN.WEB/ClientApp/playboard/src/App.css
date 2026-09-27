@@ -25,11 +25,10 @@
 .pb-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  /* Rows 1-5 are the 5 prize rows, sharing the available height equally;
-     row 6 (the submission tray) is a slim "border buffer" row that only
-     takes the height its own slots need, per Nico's goal-view spec - the
-     tray is this grid's 6th row, not a separate widget below it. */
-  grid-template-rows: repeat(5, minmax(0, 1fr)) auto;
+  /* Nico: all 6 rows must be the same size (the only difference is row 6
+     has no brand-name link under it) - equal fr shares, not row 6 sized
+     to just its own content. */
+  grid-template-rows: repeat(6, minmax(0, 1fr));
   /* More row-gap than column-gap on purpose - a product's brand-name
      label sits right under its own image, so a tight vertical gap
      between rows reads as the label overlapping/touching the next
@@ -169,7 +168,7 @@ a.pb-title {
    matching .pb-card) rather than a separately-themed widget, with a top
    border as the "buffer" connecting it to row 5. */
 .pb-tray-slot {
-  height: 56px;
+  height: 100%;
   background: #fff;
   border: 2px solid #eee;
   border-top: 3px solid #FFC000;

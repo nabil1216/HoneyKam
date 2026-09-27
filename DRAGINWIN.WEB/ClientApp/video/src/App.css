@@ -127,52 +127,131 @@
   border-bottom-right-radius: 10px;
 }
 
+/* In-video overlay prev/next (double placement with the dot row below) -
+   small round, hidden until the player is hovered so it isn't sitting on
+   top of the stream at all times. */
+.chan-overlay-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s;
+}
+
+.player-frame:hover .chan-overlay-btn {
+  opacity: 1;
+}
+
+.chan-overlay-btn:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.chan-overlay-prev {
+  left: 8px;
+}
+
+.chan-overlay-next {
+  right: 8px;
+}
+
+/* Nico: one row for everything that used to be two (social icons +
+   channel switcher). */
 .channel-switch-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
   margin-top: 4px;
-  padding: 4px 6px;
+  padding: 4px 8px;
   background: #1D1D1D;
   border-radius: 8px;
 }
 
-.channel-switch-btn {
-  flex: 0 0 auto;
+.channel-social {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.channel-social a {
+  color: #FFC000;
+  font-size: 13px;
+}
+
+/* Dots default small (space) - the active one is the only one that grows,
+   rather than every dot being a full labeled button at all times. */
+.channel-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.channel-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  padding: 0;
   border: none;
-  border-radius: 50px;
-  padding: 4px 10px;
-  background: #FFC000;
-  color: #1C1421;
-  font-size: 11px;
-  font-weight: 600;
+  border-radius: 50%;
+  background: #666;
   cursor: pointer;
-  white-space: nowrap;
+  transition: transform 0.15s, background 0.15s;
 }
 
-.channel-switch-btn:hover {
-  background: #e4a101;
+.channel-dot-active {
+  background: #FFC000;
+  transform: scale(1.4);
 }
 
-.channel-switch-label {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-align: center;
+.channel-dot:hover {
+  background: #FFC000;
+}
+
+/* "hover over dot and icon image could show in an expand bubble pop" -
+   channel name in a small tooltip above the dot, not shown by default. */
+.channel-dot-bubble {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  margin-bottom: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #1C1421;
+  border: 1px solid #FFC000;
   color: #fff;
-  font-size: 11px;
+  font-size: 10px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.channel-dot:hover .channel-dot-bubble {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 
 @media (max-width: 991px) {
-  .channel-switch-label {
-    display: none;
+  .channel-social {
+    gap: 6px;
   }
 
-  .channel-switch-btn {
-    font-size: 10px;
-    padding: 3px 8px;
+  .channel-social a {
+    font-size: 12px;
   }
 }

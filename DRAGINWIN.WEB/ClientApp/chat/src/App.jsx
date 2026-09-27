@@ -168,17 +168,19 @@ export default function App() {
         >
           <i className="fas fa-smile" aria-hidden="true" />
         </button>
-        <input
-          ref={inputRef}
-          type="text"
-          placeholder="Say something"
-          className="massege-input chat-input-with-emoji"
-          value={text}
-          maxLength={MAX_MESSAGE_LENGTH}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={handleKeyDown}
-        />
-        <span className="chat-char-count">{text.length}/{MAX_MESSAGE_LENGTH}</span>
+        <div className="massege-input-wrap">
+          <input
+            ref={inputRef}
+            type="text"
+            placeholder="Say something"
+            className="massege-input chat-input-with-emoji"
+            value={text}
+            maxLength={MAX_MESSAGE_LENGTH}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={handleKeyDown}
+          />
+          <span className="chat-char-count">{text.length}/{MAX_MESSAGE_LENGTH}</span>
+        </div>
         <button className="send-btn" type="button" onClick={sendMessage}>
           <i className="fas fa-paper-plane" aria-hidden="true" />
           <span className="send-btn-label">Send</span>

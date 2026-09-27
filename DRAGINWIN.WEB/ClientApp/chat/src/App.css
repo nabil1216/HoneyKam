@@ -30,16 +30,28 @@
   padding-left: 38px;
 }
 
-/* Sits on the input's top edge (like the slow-mode flag) instead of on its
-   own line underneath - that line, plus padding around it, was ~25px that
-   could show another chat message instead. */
+/* Nico: move the counter into the message input itself ("chat insert text
+   section") instead of a separate line taking its own height below it -
+   a stacked 3-line Send button (icon/label/counter) turned out too cramped
+   for the pill's own size, so it sits inside the input box instead. */
+.massege-input-wrap {
+  position: relative;
+  width: 100%;
+}
+
 .chat-char-count {
   position: absolute;
-  top: -14px;
-  right: 8px;
+  right: 96px;
+  bottom: 8px;
   font-size: 10px;
-  line-height: 14px;
   color: #aaa;
+  pointer-events: none;
+}
+
+@media (max-width: 480px) {
+  .chat-char-count {
+    display: none;
+  }
 }
 
 .comments ul.scroll {

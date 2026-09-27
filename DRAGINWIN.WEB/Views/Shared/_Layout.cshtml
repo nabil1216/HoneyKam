@@ -120,6 +120,39 @@
         display: block !important;
     }
 
+    /* Nico: header row items weren't vertically centered against each
+       other, and the header was taking more height than it needed -
+       .main-menu nav is already align-items:center (style.css), but its
+       own children (logo/hamburger/header-action) each carry their own
+       padding/line-height, so give them all a consistent baseline instead
+       of relying on each element's own box happening to match. */
+    .main-menu nav,
+    .header-action ul,
+    .header-action li,
+    .header-user-login {
+        align-items: center;
+    }
+
+    .header-action ul,
+    .header-action li {
+        display: flex;
+        margin: 0;
+    }
+
+    /* Nico: the heart was a button - expands slightly on hover, clicks
+       through (default: Advertise page). */
+    .footer-heart {
+        display: inline-block;
+        color: #E4405F;
+        margin: 0 2px;
+        transform: scale(1);
+        transition: transform 0.15s;
+    }
+
+    .footer-heart:hover {
+        transform: scale(1.3);
+    }
+
     .phone-only {
         display: none;
     }
@@ -178,12 +211,12 @@
 
                                     </a>                                    
                                     <div class="logo">
-                                        <a href="/"><img src="@Url.Content("~/img/logo/logo.png")" style="height:40px;width:auto;border-radius:8px" alt="Logo"></a>
+                                        <a href="/"><img src="@Url.Content("~/img/logo/logo-text.png")" style="height:32px;width:auto;border-radius:8px;display:block" alt="DragInWin"></a>
                                     </div>
                                      <div class="dropdown" style="margin-left: 20px;">
                                       <a data-toggle="dropdown" style="background-color: #1C1421;
-padding: 4px 9px 3px 9px;border-radius: 5px;
-border: 1px solid white;">
+padding: 4px 9px;border-radius: 5px;
+border: 1px solid white;display:inline-flex;align-items:center;">
                                           <i class="fa fa-bars" style="color: white;"></i>
                                       </a>
                                       <ul class="dropdown-menu" style="padding: 5px;
@@ -408,15 +441,16 @@ margin-right: 0;">
     <!-- footer-area -->
 
     <footer style="width: 100%;">
-        <p style="margin-bottom:0px;color:black;text-align:center;margin-top:-7px;font-family: 'Poppins';
-font-size: 15px;
+        <p style="margin-bottom:0px;color:black;text-align:center;margin-top:0;font-family: 'Poppins';
+font-size: 13px;
 font-weight: normal;
 font-stretch: normal;
 font-style: normal;
 letter-spacing: normal;">
-            Created with by DragInWin.com since 2026 for purpose of
-            education only. &nbsp;|&nbsp;
-            <a href="/Account/Privacy" style="color:inherit;text-decoration:underline">Privacy Policy</a>
+            Created with
+            <a href="/Advertise" class="footer-heart" title="Advertise with us"><i class="fas fa-heart"></i></a>
+            by DragInWin.com since 2021 for
+            <a href="/Account/Privacy" style="color:inherit;text-decoration:underline">purpose of education only.</a>
         </p>
     </footer>
         <!-- footer-area-end -->

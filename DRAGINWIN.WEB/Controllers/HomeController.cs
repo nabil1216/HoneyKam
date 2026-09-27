@@ -65,6 +65,15 @@ namespace DRAGINWIN.WEB.Controllers
 
             var result = slides.Take(6).Select(p => new { status = p.Status, link = p.Link }).ToList();
 
+            // Nico: "Always playing (something)" - if no admin-curated
+            // channel and no logged-in user's own primary channel exist yet,
+            // fall back to a fixed demo video instead of showing a blank
+            // player. Embed form of https://www.youtube.com/watch?v=TZ3mxF4U__k
+            if (result.Count == 0)
+            {
+                result.Add(new { status = 1, link = "https://www.youtube.com/embed/TZ3mxF4U__k" });
+            }
+
             return Json(new { slides = result });
         }
 
