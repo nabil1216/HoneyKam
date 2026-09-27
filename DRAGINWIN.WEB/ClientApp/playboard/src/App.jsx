@@ -273,13 +273,6 @@ export default function App() {
         })}
       </div>
 
-      {/* No Submit button - picking the 5th row auto-submits (see the
-          useEffect above). This just shows progress/in-flight state. */}
-      <div className="pb-submit-row">
-        <span className="pb-submit-status">
-          {submitting ? 'Submitting…' : `${picked.filter((p) => p != null).length}/${TRAY_SIZE} picked`}
-        </span>
-      </div>
 
       {result && result.status === 'Win' && result.awarded && (
         <div className="pb-congrats-backdrop">

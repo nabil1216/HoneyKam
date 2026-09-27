@@ -204,12 +204,6 @@ a.pb-title {
   text-align: center;
 }
 
-.pb-submit-row {
-  flex: 0 0 auto;
-  display: flex;
-  justify-content: center;
-}
-
 .pb-tray-slot img {
   width: 100%;
   height: 100%;
@@ -233,14 +227,6 @@ a.pb-title {
   color: #fff;
   cursor: pointer;
   padding: 0;
-}
-
-.pb-submit-status {
-  display: block;
-  margin: 3px auto 0;
-  font-size: 12px;
-  font-weight: 600;
-  color: #666;
 }
 
 .pb-modal-backdrop {
