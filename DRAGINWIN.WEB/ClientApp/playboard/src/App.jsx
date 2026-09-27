@@ -40,7 +40,12 @@ function brandName(url) {
   return domainRoot(url).replace(/\.[a-z]+$/i, '').toLowerCase()
 }
 
-function openLoginModal(tab) {
+// Always explicit about which tab - without one, the modal stays on
+// whichever tab was left active by an unrelated previous open, which
+// isn't predictable. Calls that aren't Enter/Join buttons themselves
+// (pick/detail/RequiresLogin prompts) are "please log in to continue",
+// so Enter is the right default there.
+function openLoginModal(tab = 'enter') {
   if (typeof window.loginModalShow === 'function') {
     window.loginModalShow(tab)
     return

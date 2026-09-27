@@ -6,9 +6,13 @@ const AVATAR_COLORS = ['#2EFFAB', '#FF2EE3', '#2c0b85', '#bb7b1c', '#26e430', '#
 const MAX_MESSAGE_LENGTH = 200
 const EMOJIS = ['😀', '😂', '😍', '😎', '🤔', '😢', '😡', '👍', '👎', '🎉', '🔥', '❤️', '💯', '🙌', '👏', '😮']
 
-function openLoginModal() {
+// Always explicit about which tab - without one, the modal stays on
+// whichever tab was left active by an unrelated previous open, which
+// isn't predictable. These prompts are "please log in to continue", so
+// Enter is the right default here (not Join).
+function openLoginModal(tab = 'enter') {
   if (typeof window.loginModalShow === 'function') {
-    window.loginModalShow()
+    window.loginModalShow(tab)
     return
   }
   const $ = window.jQuery
