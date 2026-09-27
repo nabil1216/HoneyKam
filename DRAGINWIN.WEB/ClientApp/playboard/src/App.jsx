@@ -18,10 +18,9 @@ function rowOf(index) {
 // switch pointer type mid-session.
 const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches
 // "KEEP PLAYING!" loss screen: auto-counts down to the next round.
-// Client's game-flow spec: "READY, (then) 3... bottom boxes cleared at
-// 2... repeat start step 1 after 1" - a 4-tick sequence (READY/3/2/1),
-// not a plain 5-4-3-2-1 count.
-const KEEP_PLAYING_SECONDS = 4
+// Client revised the earlier READY/3/2/1 sequence to a plain 5-4-3-2-1
+// count.
+const KEEP_PLAYING_SECONDS = 5
 
 // Nico's Advertisement spec: the designated website is shown two ways -
 // "casio.com" (root domain, no www) in the detail box, and just "casio"
@@ -313,7 +312,7 @@ export default function App() {
                 <p>No winners that time.</p>
                 <p className="pb-keep-playing-label">Starting the next game in:</p>
                 <div className="pb-keep-playing-ring" style={{ '--pct': keepPlayingSeconds / KEEP_PLAYING_SECONDS }}>
-                  <span>{keepPlayingSeconds === KEEP_PLAYING_SECONDS ? 'READY' : keepPlayingSeconds}</span>
+                  <span>{keepPlayingSeconds}</span>
                 </div>
               </>
             ) : (
@@ -329,6 +328,7 @@ export default function App() {
                   <button type="button" className="pb-keep-playing-guest-btn pb-keep-playing-guest-join" onClick={() => openLoginModal('join')}>Join</button>
                 </div>
                 <a href="/Account/Instructions" target="_blank" rel="noreferrer" className="pb-keep-playing-guest-more">Click here to learn more</a>
+                <p className="pb-keep-playing-guest-countdown">Next round in {keepPlayingSeconds}…</p>
               </div>
             )}
           </div>
