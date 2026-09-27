@@ -231,23 +231,79 @@ namespace DRAGINWIN.WEB.Controllers
             public List<int> AdvertisementIds { get; set; }
         }
 
-        [LoginRequired]
+        private class PendingWin
+        {
+            public decimal PrizeAmount { get; set; }
+            public int AwardedAdvertisementId { get; set; }
+        }
+
+        private const string PendingWinSessionKey = "PendingWin";
+
+        // No [LoginRequired] - Nico: "if you are the winner then you need to
+        // login, otherwise you can play the game" - anyone can pick/drag/
+        // submit without an account. The win schedule only depends on which
+        // turn number this is, not on who's playing, so a logged-out
+        // visitor's turn count is tracked per-session instead of per-user
+        // (Session:AnonPlays) and never touches the Plays table.
+        //
+        // If THIS turn is a winning one, the win is computed and stashed in
+        // Session (not revealed, not recorded) and the client shows the
+        // login modal instead. Recomputing the turn fresh from the now-
+        // logged-in account's own DB history after login would almost never
+        // land on the same winning turn number again (a brand-new signup's
+        // first real play is turn 1, not wherever their anonymous play left
+        // off) - that would show them losing right after being told they
+        // won. So the pending win is claimed as-is on their very next
+        // playinsert call once logged in, instead of being recomputed.
         [HttpPost]
         public JsonResult playinsert([FromBody] PlayInsertRequest request)
         {
             var sessionUser = HttpContext.Session.GetLoginUser();
-            var previousPlays = _playManager.GetAll().Count(x => x.UserId == sessionUser.UserId);
+
+            if (sessionUser != null)
+            {
+                var pendingJson = HttpContext.Session.GetString(PendingWinSessionKey);
+                if (pendingJson != null)
+                {
+                    var pending = Newtonsoft.Json.JsonConvert.DeserializeObject<PendingWin>(pendingJson);
+                    HttpContext.Session.Remove(PendingWinSessionKey);
+
+                    var pendingAd = _advertisementManager.GetFirstOrDefault(a => a.Id == pending.AwardedAdvertisementId);
+                    _playManager.Add(new Play
+                    {
+                        Status = "Win",
+                        CreateDate = DateTime.Now,
+                        UserId = sessionUser.UserId,
+                        GiftStatus = ENTITIES.GiftStatus.Unclaimed,
+                        PrizeAmount = pending.PrizeAmount,
+                        AwardedAdvertisementId = pending.AwardedAdvertisementId,
+                    });
+
+                    return Json(new
+                    {
+                        status = "Win",
+                        prizeAmount = pending.PrizeAmount,
+                        awarded = pendingAd == null ? null : new
+                        {
+                            id = pendingAd.Id,
+                            title = pendingAd.Title,
+                            price = pendingAd.Price,
+                            imageUrl = string.IsNullOrEmpty(pendingAd.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : $"/Uploads/Advertisement/{pendingAd.ImageFile}",
+                        },
+                    });
+                }
+            }
+
+            var previousPlays = sessionUser != null
+                ? _playManager.GetAll().Count(x => x.UserId == sessionUser.UserId)
+                : HttpContext.Session.GetInt32("AnonPlays") ?? 0;
             var turnInCycle = (previousPlays % CycleLength) + 1;
 
-            var play = new Play
-            {
-                Status = "Loose",
-                CreateDate = DateTime.Now,
-                UserId = sessionUser.UserId,
-                GiftStatus = ENTITIES.GiftStatus.Unclaimed
-            };
-
             object awarded = null;
+            string status = "Loose";
+            decimal? prizeAmount = null;
+            int? awardedId = null;
+
             if (TurnPrizeTiers.TryGetValue(turnInCycle, out var tierAmount)
                 && request?.AdvertisementIds != null && request.AdvertisementIds.Count > 0)
             {
@@ -260,9 +316,9 @@ namespace DRAGINWIN.WEB.Controllers
 
                 if (closest != null)
                 {
-                    play.Status = "Win";
-                    play.PrizeAmount = tierAmount;
-                    play.AwardedAdvertisementId = closest.Id;
+                    status = "Win";
+                    prizeAmount = tierAmount;
+                    awardedId = closest.Id;
                     awarded = new
                     {
                         id = closest.Id,
@@ -273,9 +329,31 @@ namespace DRAGINWIN.WEB.Controllers
                 }
             }
 
-            _playManager.Add(play);
+            if (status == "Win" && sessionUser == null)
+            {
+                HttpContext.Session.SetString(PendingWinSessionKey, Newtonsoft.Json.JsonConvert.SerializeObject(
+                    new PendingWin { PrizeAmount = prizeAmount.Value, AwardedAdvertisementId = awardedId.Value }));
+                return Json(new { status = "RequiresLogin" });
+            }
 
-            return Json(new { status = play.Status, prizeAmount = play.PrizeAmount, awarded });
+            if (sessionUser != null)
+            {
+                _playManager.Add(new Play
+                {
+                    Status = status,
+                    CreateDate = DateTime.Now,
+                    UserId = sessionUser.UserId,
+                    GiftStatus = ENTITIES.GiftStatus.Unclaimed,
+                    PrizeAmount = prizeAmount,
+                    AwardedAdvertisementId = awardedId,
+                });
+            }
+            else
+            {
+                HttpContext.Session.SetInt32("AnonPlays", previousPlays + 1);
+            }
+
+            return Json(new { status, prizeAmount, awarded });
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

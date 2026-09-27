@@ -66,6 +66,19 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+
+/* Nico: hover feedback moving around the game section - not shown on
+   touch devices, which have no hover and would otherwise get stuck
+   showing this after a tap. */
+@media (hover: hover) {
+  .pb-card:hover {
+    transform: scale(1.03);
+    border-color: #FFC000;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    z-index: 1;
+  }
 }
 
 .pb-card-picked {

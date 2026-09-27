@@ -54,7 +54,6 @@ function openLoginModal() {
 
 export default function App() {
   const [board, setBoard] = useState([])
-  const [loggedIn, setLoggedIn] = useState(false)
   const [loading, setLoading] = useState(true)
   // picked[row] = the board index chosen from that row, or null - exactly
   // one slot per row, not a free-form list of up to 5 picks.
@@ -71,7 +70,6 @@ export default function App() {
       .then((r) => r.json())
       .then((data) => {
         setBoard(data.board || [])
-        setLoggedIn(!!data.loggedIn)
         setLoading(false)
       })
       .catch(() => setLoading(false))
@@ -82,10 +80,8 @@ export default function App() {
   }, [loadBoard])
 
   function pickCard(index) {
-    if (!loggedIn) {
-      openLoginModal()
-      return
-    }
+    // Nico: anyone can play without an account - login is only required
+    // if a submitted turn actually wins (see handleSubmit).
     const row = rowOf(index)
     setPicked((p) => {
       const next = [...p]
@@ -103,10 +99,6 @@ export default function App() {
   }
 
   function openDetail(card) {
-    if (!loggedIn) {
-      openLoginModal()
-      return
-    }
     setDetailCard(card)
   }
 
@@ -117,7 +109,6 @@ export default function App() {
   }
 
   function handleDragStart(index) {
-    if (!loggedIn) return
     setDragIndex(index)
   }
 
@@ -147,6 +138,15 @@ export default function App() {
         return
       }
       const data = await res.json()
+      // This turn is a winner, but the player isn't logged in yet - the
+      // turn was deliberately NOT consumed server-side (see playinsert),
+      // so after logging in the same picks can just be resubmitted and
+      // this time actually recorded and claimed under their account.
+      if (data.status === 'RequiresLogin') {
+        openLoginModal()
+        setSubmitting(false)
+        return
+      }
       setResult(data)
       if (data.status !== 'Win') {
         setKeepPlayingSeconds(KEEP_PLAYING_SECONDS)
@@ -205,7 +205,7 @@ export default function App() {
             <div className="pb-cell" key={card.index}>
               <div
                 className={`pb-card${isPicked ? ' pb-card-picked' : ''}`}
-                draggable={loggedIn}
+                draggable
                 onDragStart={() => handleDragStart(card.index)}
                 onClick={IS_TOUCH ? () => pickCard(card.index) : undefined}
                 onDoubleClick={IS_TOUCH ? undefined : () => pickCard(card.index)}
@@ -259,21 +259,20 @@ export default function App() {
         })}
       </div>
 
-      {/* Logged-out visitors already hit the login modal the moment they
-          double-click/tap or drag any card (pickCard/openDetail both call
-          openLoginModal() when !loggedIn) - a second "Login to Play"
-          button here was a redundant, unneeded second entry point. */}
-      {loggedIn && (
-        <div className="pb-submit-row">
-          <button
-            className="pb-submit-btn"
-            disabled={picked.some((p) => p == null) || submitting}
-            onClick={handleSubmit}
-          >
-            {submitting ? 'Submitting…' : `Submit (${picked.filter((p) => p != null).length}/${TRAY_SIZE})`}
-          </button>
-        </div>
-      )}
+      {/* Nico: anyone can play without an account - login is only required
+          if a submitted turn actually wins, which playinsert enforces
+          server-side (returns "RequiresLogin" instead of consuming the
+          turn), so the Submit button itself no longer needs to be gated
+          on loggedIn. */}
+      <div className="pb-submit-row">
+        <button
+          className="pb-submit-btn"
+          disabled={picked.some((p) => p == null) || submitting}
+          onClick={handleSubmit}
+        >
+          {submitting ? 'Submitting…' : `Submit (${picked.filter((p) => p != null).length}/${TRAY_SIZE})`}
+        </button>
+      </div>
 
       {result && result.status === 'Win' && result.awarded && (
         <div className="pb-congrats-backdrop">
