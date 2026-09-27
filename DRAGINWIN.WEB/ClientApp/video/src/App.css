@@ -239,6 +239,12 @@
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.15s, transform 0.15s;
+  /* Iframes composite above regular DOM content in some browsers
+     regardless of DOM order, even for an earlier sibling with a lower
+     z-index (a well-known "iframe always on top" quirk) - without a
+     z-index here the bubble was popping up behind the video instead of
+     over it. */
+  z-index: 20;
 }
 
 .channel-dot:hover .channel-dot-bubble {
