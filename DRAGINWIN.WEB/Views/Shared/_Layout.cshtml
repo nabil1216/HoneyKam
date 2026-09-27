@@ -494,9 +494,13 @@ letter-spacing: normal;">
 
             // Shared login modal - lives here (not per-page) so any page can
             // open a "Login to Continue" prompt the same way the play board does.
+            // Nico: this button is labeled "Join" but its click behavior
+            // should default to the Enter/Login tab - most people clicking
+            // it are returning users who want to log in, not sign up; Join
+            // is one tab-click away for anyone who does want that.
             $(".login-button.login, .js-open-login").on('click', function(event){
                 event.preventDefault();
-                loginModalShow('join');
+                loginModalShow('enter');
             });
 
             function loginModalShow(tab){
