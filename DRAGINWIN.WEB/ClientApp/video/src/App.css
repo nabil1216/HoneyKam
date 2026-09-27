@@ -215,6 +215,11 @@
 .channel-dot-active {
   background: #FFC000;
   transform: scale(1.4);
+  /* transform establishes its own stacking context, so the bubble's
+     z-index:20 was only being compared against this dot's OWN other
+     children (none), not the video sibling - the active dot itself
+     needs a z-index high enough to win that outer comparison too. */
+  z-index: 21;
 }
 
 .channel-dot:hover {
