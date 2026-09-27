@@ -41,9 +41,9 @@ function brandName(url) {
   return domainRoot(url).replace(/\.[a-z]+$/i, '').toLowerCase()
 }
 
-function openLoginModal() {
+function openLoginModal(tab) {
   if (typeof window.loginModalShow === 'function') {
-    window.loginModalShow()
+    window.loginModalShow(tab)
     return
   }
   const $ = window.jQuery
@@ -54,6 +54,7 @@ function openLoginModal() {
 
 export default function App() {
   const [board, setBoard] = useState([])
+  const [loggedIn, setLoggedIn] = useState(false)
   const [loading, setLoading] = useState(true)
   // picked[row] = the board index chosen from that row, or null - exactly
   // one slot per row, not a free-form list of up to 5 picks.
@@ -70,6 +71,7 @@ export default function App() {
       .then((r) => r.json())
       .then((data) => {
         setBoard(data.board || [])
+        setLoggedIn(!!data.loggedIn)
         setLoading(false)
       })
       .catch(() => setLoading(false))
@@ -305,12 +307,30 @@ export default function App() {
       {keepPlayingSeconds !== null && (
         <div className="pb-keep-playing-backdrop">
           <div className="pb-keep-playing">
-            <h4>KEEP PLAYING!</h4>
-            <p>No winners that time.</p>
-            <p className="pb-keep-playing-label">Starting the next game in:</p>
-            <div className="pb-keep-playing-ring" style={{ '--pct': keepPlayingSeconds / KEEP_PLAYING_SECONDS }}>
-              <span>{keepPlayingSeconds === KEEP_PLAYING_SECONDS ? 'READY' : keepPlayingSeconds}</span>
-            </div>
+            {loggedIn ? (
+              <>
+                <h4>KEEP PLAYING!</h4>
+                <p>No winners that time.</p>
+                <p className="pb-keep-playing-label">Starting the next game in:</p>
+                <div className="pb-keep-playing-ring" style={{ '--pct': keepPlayingSeconds / KEEP_PLAYING_SECONDS }}>
+                  <span>{keepPlayingSeconds === KEEP_PLAYING_SECONDS ? 'READY' : keepPlayingSeconds}</span>
+                </div>
+              </>
+            ) : (
+              // Client's game-flow spec: a guest's loss screen offers
+              // Enter/Join instead of the countdown ring - the countdown
+              // (and its tray-reset-at-2/next-round timing) still runs the
+              // same in the background either way, only what's shown differs.
+              <div className="pb-keep-playing-guest">
+                <img src="/img/logo/logo-text.png" alt="DragInWin" className="pb-keep-playing-guest-logo" />
+                <h4>Keep Playing!</h4>
+                <div className="pb-keep-playing-guest-actions">
+                  <button type="button" className="pb-keep-playing-guest-btn pb-keep-playing-guest-enter" onClick={() => openLoginModal('enter')}>Enter</button>
+                  <button type="button" className="pb-keep-playing-guest-btn pb-keep-playing-guest-join" onClick={() => openLoginModal('join')}>Join</button>
+                </div>
+                <a href="/Account/Instructions" target="_blank" rel="noreferrer" className="pb-keep-playing-guest-more">Click here to learn more</a>
+              </div>
+            )}
           </div>
         </div>
       )}

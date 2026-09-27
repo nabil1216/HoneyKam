@@ -312,6 +312,55 @@ a.pb-title {
   color: #fff;
 }
 
+/* Guest loss screen: DragInWin logo + Enter/Join instead of the
+   countdown ring (client's game-flow mock). */
+.pb-keep-playing-guest-logo {
+  height: 36px;
+  width: auto;
+  margin: 0 auto 10px;
+  display: block;
+  border-radius: 6px;
+}
+
+.pb-keep-playing-guest h4 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 16px;
+  color: #fff;
+}
+
+.pb-keep-playing-guest-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.pb-keep-playing-guest-btn {
+  border: none;
+  border-radius: 50px;
+  padding: 8px 28px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pb-keep-playing-guest-enter {
+  background: #2EACFF;
+  color: #fff;
+}
+
+.pb-keep-playing-guest-join {
+  background: #FFC000;
+  color: #1C1421;
+}
+
+.pb-keep-playing-guest-more {
+  display: block;
+  font-size: 11px;
+  color: #bbb;
+  text-decoration: underline;
+}
+
 .pb-congrats-backdrop {
   position: fixed;
   inset: 0;
