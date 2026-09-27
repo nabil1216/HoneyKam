@@ -226,21 +226,12 @@ a.pb-title {
   padding: 0;
 }
 
-.pb-submit-btn {
+.pb-submit-status {
   display: block;
   margin: 6px auto 0;
-  border: none;
-  border-radius: 50px;
-  padding: 6px 24px;
-  background: #ffc107;
-  color: #1C1421;
+  font-size: 12px;
   font-weight: 600;
-  cursor: pointer;
-}
-
-.pb-submit-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  color: #666;
 }
 
 .pb-modal-backdrop {

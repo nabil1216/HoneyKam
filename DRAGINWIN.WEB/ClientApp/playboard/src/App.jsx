@@ -121,6 +121,14 @@ export default function App() {
     setDragIndex(null)
   }
 
+  // Auto-submits the instant the 5th row is filled - no Submit button.
+  useEffect(() => {
+    if (picked.every((p) => p != null) && !submitting && result == null && keepPlayingSeconds == null) {
+      handleSubmit()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picked])
+
   async function handleSubmit() {
     if (picked.some((p) => p == null) || submitting) return
     setSubmitting(true)
@@ -259,19 +267,12 @@ export default function App() {
         })}
       </div>
 
-      {/* Nico: anyone can play without an account - login is only required
-          if a submitted turn actually wins, which playinsert enforces
-          server-side (returns "RequiresLogin" instead of consuming the
-          turn), so the Submit button itself no longer needs to be gated
-          on loggedIn. */}
+      {/* No Submit button - picking the 5th row auto-submits (see the
+          useEffect above). This just shows progress/in-flight state. */}
       <div className="pb-submit-row">
-        <button
-          className="pb-submit-btn"
-          disabled={picked.some((p) => p == null) || submitting}
-          onClick={handleSubmit}
-        >
-          {submitting ? 'Submitting…' : `Submit (${picked.filter((p) => p != null).length}/${TRAY_SIZE})`}
-        </button>
+        <span className="pb-submit-status">
+          {submitting ? 'Submitting…' : `${picked.filter((p) => p != null).length}/${TRAY_SIZE} picked`}
+        </span>
       </div>
 
       {result && result.status === 'Win' && result.awarded && (
