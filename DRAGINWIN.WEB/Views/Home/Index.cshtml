@@ -130,6 +130,11 @@
         min-height: 0;
         display: flex;
         flex-direction: column;
+        /* Bootstrap's pb-2 class (on <main> in _Layout.cshtml) adds 8px of
+           bottom padding meant for normal content pages - on this
+           fit-to-viewport page it's dead space between the game area and
+           the footer that the grid could use instead. */
+        padding-bottom: 0 !important;
     }
 
     .play-row {
@@ -137,6 +142,9 @@
         flex: 1 1 auto;
         min-height: 0;
         overflow: hidden;
+        /* Bootstrap's pt-2 class (on .play-row below) - trimmed from 8px to
+           give the grid a little more height too, same reasoning as above. */
+        padding-top: 4px !important;
     }
 
     .play-row > [class*="col"] {
