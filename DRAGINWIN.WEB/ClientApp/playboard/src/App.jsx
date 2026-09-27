@@ -17,10 +17,11 @@ function rowOf(index) {
 // picks there; mouse users double-click. Evaluated once - a device doesn't
 // switch pointer type mid-session.
 const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches
-// "KEEP PLAYING!" loss screen (Doc #2 pg 2): auto-counts down to the next
-// round instead of requiring a manual click. No exact duration was given,
-// this is a placeholder.
-const KEEP_PLAYING_SECONDS = 5
+// "KEEP PLAYING!" loss screen: auto-counts down to the next round.
+// Client's game-flow spec: "READY, (then) 3... bottom boxes cleared at
+// 2... repeat start step 1 after 1" - a 4-tick sequence (READY/3/2/1),
+// not a plain 5-4-3-2-1 count.
+const KEEP_PLAYING_SECONDS = 4
 
 // Nico's Advertisement spec: the designated website is shown two ways -
 // "casio.com" (root domain, no www) in the detail box, and just "casio"
@@ -210,8 +211,10 @@ export default function App() {
                 onDoubleClick={IS_TOUCH ? undefined : () => pickCard(card.index)}
               >
                 <img src={card.imageUrl} alt={card.title} draggable={false} />
+                {/* Client's game-flow spec: "3 dot button on top right of
+                    any pic" opens the detail modal - not an info-circle. */}
                 <div className="pb-info-zone" onClick={(e) => { e.stopPropagation(); openDetail(card) }} onDoubleClick={(e) => e.stopPropagation()}>
-                  <i className="fas fa-info-circle pb-info-icon" />
+                  <i className="fas fa-ellipsis-v pb-info-icon" />
                 </div>
                 {isPicked && <div className="pb-picked-badge">✓</div>}
               </div>
@@ -306,7 +309,7 @@ export default function App() {
             <p>No winners that time.</p>
             <p className="pb-keep-playing-label">Starting the next game in:</p>
             <div className="pb-keep-playing-ring" style={{ '--pct': keepPlayingSeconds / KEEP_PLAYING_SECONDS }}>
-              <span>{keepPlayingSeconds}</span>
+              <span>{keepPlayingSeconds === KEEP_PLAYING_SECONDS ? 'READY' : keepPlayingSeconds}</span>
             </div>
           </div>
         </div>
@@ -353,8 +356,8 @@ export default function App() {
               )}
             </p>
             <div className="pb-modal-actions">
-              <button className="pb-btn-success" onClick={handleFeelingLucky}>Feeling Lucky</button>
               <button className="pb-btn-danger" onClick={() => setDetailCard(null)}>Close</button>
+              <button className="pb-btn-success" onClick={handleFeelingLucky}>Select</button>
             </div>
           </div>
         </div>
