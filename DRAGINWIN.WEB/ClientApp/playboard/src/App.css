@@ -32,8 +32,9 @@
   /* More row-gap than column-gap on purpose - a product's brand-name
      label sits right under its own image, so a tight vertical gap
      between rows reads as the label overlapping/touching the next
-     row's card even where it technically doesn't. */
-  row-gap: 14px;
+     row's card even where it technically doesn't. Trimmed down from
+     14px (still enough to keep the label clear of the next row). */
+  row-gap: 10px;
   column-gap: 6px;
   flex: 1 1 auto;
   min-height: 0;
