@@ -68,10 +68,16 @@ namespace DRAGINWIN.WEB.Controllers
             // Nico: "Always playing (something)" - if no admin-curated
             // channel and no logged-in user's own primary channel exist yet,
             // fall back to a fixed demo video instead of showing a blank
-            // player. Embed form of https://www.youtube.com/watch?v=TZ3mxF4U__k
+            // player. The client's original suggestions (a "G.I. Joe" or
+            // "Inspector Gadget" 24/7 LIVE stream) turned out to not
+            // actually be embeddable - confirmed broken in a real browser,
+            // three different live-stream links in a row, while every
+            // regular (non-live) YouTube video in the DB embeds fine. This
+            // is a normal uploaded video instead of a live stream for that
+            // reason. https://www.youtube.com/watch?v=6MfOUVMAcWU
             if (result.Count == 0)
             {
-                result.Add(new { status = 1, link = "https://www.youtube.com/embed/TZ3mxF4U__k" });
+                result.Add(new { status = 1, link = "https://www.youtube.com/embed/6MfOUVMAcWU" });
             }
 
             return Json(new { slides = result });
