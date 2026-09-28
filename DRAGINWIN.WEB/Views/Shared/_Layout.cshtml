@@ -268,7 +268,9 @@ margin-right: 0;">
                                                         </a>
                                                 }
                                                 else{
-                                                    <a href="#" class="login-button login"><i class="fas fa-user"></i><span class="profile-button">Join</span></a>
+                                                    <a href="#" class="login-button login-button-anon" style="display:inline-flex;align-items:center;">
+                                                        <span class="header-icon-open-enter" style="display:inline-flex;"><i class="fas fa-user"></i></span><span class="profile-button header-open-join">Join</span>
+                                                    </a>
 
                                                 }
                                                 </div>
@@ -494,12 +496,27 @@ letter-spacing: normal;">
 
             // Shared login modal - lives here (not per-page) so any page can
             // open a "Login to Continue" prompt the same way the play board does.
-            // Client confirmed: JOIN opens the Join tab, matching its label
-            // (an earlier request to default it to Enter instead was
-            // reversed back to this).
-            $(".login-button.login, .js-open-login").on('click', function(event){
+            // Client confirmed: the header's icon and its "Join" label are two
+            // separate click targets - the icon opens Enter, the "Join" text
+            // opens Join (an earlier version treated the whole button as one
+            // Join-only target; this splits it per the client's follow-up).
+            $(".header-open-join, .js-open-login").on('click', function(event){
                 event.preventDefault();
+                event.stopPropagation();
                 loginModalShow('join');
+            });
+            $(".header-icon-open-enter").on('click', function(event){
+                event.preventDefault();
+                event.stopPropagation();
+                loginModalShow('enter');
+            });
+            // Fallback so a click landing on the shared <a> itself (not on
+            // either inner span) still opens something sensible instead of
+            // just navigating to "#".
+            $(".login-button-anon").on('click', function(event){
+                if ($(event.target).closest('.header-open-join, .header-icon-open-enter').length) return;
+                event.preventDefault();
+                loginModalShow('enter');
             });
 
             function loginModalShow(tab){
