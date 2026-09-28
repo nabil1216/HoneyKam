@@ -55,15 +55,16 @@
   min-width: 0;
 }
 
-/* Nico: hovering any product shades its whole row light grey, not just
-   the hovered card. .pb-cell doesn't have a wrapping "row" element (the
-   grid's children are the cells themselves), so each cell in the
-   hovered row gets its own background plus a small left/right box-shadow
-   bleed that meets its neighbor's bleed halfway across the column-gap,
-   reading as one continuous shaded row instead of separate patches. */
-.pb-cell-row-hover {
+/* Nico: hovering any product shades its whole column light grey, not
+   just the hovered card. .pb-cell doesn't have a wrapping "column"
+   element (the grid's children are the cells themselves), so each cell
+   in the hovered column gets its own background plus a small top/bottom
+   box-shadow bleed that meets its neighbor's bleed halfway across the
+   row-gap, reading as one continuous shaded column instead of separate
+   patches. */
+.pb-cell-col-hover {
   background-color: rgba(0, 0, 0, 0.06);
-  box-shadow: 3px 0 0 0 rgba(0, 0, 0, 0.06), -3px 0 0 0 rgba(0, 0, 0, 0.06);
+  box-shadow: 0 5px 0 0 rgba(0, 0, 0, 0.06), 0 -5px 0 0 rgba(0, 0, 0, 0.06);
   border-radius: 6px;
 }
 

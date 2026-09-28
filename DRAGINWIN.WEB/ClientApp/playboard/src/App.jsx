@@ -72,9 +72,9 @@ export default function App() {
   // like a memory-card game - false while loading/just-loaded, flips to
   // true a moment later so the face-down state is actually visible.
   const [revealed, setRevealed] = useState(false)
-  // Nico: hovering any product should shade its whole row light grey, not
-  // just the one card - touch has no hover, so this stays unset there.
-  const [hoveredRow, setHoveredRow] = useState(null)
+  // Nico: hovering any product should shade its whole column light grey,
+  // not just the one card - touch has no hover, so this stays unset there.
+  const [hoveredCol, setHoveredCol] = useState(null)
 
   const loadBoard = useCallback(() => {
     setLoading(true)
@@ -231,10 +231,10 @@ export default function App() {
           const flipDelay = row * 70 + col * 30
           return (
             <div
-              className={`pb-cell${hoveredRow === row ? ' pb-cell-row-hover' : ''}`}
+              className={`pb-cell${hoveredCol === col ? ' pb-cell-col-hover' : ''}`}
               key={card.index}
-              onMouseEnter={IS_TOUCH ? undefined : () => setHoveredRow(row)}
-              onMouseLeave={IS_TOUCH ? undefined : () => setHoveredRow((r) => (r === row ? null : r))}
+              onMouseEnter={IS_TOUCH ? undefined : () => setHoveredCol(col)}
+              onMouseLeave={IS_TOUCH ? undefined : () => setHoveredCol((c) => (c === col ? null : c))}
             >
               <div className={`pb-card-flip${revealed ? ' pb-card-revealed' : ''}`} style={{ '--flip-delay': `${flipDelay}ms` }}>
                 <div className="pb-card-face pb-card-back-face">
