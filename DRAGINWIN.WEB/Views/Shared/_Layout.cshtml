@@ -15,7 +15,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <title>@ViewData["Title"] - DragINWin... Keep Playing</title>
+    <title>@ViewData["Title"] - DragInWin | Keep Playing!</title>
     <meta name="description" content="">
     <meta name="viewport" content="width=device-width, initial-scale=1">    
 
@@ -40,6 +40,41 @@
     <link rel="stylesheet" href="~/session-timeout/main.css" asp-append-version="true">
 </head>
 <style>
+    /* Login/Join modal's password-eye-toggle markup (.input-icons/.field-icon)
+       was never actually styled anywhere in the vendor CSS - the icon and
+       "Forgot Password?" link were falling into normal block/flex flow
+       instead of the icon sitting inside the input, breaking the layout. */
+    .contact-form .row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .contact-form .row > * {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    .input-icons {
+        position: relative;
+        width: 100%;
+    }
+    .input-icons input {
+        padding-right: 36px;
+        width: 100%;
+    }
+    .input-icons .field-icon {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #666;
+        z-index: 2;
+    }
+    .contact-form .row > a {
+        width: auto;
+        align-self: flex-start;
+        margin-left: 0 !important;
+    }
+
     .profile-image{
         height: 31px;
         margin-right: 15px;
