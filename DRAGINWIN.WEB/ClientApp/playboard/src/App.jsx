@@ -68,14 +68,20 @@ export default function App() {
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState(null) // { status: 'Win' | 'Loose' } | null
   const [keepPlayingSeconds, setKeepPlayingSeconds] = useState(null) // null = not showing
+  // Cards deal face-down (DragInWin logo) and flip to reveal the product,
+  // like a memory-card game - false while loading/just-loaded, flips to
+  // true a moment later so the face-down state is actually visible.
+  const [revealed, setRevealed] = useState(false)
 
   const loadBoard = useCallback(() => {
     setLoading(true)
+    setRevealed(false)
     fetch('/Home/GetPlayBoard')
       .then((r) => r.json())
       .then((data) => {
         setBoard(data.board || [])
         setLoggedIn(!!data.loggedIn)
+        setTimeout(() => setRevealed(true), 500)
         setLoading(false)
       })
       .catch(() => setLoading(false))
@@ -215,22 +221,32 @@ export default function App() {
       <div className="pb-grid">
         {board.map((card) => {
           const isPicked = picked.includes(card.index)
+          // Diagonal deal-out cascade (row + column both add delay) instead
+          // of every card flipping in lockstep.
+          const row = rowOf(card.index)
+          const col = card.index % COLS
+          const flipDelay = row * 70 + col * 30
           return (
             <div className="pb-cell" key={card.index}>
-              <div
-                className={`pb-card${isPicked ? ' pb-card-picked' : ''}`}
-                draggable
-                onDragStart={() => handleDragStart(card.index)}
-                onClick={IS_TOUCH ? () => pickCard(card.index) : undefined}
-                onDoubleClick={IS_TOUCH ? undefined : () => pickCard(card.index)}
-              >
-                <img src={card.imageUrl} alt={card.title} draggable={false} />
-                {/* Client's game-flow spec: "3 dot button on top right of
-                    any pic" opens the detail modal - not an info-circle. */}
-                <div className="pb-info-zone" onClick={(e) => { e.stopPropagation(); openDetail(card) }} onDoubleClick={(e) => e.stopPropagation()}>
-                  <i className="fas fa-ellipsis-v pb-info-icon" />
+              <div className={`pb-card-flip${revealed ? ' pb-card-revealed' : ''}`} style={{ '--flip-delay': `${flipDelay}ms` }}>
+                <div className="pb-card-face pb-card-back-face">
+                  <img src="/img/logo/diw-card-back.jpg" alt="" className="pb-card-back-logo" />
                 </div>
-                {isPicked && <div className="pb-picked-badge">✓</div>}
+                <div
+                  className={`pb-card-face pb-card-front-face pb-card${isPicked ? ' pb-card-picked' : ''}`}
+                  draggable
+                  onDragStart={() => handleDragStart(card.index)}
+                  onClick={IS_TOUCH ? () => pickCard(card.index) : undefined}
+                  onDoubleClick={IS_TOUCH ? undefined : () => pickCard(card.index)}
+                >
+                  <img src={card.imageUrl} alt={card.title} draggable={false} />
+                  {/* Client's game-flow spec: "3 dot button on top right of
+                      any pic" opens the detail modal - not an info-circle. */}
+                  <div className="pb-info-zone" onClick={(e) => { e.stopPropagation(); openDetail(card) }} onDoubleClick={(e) => e.stopPropagation()}>
+                    <i className="fas fa-ellipsis-v pb-info-icon" />
+                  </div>
+                  {isPicked && <div className="pb-picked-badge">✓</div>}
+                </div>
               </div>
               {card.productLink ? (
                 <a
