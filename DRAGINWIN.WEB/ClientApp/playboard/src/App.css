@@ -55,6 +55,18 @@
   min-width: 0;
 }
 
+/* Nico: hovering any product shades its whole row light grey, not just
+   the hovered card. .pb-cell doesn't have a wrapping "row" element (the
+   grid's children are the cells themselves), so each cell in the
+   hovered row gets its own background plus a small left/right box-shadow
+   bleed that meets its neighbor's bleed halfway across the column-gap,
+   reading as one continuous shaded row instead of separate patches. */
+.pb-cell-row-hover {
+  background-color: rgba(0, 0, 0, 0.06);
+  box-shadow: 3px 0 0 0 rgba(0, 0, 0, 0.06), -3px 0 0 0 rgba(0, 0, 0, 0.06);
+  border-radius: 6px;
+}
+
 /* Cards deal face-down (DragInWin logo) then flip to reveal the product,
    like a memory-card game. .pb-card-flip is the 3D "table slot", the two
    .pb-card-face children are its front/back sides. */
