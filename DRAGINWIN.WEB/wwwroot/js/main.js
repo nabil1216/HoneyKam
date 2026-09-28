@@ -8,6 +8,17 @@ function preloader() {
 	$('#preloader').delay(0).fadeOut();
 };
 
+// window 'load' waits for EVERY image plus the live-stream video iframe to
+// finish loading (a live stream may buffer/never fully "complete") before
+// even starting to fade the preloader out - on a real network (not fast
+// localhost) that left it covering the whole page, including the game
+// grid, for several seconds. Hide it as soon as the DOM itself is ready
+// instead; the window-load call below still runs too (harmless - fading
+// out an already-hidden element is a no-op).
+$(function () {
+	preloader();
+});
+
 $(window).on('load', function () {
 	preloader();
 	mainSlider();
