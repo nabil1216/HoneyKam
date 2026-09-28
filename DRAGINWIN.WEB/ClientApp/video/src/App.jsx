@@ -196,7 +196,7 @@ export default function App() {
               <div className="pop-out-placeholder">
                 {/* Client: "Pop-Up" (not "pop-out"), branded with DragInWin -
                     every bit of on-page text helps for SEO/branding. */}
-                <span>Playing in Pop-Up &mdash; DragInWin.com</span>
+                <span>Playing in Pop-Up</span>
                 <button className="pop-out-return-btn" onClick={returnToLive}>
                   Return here
                 </button>
