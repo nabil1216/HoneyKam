@@ -127,6 +127,22 @@
   border-bottom-right-radius: 10px;
 }
 
+/* Nico: the corner handle only lets the window grow downward - this lets
+   it grow upward (toward the top of the screen) too. A corner handle here
+   would sit on top of the header's drag area/close button, so it's a thin
+   strip along the top edge instead, vertical resize only. */
+.float-resize-top {
+  right: auto;
+  bottom: auto;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 6px;
+  cursor: n-resize;
+  background: none;
+  border-radius: 0;
+}
+
 /* In-video overlay prev/next (double placement with the dot row below) -
    small round, hidden until the player is hovered so it isn't sitting on
    top of the stream at all times. */

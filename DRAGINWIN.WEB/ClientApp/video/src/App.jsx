@@ -171,6 +171,19 @@ export default function App() {
     )
   }
 
+  // A corner handle here would sit under the header's drag area/close
+  // button, so this is a thin top-edge strip instead (vertical-only,
+  // mirroring startResize's height change but growing upward - keeping
+  // the bottom edge fixed and moving/growing the top edge toward y=0).
+  function startResizeTop(e) {
+    const { clientY: sy } = e
+    const { y: sy0, h: sh } = box
+    track(e, (ev) => {
+      const newH = Math.min(Math.max(MIN_H, sh - (ev.clientY - sy)), sy0 + sh)
+      setBox((b) => ({ ...b, y: Math.max(0, sy0 + sh - newH), h: newH }))
+    })
+  }
+
   const src = embedUrl(slide)
   const floating = mode === 'float'
 
@@ -213,6 +226,7 @@ export default function App() {
                   allowFullScreen
                 />
                 {floating && <div className="float-resize" onPointerDown={startResize} title="Drag to resize" />}
+                {floating && <div className="float-resize float-resize-top" onPointerDown={startResizeTop} title="Drag to resize" />}
                 {/* Double placement (Nico): the same prev/next control also
                     lives ON the player itself, not just in the row below -
                     small round, hidden until hovered so it doesn't sit on
