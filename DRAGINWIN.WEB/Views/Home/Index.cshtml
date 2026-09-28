@@ -186,6 +186,12 @@
         flex: 1 1 auto;
         min-height: 0;
         display: flex;
+        /* Nico: the message input bar was flush against the very bottom
+           edge of the (black) chat section - too tight. This insets the
+           chat app's own content (message list + input) so the input sits
+           a bit higher, without changing #chat-root's own outer box, which
+           still needs to line up with the game grid's bottom edge. */
+        padding-bottom: 20px;
     }
 
     .gamePanel {

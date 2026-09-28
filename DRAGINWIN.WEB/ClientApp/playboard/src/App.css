@@ -39,7 +39,11 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
-  padding: 4px;
+  /* Nico: top row should line up with the top of the (black) video box,
+     bottom row (tray) with the bottom of the (black) chat section - both
+     of those sit flush with zero padding, so this grid needs to as well
+     rather than the 4px inset it had. */
+  padding: 0;
 }
 
 .pb-cell {
