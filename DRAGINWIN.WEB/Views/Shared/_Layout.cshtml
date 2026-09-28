@@ -176,7 +176,7 @@
         <div id="preloader" class="preloader">
             <div class="loading-center">
                 <div class="loading-center-absolute">
-                    <img src="@Url.Content("~/img/logo/logo.png")" alt="">
+                    <img src="@Url.Content("~/img/logo/logo-text.png")" asp-append-version="true" alt="">
                 </div>
             </div>
         </div>
@@ -214,12 +214,13 @@
                         <div class="col-12">
                             <div class="main-menu">
                                 <nav>
-                                    <a class="advertise-now-btn" href="/Advertise" title="Advertise with us" style="background: #FFF1CA;margin-right: 3px;border-radius: 8px;line-height:0">
-                                        <img src="@Url.Content("~/img/big-mike.png")" alt="Advertise" style="height:32px;width:32px;border-radius:8px;display:block">
-
-                                    </a>                                    
+                                    @* Client: one combined mascot+wordmark image replaces the
+                                       separate Big Mike advertise icon and text-only logo - "we
+                                       dont need any separate logo". Advertise is still reachable
+                                       from the dropdown menu below, so nothing is lost by dropping
+                                       its own dedicated header icon/link. *@
                                     <div class="logo">
-                                        <a href="/"><img src="~/img/logo/logo-text.png" asp-append-version="true" style="height:28px;width:auto;border-radius:8px;display:block;padding-left:5px;background-color:#FAC90B;box-sizing:content-box" alt="DragInWin"></a>
+                                        <a href="/"><img src="~/img/logo/logo-full.png" asp-append-version="true" style="height:32px;width:auto;border-radius:8px;display:block" alt="DragInWin"></a>
                                     </div>
                                      <div class="dropdown" style="margin-left: 20px;">
                                       <a data-toggle="dropdown" style="background-color: #1C1421;
@@ -433,7 +434,7 @@ margin-right: 0;">
                     <div id="modal-preloader" class="preloader" style="display:none">
                         <div class="loading-center">
                             <div class="loading-center-absolute">
-                                <img src="@Url.Content("~/img/logo/logo.png")" alt="">
+                                <img src="@Url.Content("~/img/logo/logo-text.png")" asp-append-version="true" alt="">
                             </div>
                         </div>
                     </div>
