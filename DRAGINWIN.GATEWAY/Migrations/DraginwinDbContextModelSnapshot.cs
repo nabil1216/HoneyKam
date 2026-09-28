@@ -82,6 +82,19 @@ namespace DRAGINWIN.GATEWAY.Migrations
                     b.ToTable("Chats");
                 });
 
+            modelBuilder.Entity("DRAGINWIN.ENTITIES.GameCounter", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<long>("TotalPlays")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("GameCounters");
+                });
+
             modelBuilder.Entity("DRAGINWIN.ENTITIES.Play", b =>
                 {
                     b.Property<int>("PlayId")

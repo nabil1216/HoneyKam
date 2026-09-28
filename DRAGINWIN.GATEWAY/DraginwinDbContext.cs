@@ -14,6 +14,7 @@ namespace DRAGINWIN.GATEWAY
         public DbSet<Play> Plays { get; set; }
         public DbSet<Videos> Videos { get; set; }
         public DbSet<Advertisement> Advertisements { get; set; }
+        public DbSet<GameCounter> GameCounters { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -24,6 +25,8 @@ namespace DRAGINWIN.GATEWAY
             modelBuilder.Entity<Advertisement>().HasKey(a => a.Id);
             modelBuilder.Entity<Advertisement>().Property(a => a.Price).HasPrecision(18, 2);
             modelBuilder.Entity<Play>().Property(p => p.PrizeAmount).HasPrecision(18, 2);
+            modelBuilder.Entity<GameCounter>().HasKey(g => g.Id);
+            modelBuilder.Entity<GameCounter>().Property(g => g.Id).ValueGeneratedNever();
         }
     }
 }

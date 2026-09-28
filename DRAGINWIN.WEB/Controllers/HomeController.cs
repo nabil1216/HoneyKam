@@ -10,6 +10,8 @@ using DRAGINWIN.MANAGERS;
 using DRAGINWIN.ENTITIES;
 using DRAGINWIN.WEB.Middlewares;
 using DRAGINWIN.WEB;
+using DRAGINWIN.GATEWAY;
+using Microsoft.EntityFrameworkCore;
 
 namespace DRAGINWIN.WEB.Controllers
 {
@@ -21,9 +23,11 @@ namespace DRAGINWIN.WEB.Controllers
         private readonly VideoManager _videoManager;
         private readonly AdvertisementManager _advertisementManager;
         private readonly PlayManager _playManager;
+        private readonly DraginwinDbContext _dbContext;
 
         public HomeController(ILogger<HomeController> logger, ChatManager chatManager, UserManager userManager,
-            VideoManager videoManager, AdvertisementManager advertisementManager, PlayManager playManager)
+            VideoManager videoManager, AdvertisementManager advertisementManager, PlayManager playManager,
+            DraginwinDbContext dbContext)
         {
             _logger = logger;
             _chatManager = chatManager;
@@ -31,6 +35,7 @@ namespace DRAGINWIN.WEB.Controllers
             _videoManager = videoManager;
             _advertisementManager = advertisementManager;
             _playManager = playManager;
+            _dbContext = dbContext;
         }
 
         public IActionResult Index()
@@ -200,11 +205,35 @@ namespace DRAGINWIN.WEB.Controllers
             return View();
         }
 
-        // Pre-determined win schedule for a 4320-turn cycle, per user (Nico's
-        // "Dollar Prize Amount At Number Turn" spec): turn number within the
-        // user's own cycle -> dollar tier won on that turn. Every other turn
-        // loses. Cycle repeats once a user passes turn 4320.
+        // Pre-determined win schedule for a 4320-turn cycle, per Nico's
+        // "Dollar Prize Amount At Number Turn" spec: the Nth turn IN THE
+        // SHARED, SITE-WIDE SEQUENCE (not any one player's own count) wins
+        // that tier - e.g. turn 552 site-wide is a win regardless of which
+        // player happens to submit it. Every other turn loses. The cycle
+        // repeats once the shared counter passes turn 4320 (the top prize).
         private const int CycleLength = 4320;
+
+        // Atomically advances the single shared GameCounters row and returns
+        // this turn's own number in that sequence (1-indexed). A raw
+        // UPDATE...OUTPUT is one round-trip and SQL Server's row lock over
+        // it is what keeps this race-safe under concurrent players - reading
+        // the value then writing it back separately (e.g. via the generic
+        // Manager<T>/Repository<T> Get+Update pattern) would let two
+        // concurrent requests read the same value and both advance to the
+        // same "next" turn.
+        private long GetNextGlobalTurnNumber()
+        {
+            _dbContext.Database.ExecuteSqlRaw(
+                "IF NOT EXISTS (SELECT 1 FROM GameCounters WHERE Id = 1) " +
+                "INSERT INTO GameCounters (Id, TotalPlays) VALUES (1, 0)");
+
+            return _dbContext.Database
+                .SqlQueryRaw<long>(
+                    "UPDATE GameCounters SET TotalPlays = TotalPlays + 1 " +
+                    "OUTPUT INSERTED.TotalPlays WHERE Id = 1")
+                .AsEnumerable()
+                .First();
+        }
 
         private static readonly Dictionary<int, decimal> TurnPrizeTiers = BuildTurnPrizeTiers();
 
@@ -241,10 +270,11 @@ namespace DRAGINWIN.WEB.Controllers
 
         // No [LoginRequired] - Nico: "if you are the winner then you need to
         // login, otherwise you can play the game" - anyone can pick/drag/
-        // submit without an account. The win schedule only depends on which
-        // turn number this is, not on who's playing, so a logged-out
-        // visitor's turn count is tracked per-session instead of per-user
-        // (Session:AnonPlays) and never touches the Plays table.
+        // submit without an account. The win schedule runs on the single
+        // shared GameCounters sequence (see GetNextGlobalTurnNumber), so an
+        // anonymous visitor's submit still advances the real turn number -
+        // it just doesn't create a Plays row for them (no UserId to record
+        // it against) unless/until they win and log in to claim it.
         //
         // If THIS turn is a winning one, the win is computed and stashed in
         // Session (not revealed, not recorded) and the client shows the
@@ -294,10 +324,8 @@ namespace DRAGINWIN.WEB.Controllers
                 }
             }
 
-            var previousPlays = sessionUser != null
-                ? _playManager.GetAll().Count(x => x.UserId == sessionUser.UserId)
-                : HttpContext.Session.GetInt32("AnonPlays") ?? 0;
-            var turnInCycle = (previousPlays % CycleLength) + 1;
+            var globalTurnNumber = GetNextGlobalTurnNumber();
+            var turnInCycle = (int)((globalTurnNumber - 1) % CycleLength) + 1;
 
             object awarded = null;
             string status = "Loose";
@@ -348,10 +376,10 @@ namespace DRAGINWIN.WEB.Controllers
                     AwardedAdvertisementId = awardedId,
                 });
             }
-            else
-            {
-                HttpContext.Session.SetInt32("AnonPlays", previousPlays + 1);
-            }
+            // Anonymous, non-winning turns: nothing to persist (no UserId to
+            // record it against) - the shared GameCounters sequence itself
+            // already advanced via GetNextGlobalTurnNumber above, which is
+            // the only thing that needed to happen for this turn to count.
 
             return Json(new { status, prizeAmount, awarded });
         }
