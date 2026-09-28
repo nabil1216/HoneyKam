@@ -15,8 +15,9 @@
 <div class="container-fluid pt-2">
         <div class="text-center">
             <div class="gamePanel">
-                <div class="card-header">
-                    <h3 class="keep-playing">Advertise Here!</h3>
+                <div class="card-header" style="display:flex;align-items:center;justify-content:center;gap:12px">
+                    <img src="~/img/logo/big-mike.png" asp-append-version="true" alt="" style="height:56px;width:auto;border-radius:8px">
+                    <h3 class="keep-playing" style="margin:0">Advertise Here!</h3>
                 </div>
                 @if (LoginCred != null)
                 {
@@ -31,7 +32,11 @@
                 {
                     <div class="card-body">
                         <p>Please login to create an advertisement.</p>
-                        <a href="#" class="badge-pill btn-warning login-button login">Login to Continue</a>
+                        @* The header's split into separate Enter/Join click targets
+                           (see _Layout.cshtml) removed the generic
+                           ".login-button.login" handler this used to reuse - it's
+                           unrelated to the header, so it needs its own trigger. *@
+                        <a href="#" class="badge-pill btn-warning" onclick="event.preventDefault(); loginModalShow('enter');">Login to Continue</a>
                     </div>
                 }
                 else
