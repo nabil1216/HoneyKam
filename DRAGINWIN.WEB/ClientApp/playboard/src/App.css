@@ -95,6 +95,19 @@
   transform: rotateY(-180deg);
 }
 
+/* .pb-card-front-face and .pb-card are combined on the same element (see
+   App.jsx). .pb-card's own `position: relative` (below) has equal
+   specificity to .pb-card-face's `position: absolute; inset: 0` and wins
+   on source order, so the front face silently drops out of the absolute
+   stretch-to-fill-parent sizing it needs - without it the image renders
+   at its intrinsic size instead of the row's actual height, overflowing
+   down over the next row (row-gap/label "overlap" bug). Higher-specificity
+   override, applied after .pb-card, restores it. */
+.pb-card-front-face.pb-card {
+  position: absolute;
+  inset: 0;
+}
+
 .pb-card-revealed .pb-card-back-face {
   transform: rotateY(180deg);
 }
