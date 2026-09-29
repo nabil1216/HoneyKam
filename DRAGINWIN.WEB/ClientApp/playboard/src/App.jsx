@@ -304,7 +304,7 @@ export default function App() {
             <h4>CONGRATULATIONS!</h4>
             <div className="pb-congrats-medal">
               <i className="fas fa-medal" />
-              <span>Keep Playing!</span>
+              <span>Keep Playing!!!!!!</span>
             </div>
             <a
               href={`/Blog/ProductTitle/${result.awarded.id}`}
@@ -318,7 +318,7 @@ export default function App() {
             <p className="pb-congrats-prize-name">{result.awarded.title}</p>
             <div className="pb-congrats-actions">
               <a href="/Profile" target="_blank" rel="noreferrer" className="pb-congrats-btn pb-congrats-btn-claim">Claim Prize</a>
-              <button type="button" className="pb-congrats-btn pb-congrats-btn-keep" onClick={playAgain}>Keep Playing!</button>
+              <button type="button" className="pb-congrats-btn pb-congrats-btn-keep" onClick={playAgain}>Keep Playing!!!!!!</button>
             </div>
             <p className="pb-congrats-note">*Product won stored until claimed by you.</p>
           </div>
@@ -330,7 +330,7 @@ export default function App() {
           <div className="pb-keep-playing">
             {loggedIn ? (
               <>
-                <h4>KEEP PLAYING!</h4>
+                <h4>KEEP PLAYING!!!!!!</h4>
                 <p>No winners that time.</p>
                 <p className="pb-keep-playing-label">Starting the next game in:</p>
                 <div className="pb-keep-playing-ring" style={{ '--pct': keepPlayingSeconds / KEEP_PLAYING_SECONDS }}>
@@ -344,7 +344,7 @@ export default function App() {
               // same in the background either way, only what's shown differs.
               <div className="pb-keep-playing-guest">
                 <img src="/img/logo/logo-text.png" alt="DragInWin" className="pb-keep-playing-guest-logo" />
-                <h4>Keep Playing!</h4>
+                <h4>Keep Playing!!!!!!</h4>
                 <div className="pb-keep-playing-guest-actions">
                   <button type="button" className="pb-keep-playing-guest-btn pb-keep-playing-guest-enter" onClick={() => openLoginModal('enter')}>Enter</button>
                   <button type="button" className="pb-keep-playing-guest-btn pb-keep-playing-guest-join" onClick={() => openLoginModal('join')}>Join</button>

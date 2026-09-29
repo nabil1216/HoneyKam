@@ -198,7 +198,7 @@ export default function App() {
                     every bit of on-page text helps for SEO/branding. */}
                 <span>Playing in Pop-Up</span>
                 <button className="pop-out-return-btn" onClick={returnToLive}>
-                  Return here
+                  Return
                 </button>
               </div>
             )}
