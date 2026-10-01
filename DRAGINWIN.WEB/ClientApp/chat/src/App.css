@@ -6,15 +6,23 @@
   text-decoration: underline;
 }
 
+/* Nico: input box is too tall - keep its overall size/shape but lower the
+   height slightly (~10%, within the "6-15% lower" range asked for), still
+   leaving room for the emoji section so it doesn't break. Overrides
+   video.css's .massege-input height:40px. */
+.massege-input {
+  height: 36px !important;
+}
+
 .emoji-btn {
-  /* top:20px (half of .massege-input's own 40px height), not top:50% -
-     its positioned ancestor is .massege-area, which is taller than just
-     the input (it also holds .chat-char-count below), so 50% of THAT
-     centered the button ~6.5px below the input's actual center, pushing
-     it partway outside the pill's bottom edge. */
+  /* top: half of .massege-input's own height (36px now, was 40px/20px),
+     not top:50% - its positioned ancestor is .massege-area, which is
+     taller than just the input (it also holds .chat-char-count below), so
+     50% of THAT centered the button below the input's actual center,
+     pushing it partway outside the pill's bottom edge. */
   position: absolute;
   left: 6px;
-  top: 20px;
+  top: 18px;
   transform: translateY(-50%);
   z-index: 2;
   background: none;
@@ -96,12 +104,17 @@
   border-radius: 6px;
 }
 
-.send-btn-label {
-  margin-left: 6px;
-}
-
-@media (max-width: 480px) {
-  .send-btn-label {
-    display: none;
-  }
+/* Nico: remove the "Send" text, and balance/center the icon in the yellow
+   button now that it's icon-only - the vendor .send-btn rule (video.css)
+   was sized/padded for icon+label together and doesn't reliably center a
+   lone icon (its line-height/padding math assumed two inline children). */
+.send-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  /* Matches the shrunk .massege-input height above, with the same 2.5px
+     top offset (video.css) keeping it centered in the input's new height. */
+  height: 31px !important;
+  padding: 0;
 }

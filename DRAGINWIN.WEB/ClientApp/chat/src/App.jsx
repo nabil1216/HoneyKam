@@ -185,9 +185,8 @@ export default function App() {
           />
           <span className="chat-char-count">{text.length}/{MAX_MESSAGE_LENGTH}</span>
         </div>
-        <button className="send-btn" type="button" onClick={sendMessage}>
+        <button className="send-btn" type="button" onClick={sendMessage} title="Send">
           <i className="fas fa-paper-plane" aria-hidden="true" />
-          <span className="send-btn-label">Send</span>
         </button>
         {showEmoji && (
           <div className="emoji-picker">
