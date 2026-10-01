@@ -127,20 +127,22 @@
   border-bottom-right-radius: 10px;
 }
 
-/* Nico: the corner handle only lets the window grow downward - this lets
-   it grow upward (toward the top of the screen) too. A corner handle here
-   would sit on top of the header's drag area/close button, so it's a thin
-   strip along the top edge instead, vertical resize only. */
+/* Nico: upper-left control must resize up/down/left/right/diagonal, matching
+   the bottom-right control's behavior - a vertical-only strip (tried first)
+   didn't meet that. Mirror of .float-resize at the opposite corner; it sits
+   over the left end of the header's "Now playing" text (not the close
+   button, which is top-right) - an acceptable small overlap given the
+   explicit "match the bottom-right control" spec. */
 .float-resize-top {
   right: auto;
   bottom: auto;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 6px;
-  cursor: n-resize;
-  background: none;
-  border-radius: 0;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+  background: linear-gradient(135deg, #FFC000 50%, transparent 50%);
+  border-top-left-radius: 10px;
 }
 
 /* In-video overlay prev/next (double placement with the dot row below) -
@@ -184,12 +186,17 @@
 .channel-switch-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  /* flex-start, not space-between - .channel-dots below gets
+     margin-left:auto instead, clustering the dots + Prev/Next buttons
+     together against the right edge (locked to the right, per Nico's
+     follow-up) rather than spreading all three groups evenly apart. */
+  justify-content: flex-start;
   gap: 8px;
   margin-top: 4px;
   padding: 4px 8px;
   background: #1D1D1D;
   border-radius: 8px;
+  flex-wrap: wrap;
 }
 
 .channel-social {
@@ -214,6 +221,39 @@
   gap: 6px;
   flex-wrap: wrap;
   justify-content: flex-end;
+  /* Pulls dots (and everything after it, i.e. .channel-prevnext) to the
+     right edge as one cluster, leaving .channel-social pinned left. */
+  margin-left: auto;
+}
+
+/* Condensed "Previous"/"Next" buttons (was "Prev Channel"/"Next Channel"
+   in an earlier version, git a53a3f5) restored alongside the dots per
+   Nico: "I like both to have/use." Styled like the existing small
+   in-player nav controls (.chan-overlay-btn) so it stays visually
+   consistent rather than crowding the video area. */
+.channel-prevnext {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.channel-prevnext-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #FFC000;
+  color: #1C1421;
+  border: none;
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.channel-prevnext-btn:hover {
+  background: #e6ac00;
 }
 
 .channel-dot {

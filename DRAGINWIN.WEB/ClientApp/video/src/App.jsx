@@ -8,24 +8,18 @@ const MIN_H = 110
 
 const PHONE = '(max-width: 575px)'
 
-// Height of the tray row + Submit button strip at the bottom of the phone's
-// game screen - the default pop-out spot sits just above it so it doesn't
-// cover the drop targets or the Submit button (still bottom-right, and the
-// viewer can move it anywhere).
-const PHONE_GAME_FOOTER = 84
+// Nico: "Pop-Up stays at top of screen / always visible" - default spot is
+// top-right (still fully user-draggable afterward), not bottom-right like
+// it used to be.
+const FLOAT_TOP_GAP = 8
 
 function initialFloatBox() {
   const phone = window.matchMedia(PHONE).matches
   const w = phone ? 150 : 360
   const h = Math.round((w * 9) / 16) + FLOAT_HEADER
-  let y = window.innerHeight - h - 16
-  if (phone) {
-    const root = document.querySelector('.play-row')
-    if (root) y = root.getBoundingClientRect().bottom - PHONE_GAME_FOOTER - h - 6
-  }
   return {
     x: Math.max(8, window.innerWidth - w - 12),
-    y: Math.max(8, y),
+    y: FLOAT_TOP_GAP,
     w,
     h,
   }
@@ -171,16 +165,23 @@ export default function App() {
     )
   }
 
-  // A corner handle here would sit under the header's drag area/close
-  // button, so this is a thin top-edge strip instead (vertical-only,
-  // mirroring startResize's height change but growing upward - keeping
-  // the bottom edge fixed and moving/growing the top edge toward y=0).
-  function startResizeTop(e) {
-    const { clientY: sy } = e
-    const { y: sy0, h: sh } = box
+  // Nico: the upper-left control must resize up/down/left/right/diagonal,
+  // matching the bottom-right control's behavior - not vertical-only. Mirror
+  // of startResize anchored to the opposite (bottom-right) corner instead:
+  // dragging up/left grows the window upward/leftward, dragging down/right
+  // shrinks it, same as dragging the bottom-right handle toward the center.
+  function startResizeTopLeft(e) {
+    const { clientX: sx, clientY: sy } = e
+    const { x: sx0, y: sy0, w: sw, h: sh } = box
     track(e, (ev) => {
+      const newW = Math.min(Math.max(MIN_W, sw - (ev.clientX - sx)), sx0 + sw)
       const newH = Math.min(Math.max(MIN_H, sh - (ev.clientY - sy)), sy0 + sh)
-      setBox((b) => ({ ...b, y: Math.max(0, sy0 + sh - newH), h: newH }))
+      setBox({
+        x: Math.max(0, sx0 + sw - newW),
+        y: Math.max(0, sy0 + sh - newH),
+        w: newW,
+        h: newH,
+      })
     })
   }
 
@@ -226,7 +227,7 @@ export default function App() {
                   allowFullScreen
                 />
                 {floating && <div className="float-resize" onPointerDown={startResize} title="Drag to resize" />}
-                {floating && <div className="float-resize float-resize-top" onPointerDown={startResizeTop} title="Drag to resize" />}
+                {floating && <div className="float-resize float-resize-top" onPointerDown={startResizeTopLeft} title="Drag to resize" />}
                 {/* Double placement (Nico): the same prev/next control also
                     lives ON the player itself, not just in the row below -
                     small round, hidden until hovered so it doesn't sit on
@@ -277,18 +278,34 @@ export default function App() {
           <li><a href="#"><i className="fab fa-twitch" /></a></li>
         </ul>
         {slides.length > 1 && (
-          <div className="channel-dots">
-            {slides.map((s, i) => (
-              <button
-                key={i}
-                type="button"
-                className={`channel-dot${i === safeIndex ? ' channel-dot-active' : ''}`}
-                onClick={() => setIndex(i)}
-              >
-                <span className="channel-dot-bubble">{s.title || `Channel ${i + 1}`}</span>
+          <>
+            {/* Nico: restore the bottom Prev/Next Channel buttons from an
+                earlier version (git a53a3f5) alongside the current dots -
+                "I like both to have/use." Condensed to "Previous"/"Next"
+                (was "Prev Channel"/"Next Channel") to fit this row, and the
+                dot selector sits locked to the right, directly against the
+                Next button, per the follow-up note on that placement. */}
+            <div className="channel-dots">
+              {slides.map((s, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className={`channel-dot${i === safeIndex ? ' channel-dot-active' : ''}`}
+                  onClick={() => setIndex(i)}
+                >
+                  <span className="channel-dot-bubble">{s.title || `Channel ${i + 1}`}</span>
+                </button>
+              ))}
+            </div>
+            <div className="channel-prevnext">
+              <button type="button" className="channel-prevnext-btn" onClick={() => setIndex(safeIndex - 1)}>
+                <i className="fas fa-chevron-left" aria-hidden="true" /> Previous
               </button>
-            ))}
-          </div>
+              <button type="button" className="channel-prevnext-btn" onClick={() => setIndex(safeIndex + 1)}>
+                Next <i className="fas fa-chevron-right" aria-hidden="true" />
+              </button>
+            </div>
+          </>
         )}
       </div>
     </>
