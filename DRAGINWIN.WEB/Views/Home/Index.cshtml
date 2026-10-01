@@ -75,7 +75,10 @@
        budget as a slim row, not removed. */
     body.home-page footer {
         flex: 0 0 auto;
-        padding: 0 0 3px;
+        /* Nico: footer text had drifted upward / wasn't vertically centered -
+           was bottom-only padding (0 0 3px), leaving nothing above the text
+           to balance it. */
+        padding: 3px 0;
     }
 
     body.home-page footer p {
@@ -294,6 +297,24 @@
         .pb-submit-btn {
             padding: 4px 16px;
             margin-top: 4px;
+        }
+    }
+
+    /* Nico: "whatever size fits in this view before it breaks should be
+       the minimum standard size" - below ~600px tall in the 576-991px
+       (tablet, stacked-layout) width range, the one-viewport-fit flex
+       chain keeps compressing past the point of being usable (product
+       images shrink to slivers, text becomes illegible - tested down to
+       991x500, where it's genuinely broken, vs. 991x600, which still
+       holds up). Below that height, stop compressing further and scroll
+       the page instead, same as the =575px phone layout already does in
+       its own way. Scoped to this width range only - not the >991px
+       desktop/tablet-wide layout above, and not the <576px phone swipe
+       layout below, which both have their own separate intended behavior. */
+    @@media (min-width: 576px) and (max-width: 991px) {
+        body.home-page {
+            min-height: 600px;
+            overflow-y: auto;
         }
     }
 
