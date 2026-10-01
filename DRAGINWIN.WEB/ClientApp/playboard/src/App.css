@@ -4,6 +4,12 @@
   height: 100%;
   min-height: 0;
   width: 100%;
+  /* Containing block for .pb-keep-playing-backdrop/.pb-congrats-backdrop
+     (position:absolute) - without this they'd fall back to the viewport as
+     their containing block, same as position:fixed, and the Nico spec is
+     explicit: the grey overlay must cover ONLY the game board, never the
+     video/chat/header/footer - the site should always feel "alive". */
+  position: relative;
 }
 
 .pb-loading {
@@ -42,8 +48,17 @@
   /* Nico: top row should line up with the top of the (black) video box,
      bottom row (tray) with the bottom of the (black) chat section - both
      of those sit flush with zero padding, so this grid needs to as well
-     rather than the 4px inset it had. */
+     rather than the 4px inset it had (vertical only - see padding-left/
+     right below for why horizontal isn't zero). */
   padding: 0;
+  /* Nico: every box needs its full 4-side outline, including the outer
+     columns - with zero padding the leftmost/rightmost column's own
+     outer-facing border sits exactly on this grid's clip edge
+     (overflow:hidden above) and gets clipped off entirely. 2px gives it
+     room to render without reintroducing the vertical misalignment the
+     padding:0 change above was fixing. */
+  padding-left: 2px;
+  padding-right: 2px;
 }
 
 .pb-cell {
@@ -327,18 +342,31 @@ a.pb-title {
 }
 
 .pb-keep-playing-backdrop {
-  position: fixed;
+  /* absolute, not fixed - scoped to .pb-root (the game board), not the
+     viewport. See .pb-root's own comment. */
+  position: absolute;
   inset: 0;
   background: rgba(0, 0, 0, 0.75);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   z-index: 1040;
   padding: 12px;
+  /* Nico: center the Enter/Join/More box to the height of the first 5
+     rows only (slightly upward-looking), not dead-center of all 6
+     including the tray row. A CSS Grid with the same 6 equal rows as
+     .pb-grid itself, with the content spanning/centered in just the first
+     5, gets this proportionally right - percentage padding (the simpler-
+     looking alternative) always resolves against WIDTH even for a
+     vertical offset, so it can't do this on its own. */
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
 }
 
 .pb-keep-playing {
   text-align: center;
+  /* Spans rows 1-5 of the backdrop's own 6-row grid (not row 6, the tray
+     row) and centers within just that span - see .pb-keep-playing-backdrop. */
+  grid-row: 1 / 6;
+  align-self: center;
+  justify-self: center;
 }
 
 .pb-keep-playing h4 {
@@ -434,7 +462,9 @@ a.pb-title {
 }
 
 .pb-congrats-backdrop {
-  position: fixed;
+  /* absolute, not fixed - scoped to .pb-root (the game board), not the
+     viewport. See .pb-root's own comment. */
+  position: absolute;
   inset: 0;
   background: rgba(0, 0, 0, 0.75);
   display: flex;
