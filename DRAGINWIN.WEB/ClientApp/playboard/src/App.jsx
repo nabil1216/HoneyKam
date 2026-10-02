@@ -18,9 +18,12 @@ function rowOf(index) {
 // switch pointer type mid-session.
 const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches
 // "KEEP PLAYING!" loss screen: auto-counts down to the next round.
-// Client revised the earlier READY/3/2/1 sequence to a plain 5-4-3-2-1
-// count.
-const KEEP_PLAYING_SECONDS = 5
+// Was briefly simplified to a plain 5-4-3-2-1 count per an earlier
+// instruction, then reverted back to this READY/3/2/1 sequence - the
+// client's "DIW Game Play Test View" reference video (the authoritative
+// spec for this review cycle) shows READY/3/2/1, confirmed over the
+// plain count.
+const KEEP_PLAYING_STEPS = ['READY', 3, 2, 1]
 
 // Nico's Advertisement spec: the designated website is shown two ways -
 // "casio.com" (root domain, no www) in the detail box, and just "casio"
@@ -67,7 +70,10 @@ export default function App() {
   const [dragIndex, setDragIndex] = useState(null)
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState(null) // { status: 'Win' | 'Loose' } | null
-  const [keepPlayingSeconds, setKeepPlayingSeconds] = useState(null) // null = not showing
+  const [keepPlayingStep, setKeepPlayingStep] = useState(null) // index into KEEP_PLAYING_STEPS, or null = not showing
+  // Anonymous winner's brief "You Won!" teaser before the login prompt -
+  // see handleSubmit's RequiresLogin branch.
+  const [showingWinTeaser, setShowingWinTeaser] = useState(false)
   // Cards deal face-down (DragInWin logo) and flip to reveal the product,
   // like a memory-card game - false while loading/just-loaded, flips to
   // true a moment later so the face-down state is actually visible.
@@ -138,7 +144,7 @@ export default function App() {
 
   // Auto-submits the instant the 5th row is filled - no Submit button.
   useEffect(() => {
-    if (picked.every((p) => p != null) && !submitting && result == null && keepPlayingSeconds == null) {
+    if (picked.every((p) => p != null) && !submitting && result == null && keepPlayingStep == null && !showingWinTeaser) {
       handleSubmit()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -165,14 +171,22 @@ export default function App() {
       // turn was deliberately NOT consumed server-side (see playinsert),
       // so after logging in the same picks can just be resubmitted and
       // this time actually recorded and claimed under their account.
+      // Client's game-play spec: the login prompt must come AFTER the game
+      // plays out, not interrupt it - a brief "You Won!" teaser (no prize
+      // detail yet, since they're not logged in to claim it) plays first,
+      // then the login modal opens on its own.
       if (data.status === 'RequiresLogin') {
-        openLoginModal()
         setSubmitting(false)
+        setShowingWinTeaser(true)
+        setTimeout(() => {
+          setShowingWinTeaser(false)
+          openLoginModal()
+        }, 2000)
         return
       }
       setResult(data)
       if (data.status !== 'Win') {
-        setKeepPlayingSeconds(KEEP_PLAYING_SECONDS)
+        setKeepPlayingStep(0)
       }
     } catch {
       setResult({ status: 'Error' })
@@ -182,28 +196,30 @@ export default function App() {
   }
 
   function playAgain() {
-    setKeepPlayingSeconds(null)
+    setKeepPlayingStep(null)
     setPicked(Array(ROWS).fill(null))
     setResult(null)
     loadBoard()
   }
 
-  // Auto-continue countdown for the loss screen - ticks once a second,
-  // resets the tray early at "2" (Nico's note: "Reset the bottom boxes at
-  // '2'"), and starts the next round itself at 0 instead of waiting on a click.
+  // Auto-continue countdown for the loss screen - ticks once a second
+  // through KEEP_PLAYING_STEPS (READY, 3, 2, 1), resets the tray early
+  // when it reaches "2" (client's game-play doc, step 6: "bottom boxes
+  // cleared at (countdown) 2... Repeat, Start step #1 after 1"), and
+  // starts the next round itself after "1" instead of waiting on a click.
   useEffect(() => {
-    if (keepPlayingSeconds === null) return undefined
-    if (keepPlayingSeconds <= 0) {
+    if (keepPlayingStep === null) return undefined
+    if (keepPlayingStep >= KEEP_PLAYING_STEPS.length) {
       playAgain()
       return undefined
     }
-    if (keepPlayingSeconds === 2) {
+    if (KEEP_PLAYING_STEPS[keepPlayingStep] === 2) {
       setPicked(Array(ROWS).fill(null))
     }
-    const id = setTimeout(() => setKeepPlayingSeconds((s) => (s == null ? s : s - 1)), 1000)
+    const id = setTimeout(() => setKeepPlayingStep((s) => (s == null ? s : s + 1)), 1000)
     return () => clearTimeout(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keepPlayingSeconds])
+  }, [keepPlayingStep])
 
   if (loading) {
     return <div className="pb-loading">Loading prizes…</div>
@@ -298,6 +314,18 @@ export default function App() {
       </div>
 
 
+      {showingWinTeaser && (
+        <div className="pb-congrats-backdrop">
+          <div className="pb-congrats">
+            <h4>YOU WON!</h4>
+            <div className="pb-congrats-medal">
+              <i className="fas fa-medal" />
+              <span>Log in to see your prize</span>
+            </div>
+          </div>
+        </div>
+      )}
+
       {result && result.status === 'Win' && result.awarded && (
         <div className="pb-congrats-backdrop">
           <div className="pb-congrats">
@@ -325,16 +353,21 @@ export default function App() {
         </div>
       )}
 
-      {keepPlayingSeconds !== null && (
+      {keepPlayingStep !== null && (
         <div className="pb-keep-playing-backdrop">
           <div className="pb-keep-playing">
             {loggedIn ? (
               <>
                 <h4>KEEP PLAYING!!!!!!</h4>
                 <p>No winners that time.</p>
-                <p className="pb-keep-playing-label">Starting the next game in:</p>
-                <div className="pb-keep-playing-ring" style={{ '--pct': keepPlayingSeconds / KEEP_PLAYING_SECONDS }}>
-                  <span>{keepPlayingSeconds}</span>
+                <p className="pb-keep-playing-label">Restarting the game in:</p>
+                <div
+                  className="pb-keep-playing-ring"
+                  style={{ '--pct': (keepPlayingStep + 1) / KEEP_PLAYING_STEPS.length }}
+                >
+                  <span className={KEEP_PLAYING_STEPS[keepPlayingStep] === 'READY' ? 'pb-keep-playing-ready' : ''}>
+                    {KEEP_PLAYING_STEPS[keepPlayingStep]}
+                  </span>
                 </div>
               </>
             ) : (

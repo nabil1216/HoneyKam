@@ -412,6 +412,13 @@ a.pb-title {
   color: #fff;
 }
 
+/* "READY" is a full word, not a single digit - shrink it to fit the same
+   72px circle the numbers use. */
+.pb-keep-playing-ring span.pb-keep-playing-ready {
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
 /* Guest loss screen: DragInWin logo + Enter/Join instead of the
    countdown ring (client's game-flow mock). */
 .pb-keep-playing-guest-logo {
