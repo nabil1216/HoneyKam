@@ -84,10 +84,56 @@ $('#mobile-menu').meanmenu({
 =============================================*/
 $(window).on('scroll', function () {
 	var scroll = $(window).scrollTop();
-	if (scroll < 245) {
-		$("#sticky-header").removeClass("sticky-menu");
-	} else {
-		$("#sticky-header").addClass("sticky-menu");
+	var $stickyHeader = $("#sticky-header");
+	var $headerWrap = $stickyHeader.parent("header");
+	// Nico: header gets cut off/disappears on scroll, on short pages only
+	// (e.g. Account/Instructions). 245 assumed every page has at least
+	// that much to scroll before the header needs to "catch" as sticky -
+	// on a page whose total scrollable range is less than 245 (short
+	// content), you can scroll the header fully off the top of the
+	// viewport without ever reaching the threshold that would fix it in
+	// place, since it's still just scrolling normally as part of the
+	// page. Threshold lowered to just past the header's own height, so
+	// it catches itself before it can scroll out of view on any page
+	// regardless of that page's total height.
+	//
+	// Two different thresholds (80 to turn on, 40 to turn off), not one -
+	// .sticky-menu replays a 1s fadeInDown entrance animation every time
+	// it's freshly added (removed then re-added, not just already
+	// present). Real trackpad/mouse-wheel scrolling naturally decelerates
+	// and can hover right around a single pixel value for a moment,
+	// toggling one threshold on/off repeatedly and replaying that
+	// animation over and over - looking like the header flickering/
+	// partially disappearing while scrolling (not reproducible by jumping
+	// straight to a scroll position in automation, only by actually
+	// settling near the boundary). A gap between the on/off points means
+	// no single scroll position can flip both ways.
+	if (scroll < 40) {
+		$stickyHeader.removeClass("sticky-menu");
+		$headerWrap.css("min-height", "");
+	} else if (scroll >= 80 || $stickyHeader.hasClass("sticky-menu")) {
+		// .sticky-menu makes #sticky-header position:fixed, taking it out
+		// of the page's normal flow - its parent <header> (no explicit
+		// height of its own) then collapses to ~0, and everything below
+		// it on the page jumps up by the header's own height all at once.
+		// On a short page (e.g. Account/Privacy) that jump lands right
+		// around where the footer comes into view, reading as "the footer
+		// is shaking" when it's really the whole page jumping. Reserving
+		// the header's own height on its parent while it's fixed keeps
+		// the page's total height - and everything below the header -
+		// stable through the transition. Only measured once per sticky
+		// "session" (not fixed yet = still the real in-flow height) so a
+		// later measurement doesn't accidentally capture the fixed state's
+		// own height instead.
+		if (!$stickyHeader.hasClass("sticky-menu")) {
+			// true = include margins (#sticky-header carries Bootstrap's
+			// mb-5, a 48px bottom margin, on every page except the
+			// fit-to-viewport home page where it's explicitly zeroed -
+			// outerHeight() alone left that 48px out, so the content jump
+			// was only partly fixed).
+			$headerWrap.css("min-height", $stickyHeader.outerHeight(true));
+		}
+		$stickyHeader.addClass("sticky-menu");
 	}
 });
 
