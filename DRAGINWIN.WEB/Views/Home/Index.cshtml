@@ -247,6 +247,14 @@
         .play-row > [class*="col"] {
             height: auto;
             min-height: 0;
+            /* Bootstrap's col-sm-5/col-sm-7 set their own max-width
+               (41.666%/58.333%) for the side-by-side desktop layout -
+               flex-direction:column above stacks them, but without this
+               they kept Bootstrap's partial max-width too, leaving the
+               video column ~42% wide with a large dead gap beside it
+               instead of spanning full width like the stacked game board
+               below it. */
+            max-width: 100%;
         }
 
         .play-row > [class*="col"]:nth-child(1) {
