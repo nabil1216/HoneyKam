@@ -48,8 +48,19 @@
 }
 
 .chat-char-count {
+  /* Nico: gap to the send button was too large, counter looked
+     misplaced - was tuned to clear the send button's old 85px width
+     (now 44px, see .massege-area .send-btn), left stranded far from the
+     button once that shrank. Moving it to right:10px first made it
+     disappear entirely though - .massege-input-wrap actually spans the
+     same full width as .massege-area and visually underlaps the send
+     button (the button sits positioned on top of the input's own right
+     end, not beside a narrower input-wrap), so right:10px put the
+     counter directly behind the button's opaque background. 54px clears
+     the button's ~44px width plus a small gap, sitting the counter
+     visibly between the input text and the button. */
   position: absolute;
-  right: 96px;
+  right: 54px;
   bottom: 8px;
   font-size: 10px;
   color: #aaa;
