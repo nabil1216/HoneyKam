@@ -304,16 +304,29 @@ export default function App() {
           // on-screen video arrows (.chan-overlay-btn) instead - made
           // always-visible below, not hover-only like before.
           <div className="channel-dots">
-            {slides.map((s, i) => (
-              <button
-                key={i}
-                type="button"
-                className={`channel-dot${i === safeIndex ? ' channel-dot-active' : ''}`}
-                onClick={() => setIndex(i)}
-              >
-                <span className="channel-dot-bubble">{s.title || `Channel ${i + 1}`}</span>
-              </button>
-            ))}
+            {slides.map((s, i) => {
+              // Nico: the channel-name bubble must stay contained within
+              // the video area, never extend over the Game Board - it was
+              // always centered on its dot (left:50%/translateX(-50%)),
+              // which overflows past the video's right edge for dots near
+              // the end of the row (the dots sit flush right via
+              // justify-content:flex-end). The last 2 dots get a
+              // right-edge-anchored bubble instead, growing leftward into
+              // the video instead of rightward out of it.
+              const nearRightEdge = i >= slides.length - 2
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={`channel-dot${i === safeIndex ? ' channel-dot-active' : ''}`}
+                  onClick={() => setIndex(i)}
+                >
+                  <span className={`channel-dot-bubble${nearRightEdge ? ' channel-dot-bubble-right' : ''}`}>
+                    {s.title || `Channel ${i + 1}`}
+                  </span>
+                </button>
+              )
+            })}
           </div>
         )}
       </div>

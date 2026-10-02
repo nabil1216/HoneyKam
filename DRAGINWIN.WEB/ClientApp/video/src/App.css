@@ -277,6 +277,20 @@
   transform: translateX(-50%) translateY(0);
 }
 
+/* Last 2 dots (near the row's right edge, flush against the video's own
+   right border via justify-content:flex-end) - anchor the bubble to the
+   dot's right edge and grow leftward instead of center-overflowing past
+   the video area into the Game Board beside it. */
+.channel-dot-bubble-right {
+  left: auto;
+  right: 0;
+  transform: translateY(-6px);
+}
+
+.channel-dot:hover .channel-dot-bubble-right {
+  transform: translateY(0);
+}
+
 @media (max-width: 991px) {
   .channel-social {
     gap: 6px;
