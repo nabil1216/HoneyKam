@@ -107,8 +107,12 @@
 /* Nico: remove the "Send" text, and balance/center the icon in the yellow
    button now that it's icon-only - the vendor .send-btn rule (video.css)
    was sized/padded for icon+label together and doesn't reliably center a
-   lone icon (its line-height/padding math assumed two inline children). */
-.send-btn {
+   lone icon (its line-height/padding math assumed two inline children).
+   .massege-area .send-btn (0,2,0 specificity) beat a plain .send-btn
+   (0,1,0) for width/padding - the button stayed the vendor's 85px/20px-
+   padded size regardless of this rule, so it's written to match that
+   specificity here instead of relying on !important for every property. */
+.massege-area .send-btn {
   display: flex;
   align-items: center;
   justify-content: center;
