@@ -48,6 +48,28 @@ export default function App() {
   modeRef.current = mode
   const autoPopped = useRef(false)
 
+  // Nico's checklist: "confirm player resizes correctly when screen is
+  // minimized" - box.x/y/w/h were never re-clamped after the window itself
+  // resized, so shrinking the browser window (or rotating/resizing a
+  // mobile/tablet one) could leave the floating player positioned
+  // hundreds of px off the now-smaller viewport, invisible and
+  // unreachable (confirmed: dragging it to the right edge at a wide
+  // viewport, then shrinking the window, left it entirely off-screen).
+  useEffect(() => {
+    function clampToViewport() {
+      setBox((b) => {
+        const w = Math.min(b.w, window.innerWidth - 16)
+        const h = Math.min(b.h, window.innerHeight - 16)
+        const x = Math.min(Math.max(8, b.x), window.innerWidth - w - 8)
+        const y = Math.min(Math.max(8, b.y), window.innerHeight - h - 8)
+        if (x === b.x && y === b.y && w === b.w && h === b.h) return b
+        return { x, y, w, h }
+      })
+    }
+    window.addEventListener('resize', clampToViewport)
+    return () => window.removeEventListener('resize', clampToViewport)
+  }, [])
+
   // Phones: the page is two swipe screens (video/chat, then the game).
   // When the video screen scrolls mostly out of view, pop the player out
   // to a floating window so it keeps playing over the game, and put it
@@ -278,34 +300,21 @@ export default function App() {
           <li><a href="#"><i className="fab fa-twitch" /></a></li>
         </ul>
         {slides.length > 1 && (
-          <>
-            {/* Nico: restore the bottom Prev/Next Channel buttons from an
-                earlier version (git a53a3f5) alongside the current dots -
-                "I like both to have/use." Condensed to "Previous"/"Next"
-                (was "Prev Channel"/"Next Channel") to fit this row, and the
-                dot selector sits locked to the right, directly against the
-                Next button, per the follow-up note on that placement. */}
-            <div className="channel-dots">
-              {slides.map((s, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  className={`channel-dot${i === safeIndex ? ' channel-dot-active' : ''}`}
-                  onClick={() => setIndex(i)}
-                >
-                  <span className="channel-dot-bubble">{s.title || `Channel ${i + 1}`}</span>
-                </button>
-              ))}
-            </div>
-            <div className="channel-prevnext">
-              <button type="button" className="channel-prevnext-btn" onClick={() => setIndex(safeIndex - 1)}>
-                <i className="fas fa-chevron-left" aria-hidden="true" /> Previous
+          // Nico: remove the bottom Previous/Next buttons, use the
+          // on-screen video arrows (.chan-overlay-btn) instead - made
+          // always-visible below, not hover-only like before.
+          <div className="channel-dots">
+            {slides.map((s, i) => (
+              <button
+                key={i}
+                type="button"
+                className={`channel-dot${i === safeIndex ? ' channel-dot-active' : ''}`}
+                onClick={() => setIndex(i)}
+              >
+                <span className="channel-dot-bubble">{s.title || `Channel ${i + 1}`}</span>
               </button>
-              <button type="button" className="channel-prevnext-btn" onClick={() => setIndex(safeIndex + 1)}>
-                Next <i className="fas fa-chevron-right" aria-hidden="true" />
-              </button>
-            </div>
-          </>
+            ))}
+          </div>
         )}
       </div>
     </>
