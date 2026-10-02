@@ -378,6 +378,11 @@ export default function App() {
               <div className="pb-keep-playing-guest">
                 <img src="/img/logo/logo-text.png" alt="DragInWin" className="pb-keep-playing-guest-logo" />
                 <h4>Keep Playing!!!!!!</h4>
+                {/* Nico: "when I lose it didn't show any message" - the
+                    guest screen jumped straight to Keep Playing/Enter/Join
+                    with no actual loss confirmation, unlike the logged-in
+                    version's "No winners that time." right above it. */}
+                <p className="pb-keep-playing-label">No winners that time.</p>
                 <div className="pb-keep-playing-guest-actions">
                   <button type="button" className="pb-keep-playing-guest-btn pb-keep-playing-guest-enter" onClick={() => openLoginModal('enter')}>Enter</button>
                   <button type="button" className="pb-keep-playing-guest-btn pb-keep-playing-guest-join" onClick={() => openLoginModal('join')}>Join</button>
