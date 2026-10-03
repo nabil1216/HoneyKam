@@ -114,6 +114,22 @@
     .drop-menu{
         text-align: center;
     }
+    /* Vendor style.css's ".header-action > ul li { margin-left: 40px; }"
+       (only :first-child exempted) is a descendant selector that also
+       matches these dropdown items, nested several levels inside
+       .header-action's own <ul> - every row but the first was getting
+       shoved 40px right instead of staying aligned with it. */
+    .dropdown-menu .drop-menu {
+        margin-left: 0;
+    }
+    /* The vendor fix above revealed the items were already hugging the
+       dropdown's left edge with no breathing room - "li { display:flex }"
+       (same vendor leak) makes the <a> a flex item that shrinks to its
+       text and sits flush at the start of the row instead of filling the
+       li, so padding goes on the <a> itself rather than text-align. */
+    .dropdown-menu .drop-menu a {
+        padding: 6px 14px;
+    }
     .drop-menu:hover{
       cursor: pointer;
       background-color: #FEBF00;
