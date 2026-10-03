@@ -269,41 +269,47 @@
                         <div class="col-12">
                             <div class="main-menu">
                                 <nav>
-                                    @* Client: one combined mascot+wordmark image replaces the
-                                       separate Big Mike advertise icon and text-only logo - "we
-                                       dont need any separate logo". Advertise is still reachable
-                                       from the dropdown menu below, so nothing is lost by dropping
-                                       its own dedicated header icon/link. *@
-                                    <div class="logo">
-                                        @* Client's authoritative Phase 1 doc: Big Mike (mascot) and the
-                                           DragInWin text/Heartbeat must go to two different destinations
-                                           (Advertisement page vs Home page) even when kept as one combined
-                                           image - "if you want to keep the two images linked together,
-                                           that is fine, and they need to go to two different locations
-                                           tho." Two overlaid click zones over the one image instead of
-                                           splitting it back into two separate images. *@
-                                        <div style="position:relative;display:inline-block;height:32px;line-height:0">
-                                            <img src="~/img/logo/logo-full.png" asp-append-version="true" style="height:32px;width:auto;border-radius:8px;display:block" alt="DragInWin">
-                                            <a href="/Advertise" title="Advertise with us" style="position:absolute;left:0;top:0;width:32%;height:100%"></a>
-                                            <a href="/" title="DragInWin Home" style="position:absolute;left:32%;top:0;width:68%;height:100%"></a>
-                                        </div>
+                                    @* Client supplied two new logo images (mascot + wordmark) to
+                                       replace the single combined image - back to two separate
+                                       images/links, same destinations as before (mascot ->
+                                       Advertise, wordmark -> Home). Both images have a solid
+                                       yellow background (JPEG, no transparency) - kept as-is per
+                                       the client's call, styled as rounded badges matching the
+                                       site's existing yellow-accent look. *@
+                                    <div class="logo" style="display:flex;align-items:center;gap:8px;">
+                                        <a href="/Advertise" title="Advertise with us">
+                                            <img src="~/img/logo/header-mascot.jpg" asp-append-version="true" style="height:32px;width:auto;border-radius:8px;display:block" alt="Big Mike">
+                                        </a>
+                                        <a href="/" title="DragInWin Home">
+                                            <img src="~/img/logo/header-wordmark.jpg" asp-append-version="true" style="height:32px;width:auto;border-radius:8px;display:block" alt="DragInWin">
+                                        </a>
                                     </div>
                                     <div class="header-action" style="margin-left: auto;
 margin-right: 0;">
                                         <ul>
-                                            @* Client's v2.3/2.4 doc + follow-up chat: move the hamburger
-                                               dropdown from next to the logo (left) to the right, next to
-                                               where Join used to be - "this way the dropdown doesn't
-                                               interfere with the playing Video" (the video sits on the left,
-                                               so a left-anchored dropdown opening downward could overlap it).
-                                               Also folds Join/Login into the dropdown itself instead of its
-                                               own separate button, in this order: Advertise, Instructions,
-                                               Help, Join/Login, Privacy. *@
+                                            @* Client: "only the man icon, not the black button, and attach
+                                               the menu with the icon, also add join option in menu" - one
+                                               fused box (icon + hamburger side by side, divider between)
+                                               instead of two separate boxes; Join/Login back in the list. *@
                                             @if (LoginCred == null)
                                             {
                                                 <li>
-                                                    <div class="dropdown">
-                                                        <a data-toggle="dropdown" style="background-color: #1C1421;padding: 4px 9px;border-radius: 5px;border: 1px solid white;display:inline-flex;align-items:center;">
+                                                    @* overflow:hidden here would also clip the dropdown-menu (a
+                                                       DOM child of this box via Bootstrap's .dropdown structure),
+                                                       making it invisible-but-still-measurable - clicks on its
+                                                       items would silently fall through to whatever's behind it
+                                                       (the game board). No overflow clipping needed instead;
+                                                       the icons/divider already fit cleanly within the padding. *@
+                                                    <div class="dropdown header-combo-btn" style="background-color: #1C1421;border-radius: 5px;border: 1px solid white;display:inline-flex;align-items:center;height:32px;box-sizing:border-box;">
+                                                        @* Client: icon segment yellow (matches the site's
+                                                           accent/badge color), box height matched to the
+                                                           32px-tall logo badges on the left so the whole header
+                                                           row lines up. *@
+                                                        <a href="#" class="login-button-anon header-icon-open-enter" title="Login" style="padding: 0 10px;height:100%;display:inline-flex;align-items:center;outline:none;background-color:#FFC000;border-radius:4px 0 0 4px;">
+                                                            <i class="fas fa-user" style="color: #1C1421;"></i>
+                                                        </a>
+                                                        <span style="width:1px;align-self:stretch;background:rgba(255,255,255,0.3);"></span>
+                                                        <a data-toggle="dropdown" style="padding: 0 10px;height:100%;display:inline-flex;align-items:center;outline:none;">
                                                             <i class="fa fa-bars" style="color: white;"></i>
                                                         </a>
                                                         <ul class="dropdown-menu dropdown-menu-right" style="padding: 5px;background-color: #1C1421;margin-top: 5px;border-radius: 12px;">
@@ -411,7 +417,10 @@ margin-right: 0;">
              "Login to Continue" prompts work anywhere, e.g. the Advertise
              page when a guest tries to submit an ad. -->
         <div class="modal fade pr-2 pl-2" id="loginModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered" role="document">
+            @* Nico: "always on top of screen, not in the middle" - drop
+               Bootstrap's modal-dialog-centered so it anchors near the top
+               (its default margin-top) instead of vertically centering. *@
+            <div class="modal-dialog" role="document">
                 <div class="modal-content" style="border-radius: 25px">
                     <div class="modal-header" style="padding-bottom: 0;padding-top: 10px;">
                         <div class="modal-title w-100 text-center">
@@ -590,9 +599,28 @@ letter-spacing: normal;">
             });
 
             function loginModalShow(tab){
+                // Nico: "when popup shows, menu should be hidden" - the
+                // dropdown's own click-outside-to-close listener never
+                // fires here since the "Join / Login" link's click handler
+                // (above) calls stopPropagation(), so close it explicitly.
+                $(".dropdown-menu.show").removeClass("show");
                 $("#loginModal").modal("show");
-                $(".gameChoosePanel").addClass("after_modal_appended");
-                $('.modal-backdrop').appendTo('.gameChoosePanel');
+                // Nico: "nothing covers or interrupts video... Join box pop
+                // should open over the gameboard area only" - .gameChoosePanel
+                // is the game board's own container (Views/Home/Index.cshtml),
+                // already position:relative. body.home-page's CSS makes
+                // .modal/.modal-backdrop position:absolute (video.css), but
+                // without a positioned ancestor that still spans the whole
+                // page - only reparenting the backdrop (previous behavior)
+                // left the modal itself uncontained. Reparent both into the
+                // game board so they're scoped to it, same pattern as the
+                // other in-game overlays; only on pages that actually have a
+                // game board (Advertise etc. keep the normal full-page modal).
+                if ($('.gameChoosePanel').length) {
+                    $(".gameChoosePanel").addClass("after_modal_appended");
+                    $('#loginModal').appendTo('.gameChoosePanel');
+                    $('.modal-backdrop').appendTo('.gameChoosePanel');
+                }
                 $('.body').removeClass();
                 if (tab) {
                     $('#loginModal .modal-nav-link').removeClass('active');

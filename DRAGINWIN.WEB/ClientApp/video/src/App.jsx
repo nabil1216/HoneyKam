@@ -8,10 +8,11 @@ const MIN_H = 110
 
 const PHONE = '(max-width: 575px)'
 
-// Nico: "Pop-Up stays at top of screen / always visible" - default spot is
-// top-right (still fully user-draggable afterward), not bottom-right like
-// it used to be.
-const FLOAT_TOP_GAP = 8
+// Nico: "Lower right has better/more versatile function overall" - back
+// to bottom-right default (still fully user-draggable afterward); an
+// earlier change moved this to top-right, which the client asked to
+// revert.
+const FLOAT_BOTTOM_GAP = 12
 
 function initialFloatBox() {
   const phone = window.matchMedia(PHONE).matches
@@ -19,7 +20,7 @@ function initialFloatBox() {
   const h = Math.round((w * 9) / 16) + FLOAT_HEADER
   return {
     x: Math.max(8, window.innerWidth - w - 12),
-    y: FLOAT_TOP_GAP,
+    y: Math.max(8, window.innerHeight - h - FLOAT_BOTTOM_GAP),
     w,
     h,
   }
