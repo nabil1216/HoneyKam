@@ -298,19 +298,10 @@ export default function App() {
             className="channel-prevnext-btn channel-prevnext-left"
             onClick={() => setIndex(safeIndex - 1)}
           >
-            <i className="fas fa-chevron-left" aria-hidden="true" /> Prev Channel
+            <i className="fas fa-chevron-left" aria-hidden="true" />
+            <span className="channel-prevnext-label">Prev Channel</span>
           </button>
         )}
-        {/* Nico: "social media icon should be between the button" - social
-            icons sit between Prev Channel and the dots, not before Prev
-            Channel. */}
-        <ul className="channel-social">
-          <li><a href="#"><i className="fab fa-facebook-f" /></a></li>
-          <li><a href="#"><i className="fab fa-instagram" /></a></li>
-          <li><a href="#"><i className="fab fa-twitter" /></a></li>
-          <li><a href="#"><i className="fab fa-youtube" /></a></li>
-          <li><a href="#"><i className="fab fa-twitch" /></a></li>
-        </ul>
         {slides.length > 1 && (
           // Nico: client's reference layout (old mockup) - Prev Channel
           // grouped with the social icons on the left, dots in the
@@ -348,7 +339,8 @@ export default function App() {
             className="channel-prevnext-btn channel-prevnext-right"
             onClick={() => setIndex(safeIndex + 1)}
           >
-            Next Channel <i className="fas fa-chevron-right" aria-hidden="true" />
+            <span className="channel-prevnext-label">Next Channel</span>
+            <i className="fas fa-chevron-right" aria-hidden="true" />
           </button>
         )}
       </div>

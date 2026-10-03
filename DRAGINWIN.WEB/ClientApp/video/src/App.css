@@ -176,15 +176,14 @@
   right: 8px;
 }
 
-/* Nico: one row for everything that used to be two (social icons +
-   channel switcher). Per the client's reference layout: Prev Channel
-   grouped with the social icons on the left, dots in the middle,
-   Next Channel pinned to the far right - so this row spreads its
-   groups apart rather than clustering everything to one side. */
+/* Nico: one row below the video - Prev Channel, dots, Next Channel.
+   flex-start (not space-between) - the dots get margin-left:auto below
+   instead, pulling dots + Next Channel together as one cluster on the
+   right, rather than dots sitting centered in the middle. */
 .channel-switch-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 8px;
   margin-top: 4px;
   padding: 4px 8px;
@@ -193,18 +192,29 @@
   flex-wrap: wrap;
 }
 
-.channel-social {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
+/* Nico: "keep the full view on one line" on narrow windows - wrapping
+   (above) was breaking the row apart (Next Channel dropping to its own
+   line). Below this width, shrink everything down instead of wrapping:
+   buttons go icon-only, dots shrink and lose their gap, so the whole
+   row always fits on a single line. */
+@media (max-width: 480px) {
+  .channel-switch-row {
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding: 4px 6px;
+  }
 
-.channel-social a {
-  color: #FFC000;
-  font-size: 13px;
+  .channel-prevnext-btn {
+    padding: 4px 6px;
+  }
+
+  .channel-prevnext-label {
+    display: none;
+  }
+
+  .channel-dots {
+    gap: 3px;
+  }
 }
 
 /* Dots default small (space) - the active one is the only one that grows,
@@ -215,6 +225,9 @@
   gap: 6px;
   flex-wrap: wrap;
   justify-content: center;
+  /* Pulls dots (and the Next Channel button right after it) to the
+     right edge as one cluster, leaving Prev Channel pinned left. */
+  margin-left: auto;
 }
 
 .channel-prevnext-btn {
@@ -305,14 +318,4 @@
 
 .channel-dot:hover .channel-dot-bubble-right {
   transform: translateY(0);
-}
-
-@media (max-width: 991px) {
-  .channel-social {
-    gap: 6px;
-  }
-
-  .channel-social a {
-    font-size: 12px;
-  }
 }
