@@ -3,15 +3,22 @@ import './App.css'
 
 const ROWS = 5
 const COLS = 5
-// Nico: "5 rows of 5 boxes... Player can click or drag one image from EACH
-// row into the final (6th) row for submission... Once 5 items (one from
-// each row) has been selected". Not "any 5 cards" - exactly one per row,
-// slot-machine style. TRAY_SIZE kept as the row count for the tray/submit
-// logic below, which only cares about "how many slots" either way.
-const TRAY_SIZE = ROWS
+// Nico: "5 columns, with 5 rows filled with prizes, and one item from each
+// column is placed in the bottom 6th box in bottom row" - exactly one per
+// column, slot-machine style (was row-based; corrected per this spec).
+// Each tray slot sits directly below its own column (same 5 column tracks,
+// see .pb-grid's own comment in App.css), so picking down a column lands
+// in the slot right under it - a straight drag down, not a jump across
+// slots. TRAY_SIZE kept as the column count for the tray/submit logic
+// below, which only cares about "how many slots" either way.
+const TRAY_SIZE = COLS
 
 function rowOf(index) {
   return Math.floor(index / COLS)
+}
+
+function colOf(index) {
+  return index % COLS
 }
 // Touch devices have no hover and unreliable double-tap, so a single tap
 // picks there; mouse users double-click. Evaluated once - a device doesn't
@@ -63,9 +70,9 @@ export default function App() {
   const [board, setBoard] = useState([])
   const [loggedIn, setLoggedIn] = useState(false)
   const [loading, setLoading] = useState(true)
-  // picked[row] = the board index chosen from that row, or null - exactly
-  // one slot per row, not a free-form list of up to 5 picks.
-  const [picked, setPicked] = useState(Array(ROWS).fill(null))
+  // picked[col] = the board index chosen from that column, or null -
+  // exactly one slot per column, not a free-form list of up to 5 picks.
+  const [picked, setPicked] = useState(Array(COLS).fill(null))
   const [detailCard, setDetailCard] = useState(null) // board item shown in the detail modal
   const [dragIndex, setDragIndex] = useState(null)
   const [submitting, setSubmitting] = useState(false)
@@ -103,18 +110,18 @@ export default function App() {
   function pickCard(index) {
     // Nico: anyone can play without an account - login is only required
     // if a submitted turn actually wins (see handleSubmit).
-    const row = rowOf(index)
+    const col = colOf(index)
     setPicked((p) => {
       const next = [...p]
-      next[row] = index
+      next[col] = index
       return next
     })
   }
 
-  function unpickRow(row) {
+  function unpickCol(col) {
     setPicked((p) => {
       const next = [...p]
-      next[row] = null
+      next[col] = null
       return next
     })
   }
@@ -135,8 +142,9 @@ export default function App() {
 
   function handleTrayDrop() {
     // Any tray slot accepts the drop - the dragged card always lands in
-    // ITS OWN row's slot (not whichever slot it was physically dropped on),
-    // since a row is where a pick actually belongs.
+    // ITS OWN column's slot (not whichever slot it was physically dropped
+    // on), since a column is where a pick actually belongs - and visually
+    // that's directly below where the card started anyway.
     if (dragIndex == null) return
     pickCard(dragIndex)
     setDragIndex(null)
@@ -197,7 +205,7 @@ export default function App() {
 
   function playAgain() {
     setKeepPlayingStep(null)
-    setPicked(Array(ROWS).fill(null))
+    setPicked(Array(COLS).fill(null))
     setResult(null)
     loadBoard()
   }
@@ -214,7 +222,7 @@ export default function App() {
       return undefined
     }
     if (KEEP_PLAYING_STEPS[keepPlayingStep] === 2) {
-      setPicked(Array(ROWS).fill(null))
+      setPicked(Array(COLS).fill(null))
     }
     const id = setTimeout(() => setKeepPlayingStep((s) => (s == null ? s : s + 1)), 1000)
     return () => clearTimeout(id)
@@ -303,7 +311,7 @@ export default function App() {
               {card ? (
                 <>
                   <img src={card.imageUrl} alt={card.title} />
-                  <button className="pb-tray-remove" onClick={() => unpickRow(slot)}>×</button>
+                  <button className="pb-tray-remove" onClick={() => unpickCol(slot)}>×</button>
                 </>
               ) : (
                 <span className="pb-tray-empty">Empty</span>
