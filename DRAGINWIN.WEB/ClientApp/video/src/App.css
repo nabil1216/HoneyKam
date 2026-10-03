@@ -216,8 +216,39 @@
   gap: 6px;
   flex-wrap: wrap;
   justify-content: flex-end;
-  /* Pulls dots to the right edge, leaving .channel-social pinned left. */
+  /* Pulls dots (and everything after it, i.e. .channel-prevnext) to the
+     right edge as one cluster, leaving .channel-social pinned left. */
   margin-left: auto;
+}
+
+/* Condensed "Previous"/"Next" buttons (was "Prev Channel"/"Next Channel"
+   in an earlier version, git a53a3f5) alongside the dots per Nico's v2.4
+   doc, Item 3: "I like both to have/use." Styled like the existing small
+   in-player nav controls (.chan-overlay-btn) so it stays visually
+   consistent rather than crowding the video area. */
+.channel-prevnext {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.channel-prevnext-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #FFC000;
+  color: #1C1421;
+  border: none;
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.channel-prevnext-btn:hover {
+  background: #e6ac00;
 }
 
 .channel-dot {
