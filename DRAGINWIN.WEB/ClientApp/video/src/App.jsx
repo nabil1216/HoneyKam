@@ -264,21 +264,6 @@ export default function App() {
                     </button>
                   </>
                 )}
-                {/* Nico: "add this on the video not here" - the dots stay
-                    in the row below, only the Previous/Next buttons move
-                    onto the video itself as an overlay - spread to opposite
-                    corners (Prev bottom-left, Next bottom-right) per
-                    follow-up reference, not clustered together. */}
-                {!floating && slides.length > 1 && (
-                  <>
-                    <button type="button" className="channel-prevnext-btn channel-prevnext-overlay-left" onClick={() => setIndex(safeIndex - 1)}>
-                      <i className="fas fa-chevron-left" aria-hidden="true" /> Prev Channel
-                    </button>
-                    <button type="button" className="channel-prevnext-btn channel-prevnext-overlay-right" onClick={() => setIndex(safeIndex + 1)}>
-                      Next Channel <i className="fas fa-chevron-right" aria-hidden="true" />
-                    </button>
-                  </>
-                )}
               </div>
             )}
             {mode === 'pip' && pipWindow &&
@@ -307,6 +292,18 @@ export default function App() {
           "jump" straight to any channel instead of only stepping one at a
           time with prev/next. */}
       <div className="channel-switch-row">
+        {slides.length > 1 && (
+          <button
+            type="button"
+            className="channel-prevnext-btn channel-prevnext-left"
+            onClick={() => setIndex(safeIndex - 1)}
+          >
+            <i className="fas fa-chevron-left" aria-hidden="true" /> Prev Channel
+          </button>
+        )}
+        {/* Nico: "social media icon should be between the button" - social
+            icons sit between Prev Channel and the dots, not before Prev
+            Channel. */}
         <ul className="channel-social">
           <li><a href="#"><i className="fab fa-facebook-f" /></a></li>
           <li><a href="#"><i className="fab fa-instagram" /></a></li>
@@ -315,10 +312,10 @@ export default function App() {
           <li><a href="#"><i className="fab fa-twitch" /></a></li>
         </ul>
         {slides.length > 1 && (
-          // Nico: "dot should stay only remove two button next and prev,
-          // and add this on the video" - Previous/Next moved to overlay
-          // directly on the video itself (see .channel-prevnext-overlay
-          // above), dots stay here in their own row.
+          // Nico: client's reference layout (old mockup) - Prev Channel
+          // grouped with the social icons on the left, dots in the
+          // middle, Next Channel on the far right. Back to the row below
+          // the video, not overlaid on it.
           <div className="channel-dots">
             {slides.map((s, i) => {
               // Nico: the channel-name bubble must stay contained within
@@ -344,6 +341,15 @@ export default function App() {
               )
             })}
           </div>
+        )}
+        {slides.length > 1 && (
+          <button
+            type="button"
+            className="channel-prevnext-btn channel-prevnext-right"
+            onClick={() => setIndex(safeIndex + 1)}
+          >
+            Next Channel <i className="fas fa-chevron-right" aria-hidden="true" />
+          </button>
         )}
       </div>
     </>

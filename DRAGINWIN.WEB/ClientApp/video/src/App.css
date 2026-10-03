@@ -177,15 +177,14 @@
 }
 
 /* Nico: one row for everything that used to be two (social icons +
-   channel switcher). */
+   channel switcher). Per the client's reference layout: Prev Channel
+   grouped with the social icons on the left, dots in the middle,
+   Next Channel pinned to the far right - so this row spreads its
+   groups apart rather than clustering everything to one side. */
 .channel-switch-row {
   display: flex;
   align-items: center;
-  /* flex-start, not space-between - .channel-dots below gets
-     margin-left:auto instead, clustering the dots + Prev/Next buttons
-     together against the right edge (locked to the right, per Nico's
-     follow-up) rather than spreading all three groups evenly apart. */
-  justify-content: flex-start;
+  justify-content: space-between;
   gap: 8px;
   margin-top: 4px;
   padding: 4px 8px;
@@ -215,39 +214,7 @@
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  /* Pulls dots (and everything after it, i.e. .channel-prevnext) to the
-     right edge as one cluster, leaving .channel-social pinned left. */
-  margin-left: auto;
-}
-
-/* Condensed "Previous"/"Next" buttons (was "Prev Channel"/"Next Channel"
-   in an earlier version, git a53a3f5) alongside the dots per Nico's v2.4
-   doc, Item 3: "I like both to have/use." Styled like the existing small
-   in-player nav controls (.chan-overlay-btn) so it stays visually
-   consistent rather than crowding the video area. */
-.channel-prevnext {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-/* Nico: "add this on the video not here" - overlaid on the player itself,
-   spread to opposite bottom corners (not clustered together), matching
-   the client's follow-up reference screenshot. .player-frame is already
-   position:absolute, same containing block as .chan-overlay-btn. */
-.channel-prevnext-overlay-left {
-  position: absolute;
-  bottom: 10px;
-  left: 10px;
-  z-index: 3;
-}
-
-.channel-prevnext-overlay-right {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  z-index: 3;
+  justify-content: center;
 }
 
 .channel-prevnext-btn {
