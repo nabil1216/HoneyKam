@@ -272,60 +272,63 @@
                                             <a href="/" title="DragInWin Home" style="position:absolute;left:32%;top:0;width:68%;height:100%"></a>
                                         </div>
                                     </div>
-                                     <div class="dropdown" style="margin-left: 20px;">
-                                      <a data-toggle="dropdown" style="background-color: #1C1421;
-padding: 4px 9px;border-radius: 5px;
-border: 1px solid white;display:inline-flex;align-items:center;">
-                                          <i class="fa fa-bars" style="color: white;"></i>
-                                      </a>
-                                      <ul class="dropdown-menu" style="padding: 5px;
-background-color: #1C1421;
-margin-top: 5px;
-border-radius: 12px;">
-                                        @if (LoginCred != null)
-                                        {
-                                            <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Profile"? "active":"" )"><a href="/Profile">Profile</a></li>
-                                        }
-                                        <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Advertise"? "active":"" )"><a href="/Advertise">Advertise</a></li>
-                                        @if (LoginCred != null && LoginCred.Role == 1)
-                                        {
-                                            <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Dashboard"? "active":"" )"><a target="_blank" href="/Admin/Dashboard/Dashboard">Admin</a></li>
-                                        }
-                                        <li class="drop-menu @(ViewContext.RouteData.Values["Action"].ToString() == "Instructions"? "active":"" )"><a href="/Account/Instructions">Instructions</a></li>
-                                        <li class="drop-menu @(ViewContext.RouteData.Values["Action"].ToString() == "Help"? "active":"" )"><a href="/Account/Help">Help</a></li>
-                                        <li class="drop-menu"><a href="/Account/Privacy">Privacy Policy</a></li>
-                                        @* Phones collapse the header to just the two logos + this menu (the
-                                           Join/Logout control and footer are hidden there), so those live
-                                           here at that width. *@
-                                        @if (LoginCred == null)
-                                        {
-                                            <li class="drop-menu phone-only"><a href="#" class="js-open-login">Join / Login</a></li>
-                                        }
-                                        else
-                                        {
-                                            <li class="drop-menu phone-only"><a href="/Account/Logout">Logout</a></li>
-                                        }
-                                    </ul>
-                                    </div>
                                     <div class="header-action" style="margin-left: auto;
 margin-right: 0;">
                                         <ul>
+                                            @* Client's v2.3/2.4 doc + follow-up chat: move the hamburger
+                                               dropdown from next to the logo (left) to the right, next to
+                                               where Join used to be - "this way the dropdown doesn't
+                                               interfere with the playing Video" (the video sits on the left,
+                                               so a left-anchored dropdown opening downward could overlap it).
+                                               Also folds Join/Login into the dropdown itself instead of its
+                                               own separate button, in this order: Advertise, Instructions,
+                                               Help, Join/Login, Privacy. *@
+                                            @if (LoginCred == null)
+                                            {
+                                                <li>
+                                                    <div class="dropdown">
+                                                        <a data-toggle="dropdown" style="background-color: #1C1421;padding: 4px 9px;border-radius: 5px;border: 1px solid white;display:inline-flex;align-items:center;">
+                                                            <i class="fa fa-bars" style="color: white;"></i>
+                                                        </a>
+                                                        <ul class="dropdown-menu dropdown-menu-right" style="padding: 5px;background-color: #1C1421;margin-top: 5px;border-radius: 12px;">
+                                                            <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Advertise"? "active":"" )"><a href="/Advertise">Advertise</a></li>
+                                                            <li class="drop-menu @(ViewContext.RouteData.Values["Action"].ToString() == "Instructions"? "active":"" )"><a href="/Account/Instructions">Instructions</a></li>
+                                                            <li class="drop-menu @(ViewContext.RouteData.Values["Action"].ToString() == "Help"? "active":"" )"><a href="/Account/Help">Help</a></li>
+                                                            <li class="drop-menu"><a href="#" class="js-open-login">Join / Login</a></li>
+                                                            <li class="drop-menu"><a href="/Account/Privacy">Privacy Policy</a></li>
+                                                        </ul>
+                                                    </div>
+                                                </li>
+                                            }
+                                            else
+                                            {
                                             <li>
                                                 <div class="header-user-login">
-                                                @if (LoginCred!=null)
-                                                {
                                                     <a href="/Profile" class="login-button" title="My Profile"><img class="profile-image" src="@($"{baseUrl}/img/ProfileImage/{LoginCred.UserId}.jpg")" onerror="this.onerror=null;this.src='/img/logo/logo.png'" alt=''>
                                                         <span class="profile-button" onclick='event.preventDefault(); event.stopPropagation(); window.location.replace("/Account/Logout");'>Logout</span>
                                                         </a>
-                                                }
-                                                else{
-                                                    <a href="#" class="login-button login-button-anon" style="display:inline-flex;align-items:center;">
-                                                        <span class="header-icon-open-enter" style="display:inline-flex;"><i class="fas fa-user"></i></span><span class="profile-button header-open-join">Join</span>
-                                                    </a>
-
-                                                }
                                                 </div>
                                             </li>
+                                            <li>
+                                                <div class="dropdown">
+                                                    <a data-toggle="dropdown" style="background-color: #1C1421;padding: 4px 9px;border-radius: 5px;border: 1px solid white;display:inline-flex;align-items:center;">
+                                                        <i class="fa fa-bars" style="color: white;"></i>
+                                                    </a>
+                                                    <ul class="dropdown-menu dropdown-menu-right" style="padding: 5px;background-color: #1C1421;margin-top: 5px;border-radius: 12px;">
+                                                        <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Profile"? "active":"" )"><a href="/Profile">Profile</a></li>
+                                                        @if (LoginCred.Role == 1)
+                                                        {
+                                                            <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Dashboard"? "active":"" )"><a target="_blank" href="/Admin/Dashboard/Dashboard">Admin</a></li>
+                                                        }
+                                                        <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Advertise"? "active":"" )"><a href="/Advertise">Advertise</a></li>
+                                                        <li class="drop-menu @(ViewContext.RouteData.Values["Action"].ToString() == "Instructions"? "active":"" )"><a href="/Account/Instructions">Instructions</a></li>
+                                                        <li class="drop-menu @(ViewContext.RouteData.Values["Action"].ToString() == "Help"? "active":"" )"><a href="/Account/Help">Help</a></li>
+                                                        <li class="drop-menu"><a href="/Account/Logout">Logout</a></li>
+                                                        <li class="drop-menu"><a href="/Account/Privacy">Privacy Policy</a></li>
+                                                    </ul>
+                                                </div>
+                                            </li>
+                                            }
                                             @*<li class="header-shop-cart"><a href="#"><i class="fas fa-shopping-basket"></i><span>0</span></a>
                                                 <ul class="minicart">
                                                     <li class="d-flex align-items-start">
