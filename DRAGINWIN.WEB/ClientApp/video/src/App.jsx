@@ -264,6 +264,21 @@ export default function App() {
                     </button>
                   </>
                 )}
+                {/* Nico: "add this on the video not here" - the dots stay
+                    in the row below, only the Previous/Next buttons move
+                    onto the video itself as an overlay - spread to opposite
+                    corners (Prev bottom-left, Next bottom-right) per
+                    follow-up reference, not clustered together. */}
+                {!floating && slides.length > 1 && (
+                  <>
+                    <button type="button" className="channel-prevnext-btn channel-prevnext-overlay-left" onClick={() => setIndex(safeIndex - 1)}>
+                      <i className="fas fa-chevron-left" aria-hidden="true" /> Prev Channel
+                    </button>
+                    <button type="button" className="channel-prevnext-btn channel-prevnext-overlay-right" onClick={() => setIndex(safeIndex + 1)}>
+                      Next Channel <i className="fas fa-chevron-right" aria-hidden="true" />
+                    </button>
+                  </>
+                )}
               </div>
             )}
             {mode === 'pip' && pipWindow &&
@@ -300,47 +315,35 @@ export default function App() {
           <li><a href="#"><i className="fab fa-twitch" /></a></li>
         </ul>
         {slides.length > 1 && (
-          <>
-            {/* Nico's v2.4 doc, Item 3: "Keep the Previous Channel and Next
-                Channel navigation buttons... I like both to have/use" - the
-                bottom buttons alongside the always-visible on-screen video
-                arrows (.chan-overlay-btn), not one instead of the other
-                (an earlier chat follow-up removed these, but the formal
-                doc supersedes that per the client's own direction). */}
-            <div className="channel-dots">
-              {slides.map((s, i) => {
-                // Nico: the channel-name bubble must stay contained within
-                // the video area, never extend over the Game Board - it was
-                // always centered on its dot (left:50%/translateX(-50%)),
-                // which overflows past the video's right edge for dots near
-                // the end of the row (the dots sit flush right via
-                // justify-content:flex-end). The last 2 dots get a
-                // right-edge-anchored bubble instead, growing leftward into
-                // the video instead of rightward out of it.
-                const nearRightEdge = i >= slides.length - 2
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    className={`channel-dot${i === safeIndex ? ' channel-dot-active' : ''}`}
-                    onClick={() => setIndex(i)}
-                  >
-                    <span className={`channel-dot-bubble${nearRightEdge ? ' channel-dot-bubble-right' : ''}`}>
-                      {s.title || `Channel ${i + 1}`}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-            <div className="channel-prevnext">
-              <button type="button" className="channel-prevnext-btn" onClick={() => setIndex(safeIndex - 1)}>
-                <i className="fas fa-chevron-left" aria-hidden="true" /> Previous
-              </button>
-              <button type="button" className="channel-prevnext-btn" onClick={() => setIndex(safeIndex + 1)}>
-                Next <i className="fas fa-chevron-right" aria-hidden="true" />
-              </button>
-            </div>
-          </>
+          // Nico: "dot should stay only remove two button next and prev,
+          // and add this on the video" - Previous/Next moved to overlay
+          // directly on the video itself (see .channel-prevnext-overlay
+          // above), dots stay here in their own row.
+          <div className="channel-dots">
+            {slides.map((s, i) => {
+              // Nico: the channel-name bubble must stay contained within
+              // the video area, never extend over the Game Board - it was
+              // always centered on its dot (left:50%/translateX(-50%)),
+              // which overflows past the video's right edge for dots near
+              // the end of the row (the dots sit flush right via
+              // justify-content:flex-end). The last 2 dots get a
+              // right-edge-anchored bubble instead, growing leftward into
+              // the video instead of rightward out of it.
+              const nearRightEdge = i >= slides.length - 2
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className={`channel-dot${i === safeIndex ? ' channel-dot-active' : ''}`}
+                  onClick={() => setIndex(i)}
+                >
+                  <span className={`channel-dot-bubble${nearRightEdge ? ' channel-dot-bubble-right' : ''}`}>
+                    {s.title || `Channel ${i + 1}`}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
         )}
       </div>
     </>

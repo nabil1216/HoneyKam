@@ -232,6 +232,24 @@
   gap: 4px;
 }
 
+/* Nico: "add this on the video not here" - overlaid on the player itself,
+   spread to opposite bottom corners (not clustered together), matching
+   the client's follow-up reference screenshot. .player-frame is already
+   position:absolute, same containing block as .chan-overlay-btn. */
+.channel-prevnext-overlay-left {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  z-index: 3;
+}
+
+.channel-prevnext-overlay-right {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  z-index: 3;
+}
+
 .channel-prevnext-btn {
   display: flex;
   align-items: center;
