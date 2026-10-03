@@ -199,10 +199,11 @@
   object-fit: contain;
 }
 
-/* Nico: the "info" icon only appears when hovering the top-right corner of
-   an image. The zone is a fixed hit area (so the icon is easy to land on
-   even though it's invisible until then); touch devices have no hover, so
-   there it's always visible. */
+/* Nico: the "info" icon should highlight on hovering anywhere over the
+   box, not just its own small corner zone. The zone itself stays a fixed
+   hit area in the corner (easy to land a click on, doesn't steal clicks
+   from the rest of the card) - only the hover TRIGGER moved to the whole
+   card. Touch devices have no hover, so there it's always visible. */
 .pb-info-zone {
   position: absolute;
   top: 0;
@@ -223,11 +224,18 @@
   border-radius: 50%;
   text-shadow: 0 0 3px black;
   opacity: 0;
-  transition: opacity 0.15s;
+  transition: opacity 0.15s, background 0.15s;
 }
 
+.pb-card:hover .pb-info-icon {
+  opacity: 1;
+}
+
+/* Extra highlight when the pointer is specifically over the info zone
+   itself, on top of the whole-card hover above. */
 .pb-info-zone:hover .pb-info-icon {
   opacity: 1;
+  background: rgba(0, 0, 0, 0.8);
 }
 
 @media (hover: none) {
@@ -331,7 +339,10 @@ a.pb-title {
 }
 
 .pb-modal-backdrop {
-  position: fixed;
+  /* Nico: the info popup should open within the Game Board area only -
+     absolute, not fixed, scoped to .pb-root like the other backdrops
+     (see .pb-root's own comment for why that's the containing block). */
+  position: absolute;
   inset: 0;
   background: rgba(0, 0, 0, 0.5);
   display: flex;
@@ -367,6 +378,27 @@ a.pb-title {
   grid-row: 1 / 6;
   align-self: center;
   justify-self: center;
+  /* Anchors .pb-keep-playing-close in the corner. */
+  position: relative;
+}
+
+.pb-keep-playing-close {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pb-keep-playing-close:hover {
+  background: rgba(255, 255, 255, 0.3);
 }
 
 .pb-keep-playing h4 {

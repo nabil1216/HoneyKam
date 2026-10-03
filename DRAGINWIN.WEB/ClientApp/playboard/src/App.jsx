@@ -364,6 +364,10 @@ export default function App() {
       {keepPlayingStep !== null && (
         <div className="pb-keep-playing-backdrop">
           <div className="pb-keep-playing">
+            {/* Nico: "reset when 'x'ed out of grey screen" - manual close
+                alongside the automatic countdown-based reset, not instead
+                of it. Same reset (playAgain) either way. */}
+            <button type="button" className="pb-keep-playing-close" onClick={playAgain} title="Close">×</button>
             {loggedIn ? (
               <>
                 <h4>KEEP PLAYING!!!!!!</h4>
@@ -379,18 +383,26 @@ export default function App() {
                 </div>
               </>
             ) : (
-              // Client's game-flow spec: a guest's loss screen offers
-              // Enter/Join instead of the countdown ring - the countdown
-              // (and its tray-reset-at-2/next-round timing) still runs the
-              // same in the background either way, only what's shown differs.
+              // Nico: "I don't see the countdown, im not logged in... the
+              // game should play, countdown 321, and winner/not winner/
+              // Enter/Join" - the guest screen was skipping the countdown
+              // display entirely (it still ran in the background - tray
+              // reset at "2", auto-reload after "1" - just never shown).
+              // Now shows the same READY/3/2/1 ring as the logged-in
+              // screen, with Enter/Join alongside it instead of instead
+              // of it.
               <div className="pb-keep-playing-guest">
                 <img src="/img/logo/logo-text.png" alt="DragInWin" className="pb-keep-playing-guest-logo" />
                 <h4>Keep Playing!!!!!!</h4>
-                {/* Nico: "when I lose it didn't show any message" - the
-                    guest screen jumped straight to Keep Playing/Enter/Join
-                    with no actual loss confirmation, unlike the logged-in
-                    version's "No winners that time." right above it. */}
                 <p className="pb-keep-playing-label">No winners that time.</p>
+                <div
+                  className="pb-keep-playing-ring"
+                  style={{ '--pct': (keepPlayingStep + 1) / KEEP_PLAYING_STEPS.length }}
+                >
+                  <span className={KEEP_PLAYING_STEPS[keepPlayingStep] === 'READY' ? 'pb-keep-playing-ready' : ''}>
+                    {KEEP_PLAYING_STEPS[keepPlayingStep]}
+                  </span>
+                </div>
                 <div className="pb-keep-playing-guest-actions">
                   <button type="button" className="pb-keep-playing-guest-btn pb-keep-playing-guest-enter" onClick={() => openLoginModal('enter')}>Enter</button>
                   <button type="button" className="pb-keep-playing-guest-btn pb-keep-playing-guest-join" onClick={() => openLoginModal('join')}>Join</button>
