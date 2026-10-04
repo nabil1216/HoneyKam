@@ -199,35 +199,41 @@ export default function App() {
     )
   }
 
-  function startResize(e) {
-    const { clientX: sx, clientY: sy } = e
-    const { w: sw, h: sh } = box
-    track(e, (ev) =>
-      setBox((b) => ({
-        ...b,
-        w: Math.min(Math.max(MIN_W, sw + ev.clientX - sx), window.innerWidth - b.x),
-        h: Math.min(Math.max(MIN_H, sh + ev.clientY - sy), window.innerHeight - b.y),
-      }))
-    )
-  }
-
-  // Nico: the upper-left control must resize up/down/left/right/diagonal,
-  // matching the bottom-right control's behavior - not vertical-only. Mirror
-  // of startResize anchored to the opposite (bottom-right) corner instead:
-  // dragging up/left grows the window upward/leftward, dragging down/right
-  // shrinks it, same as dragging the bottom-right handle toward the center.
-  function startResizeTopLeft(e) {
+  // Nico: "make larger/smaller... hovers over the edges" reference video
+  // showed a real desktop window's full 8-zone resize (4 corners + 4
+  // edges) - this only had 2 corners (bottom-right, top-left). One
+  // generic handler for all 8 directions instead of one function per
+  // corner: 'n'/'s' move the top/bottom edge (height), 'e'/'w' move the
+  // right/left edge (width), a two-letter dir combines both for a corner.
+  // Whichever edges DON'T move keep their position; whichever DO are
+  // clamped to [MIN_W/MIN_H, the opposite edge's fixed position].
+  function startResizeDir(e, dir) {
     const { clientX: sx, clientY: sy } = e
     const { x: sx0, y: sy0, w: sw, h: sh } = box
+    const hasN = dir.includes('n')
+    const hasS = dir.includes('s')
+    const hasE = dir.includes('e')
+    const hasW = dir.includes('w')
     track(e, (ev) => {
-      const newW = Math.min(Math.max(MIN_W, sw - (ev.clientX - sx)), sx0 + sw)
-      const newH = Math.min(Math.max(MIN_H, sh - (ev.clientY - sy)), sy0 + sh)
-      setBox({
-        x: Math.max(0, sx0 + sw - newW),
-        y: Math.max(0, sy0 + sh - newH),
-        w: newW,
-        h: newH,
-      })
+      const dx = ev.clientX - sx
+      const dy = ev.clientY - sy
+      let newW = sw
+      let newX = sx0
+      if (hasE) {
+        newW = Math.min(Math.max(MIN_W, sw + dx), window.innerWidth - sx0)
+      } else if (hasW) {
+        newW = Math.min(Math.max(MIN_W, sw - dx), sx0 + sw)
+        newX = Math.max(0, sx0 + sw - newW)
+      }
+      let newH = sh
+      let newY = sy0
+      if (hasS) {
+        newH = Math.min(Math.max(MIN_H, sh + dy), window.innerHeight - sy0)
+      } else if (hasN) {
+        newH = Math.min(Math.max(MIN_H, sh - dy), sy0 + sh)
+        newY = Math.max(0, sy0 + sh - newH)
+      }
+      setBox({ x: newX, y: newY, w: newW, h: newH })
     })
   }
 
@@ -275,8 +281,18 @@ export default function App() {
                   referrerPolicy="strict-origin-when-cross-origin"
                   allowFullScreen
                 />
-                {floating && <div className="float-resize" onPointerDown={startResize} title="Drag to resize" />}
-                {floating && <div className="float-resize float-resize-top" onPointerDown={startResizeTopLeft} title="Drag to resize" />}
+                {floating && (
+                  <>
+                    <div className="float-resize-edge float-resize-n" onPointerDown={(e) => startResizeDir(e, 'n')} />
+                    <div className="float-resize-edge float-resize-s" onPointerDown={(e) => startResizeDir(e, 's')} />
+                    <div className="float-resize-edge float-resize-e" onPointerDown={(e) => startResizeDir(e, 'e')} />
+                    <div className="float-resize-edge float-resize-w" onPointerDown={(e) => startResizeDir(e, 'w')} />
+                    <div className="float-resize-corner float-resize-nw" onPointerDown={(e) => startResizeDir(e, 'nw')} title="Drag to resize" />
+                    <div className="float-resize-corner float-resize-ne" onPointerDown={(e) => startResizeDir(e, 'ne')} title="Drag to resize" />
+                    <div className="float-resize-corner float-resize-sw" onPointerDown={(e) => startResizeDir(e, 'sw')} title="Drag to resize" />
+                    <div className="float-resize-corner float-resize-se" onPointerDown={(e) => startResizeDir(e, 'se')} title="Drag to resize" />
+                  </>
+                )}
                 {/* Double placement (Nico): the same prev/next control also
                     lives ON the player itself, not just in the row below -
                     small round, hidden until hovered so it doesn't sit on
