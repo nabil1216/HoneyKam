@@ -48,6 +48,16 @@ export default function App() {
   const modeRef = useRef(mode)
   modeRef.current = mode
   const autoPopped = useRef(false)
+  // Nico: "<> arrows disappear after a couple seconds of hover/rest,
+  // reappear on hover" - channel dots (below the video) are unaffected,
+  // only these on-video arrows. The iframe swallows mousemove once the
+  // cursor is over it (cross-origin, no bubbling), so this can't do a
+  // true "still moving vs resting" distinction - entering the frame
+  // shows the arrows and starts the hide timer; any movement that does
+  // reach us (over the frame's own padding/the buttons themselves)
+  // resets it, and leaving the frame hides them immediately.
+  const [chanArrowsVisible, setChanArrowsVisible] = useState(false)
+  const chanHideTimer = useRef(null)
 
   // Nico's checklist: "confirm player resizes correctly when screen is
   // minimized" - box.x/y/w/h were never re-clamped after the window itself
@@ -109,6 +119,19 @@ export default function App() {
   }, [])
 
   useEffect(() => () => pipRef.current?.close(), [])
+
+  useEffect(() => () => clearTimeout(chanHideTimer.current), [])
+
+  function showChanArrows() {
+    setChanArrowsVisible(true)
+    clearTimeout(chanHideTimer.current)
+    chanHideTimer.current = setTimeout(() => setChanArrowsVisible(false), 2500)
+  }
+
+  function hideChanArrowsNow() {
+    clearTimeout(chanHideTimer.current)
+    setChanArrowsVisible(false)
+  }
 
   if (slides.length === 0) return null
 
@@ -233,6 +256,9 @@ export default function App() {
               <div
                 className={`player-frame${floating ? ' player-floating' : ''}${interacting ? ' player-interacting' : ''}`}
                 style={floating ? { left: box.x, top: box.y, width: box.w, height: box.h } : undefined}
+                onMouseEnter={showChanArrows}
+                onMouseMove={showChanArrows}
+                onMouseLeave={hideChanArrowsNow}
               >
                 {floating && (
                   <div className="float-header" onPointerDown={startDrag}>
@@ -254,13 +280,14 @@ export default function App() {
                 {/* Double placement (Nico): the same prev/next control also
                     lives ON the player itself, not just in the row below -
                     small round, hidden until hovered so it doesn't sit on
-                    top of the stream at all times. */}
+                    top of the stream at all times; auto-hides again after
+                    a couple seconds of hover/rest (see showChanArrows). */}
                 {!floating && slides.length > 1 && (
                   <>
-                    <button className="chan-overlay-btn chan-overlay-prev" onClick={() => setIndex(safeIndex - 1)} title="Previous channel">
+                    <button className={`chan-overlay-btn chan-overlay-prev${chanArrowsVisible ? ' chan-overlay-visible' : ''}`} onClick={() => setIndex(safeIndex - 1)} title="Previous channel">
                       <i className="fas fa-chevron-left" aria-hidden="true" />
                     </button>
-                    <button className="chan-overlay-btn chan-overlay-next" onClick={() => setIndex(safeIndex + 1)} title="Next channel">
+                    <button className={`chan-overlay-btn chan-overlay-next${chanArrowsVisible ? ' chan-overlay-visible' : ''}`} onClick={() => setIndex(safeIndex + 1)} title="Next channel">
                       <i className="fas fa-chevron-right" aria-hidden="true" />
                     </button>
                   </>

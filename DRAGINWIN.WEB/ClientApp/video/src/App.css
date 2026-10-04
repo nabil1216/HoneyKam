@@ -145,9 +145,12 @@
   border-top-left-radius: 10px;
 }
 
-/* Nico: remove the bottom Previous/Next buttons, use these on-screen
-   video arrows instead - always visible now (was hidden until the
-   player was hovered), since they're now the only Previous/Next control. */
+/* Nico: "<> arrows disappear after a couple seconds of hover/rest,
+   reappear on hover" - faded out by default, shown via the
+   .chan-overlay-visible class (driven by showChanArrows/hideChanArrowsNow
+   in App.jsx), not plain CSS :hover, since a couple-second idle timeout
+   needs JS state. pointer-events:none while hidden so an invisible
+   button can't swallow clicks meant for the video underneath it. */
 .chan-overlay-btn {
   position: absolute;
   top: 50%;
@@ -161,7 +164,14 @@
   color: #fff;
   font-size: 11px;
   cursor: pointer;
-  transition: background 0.15s;
+  opacity: 0;
+  pointer-events: none;
+  transition: background 0.15s, opacity 0.2s ease;
+}
+
+.chan-overlay-visible {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .chan-overlay-btn:hover {

@@ -316,7 +316,12 @@ a.pb-title {
 .pb-tray-slot img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  /* Nico: "pictures expand/enlarge when they go into the 6th row... keep
+     normal size" - cover (the previous value) crops/zooms the image to
+     fill the box; .pb-card img above (the 5 prize rows) already uses
+     contain, which shows the whole image unscaled-relative-to-itself -
+     matching that here is what actually fixes the size mismatch. */
+  object-fit: contain;
 }
 
 .pb-tray-empty {

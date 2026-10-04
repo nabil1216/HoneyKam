@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react'
 import * as signalR from '@microsoft/signalr'
 import './App.css'
 
@@ -37,8 +37,18 @@ export default function App() {
     if (el) el.scrollTop = el.scrollHeight
   }, [])
 
-  useEffect(() => {
+  // Nico: "sometimes loads at last message, sometimes at first" - plain
+  // useEffect runs after the browser has already painted, leaving a real
+  // (if usually brief) window where the list is visible at scrollTop:0
+  // before this fires. useLayoutEffect runs synchronously right after the
+  // DOM update but before paint, so the jump to bottom is never visible.
+  // The extra requestAnimationFrame call covers any late reflow (e.g. a
+  // web font finishing its swap) that could still nudge scrollHeight
+  // after this first pass.
+  useLayoutEffect(() => {
     scrollToBottom()
+    const raf = requestAnimationFrame(scrollToBottom)
+    return () => cancelAnimationFrame(raf)
   }, [messages, scrollToBottom])
 
   // A SignalR connection's identity is resolved once, server-side, at its
