@@ -102,7 +102,10 @@ export default function App() {
           }
         } else if (autoPopped.current) {
           autoPopped.current = false
-          if (modeRef.current === 'float') setMode('inline')
+          if (modeRef.current === 'float') {
+            setMode('inline')
+            showChanArrows()
+          }
         }
       },
       { root, threshold: [0.5] }
@@ -169,6 +172,7 @@ export default function App() {
     autoPopped.current = false
     pipRef.current?.close()
     setMode('inline')
+    showChanArrows()
   }
 
   // Pointer capture keeps drag/resize tracking even when the cursor moves

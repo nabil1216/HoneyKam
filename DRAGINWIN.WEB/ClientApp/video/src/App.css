@@ -227,6 +227,15 @@
   pointer-events: auto;
 }
 
+/* Touch devices have no hover, so the hover-driven arrows could never
+   reappear once hidden (e.g. after Pop-Up and Return) - keep them shown. */
+@media (hover: none) {
+  .chan-overlay-btn {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
 .chan-overlay-btn:hover {
   background: rgba(0, 0, 0, 0.8);
 }

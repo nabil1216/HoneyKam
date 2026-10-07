@@ -337,9 +337,26 @@
        and Privacy move into that menu, the footer is hidden). Tablets
        (576-991px) keep the stacked layout above. */
     @@media (max-width: 575px) {
-        body.home-page .header-action,
         body.home-page footer {
             display: none !important;
+        }
+
+        /* The login icon + hamburger live inside .header-action, so it
+           must stay visible on phones (hiding it removed both). Keep the
+           header on one row with the controls pinned to the top-right. */
+        body.home-page .main-menu nav {
+            flex-wrap: nowrap;
+        }
+
+        body.home-page .header-action {
+            display: block !important;
+            flex: 0 0 auto;
+            margin-left: auto !important;
+            margin-right: -10px !important;
+        }
+
+        body.home-page .header-action > ul {
+            margin-left: 0;
         }
 
         body.home-page #sticky-header {
