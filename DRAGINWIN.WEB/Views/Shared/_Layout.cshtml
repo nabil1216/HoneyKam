@@ -167,6 +167,14 @@
        doesn't work" since a logged-out visitor had no obvious way to log
        in. Keep it visible at every width instead of touching the vendor
        file directly. */
+    /* responsive.css gives .container-full-padding a right padding of
+       60/30/15px depending on width, but the left side only has ~5px, so
+       the login icon + hamburger sat far inside the right edge while the
+       logos hug the left. Same inset on both sides at every width. */
+    #sticky-header .container-full-padding {
+        padding-right: 5px;
+    }
+
     .header-action {
         display: block !important;
     }
