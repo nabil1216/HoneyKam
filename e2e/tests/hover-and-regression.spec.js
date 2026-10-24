@@ -244,3 +244,19 @@ test('channel buttons: label and arrow are vertically centred, fixed height, pho
     }
   }
 })
+
+// Client feedback: more yellow wrapping the bottom of the chat box
+test('chat box: yellow bottom edge has room and is not clipped by its container', async ({ page }) => {
+  const m = await page.evaluate(() => {
+    const box = document.querySelector('.streamView')
+    const cs = getComputedStyle(box)
+    const r = box.getBoundingClientRect()
+    let clip = Infinity
+    for (let e = box.parentElement; e && e !== document.body; e = e.parentElement) {
+      if (/hidden|clip|auto|scroll/.test(getComputedStyle(e).overflowY)) clip = Math.min(clip, e.getBoundingClientRect().bottom)
+    }
+    return { shadow: cs.boxShadow, room: clip - r.bottom }
+  })
+  expect(m.shadow).toContain('rgb(228, 161, 1)')
+  expect(m.room, 'px between box bottom and the nearest clipping ancestor').toBeGreaterThanOrEqual(5)
+})
