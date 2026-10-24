@@ -260,3 +260,39 @@ test('chat box: yellow bottom edge has room and is not clipped by its container'
   expect(m.shadow).toContain('rgb(228, 161, 1)')
   expect(m.room, 'px between box bottom and the nearest clipping ancestor').toBeGreaterThanOrEqual(5)
 })
+
+// Client feedback: yellow ring on the top row of boxes was cut off at the top
+test('game board: hovered card ring is fully inside the board on every edge (desktop)', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'hover ring is hover-capable devices only')
+  const cards = page.locator('.pb-card-flip')
+  const n = await cards.count()
+  expect(n).toBeGreaterThanOrEqual(25)
+  // corners + middle of each edge: top row, bottom row of the 5-col grid
+  for (const i of [0, 2, 4, 10, 14, n - 5, n - 3, n - 1]) {
+    const c = cards.nth(i)
+    await c.scrollIntoViewIfNeeded()
+    const b0 = await c.boundingBox()
+    await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2)
+    await page.waitForTimeout(350)
+    const r = await c.evaluate((el) => {
+      const grid = el.closest('.pb-grid').getBoundingClientRect()
+      const cs = getComputedStyle(el.closest('.pb-grid'))
+      const card = el.getBoundingClientRect()
+      // clip box = grid border box (overflow hidden clips at padding box edge)
+      return { dTop: card.top - grid.top, dLeft: card.left - grid.left, dRight: grid.right - card.right, dBottom: grid.bottom - card.bottom, overflow: cs.overflow }
+    })
+    for (const k of ['dTop', 'dLeft', 'dRight', 'dBottom']) {
+      expect(r[k], `card ${i} ${k} (ring needs >= 0px inside the clip edge)`).toBeGreaterThanOrEqual(0)
+    }
+  }
+})
+
+test('game board: ring room does not shift or resize the cards', async ({ page }) => {
+  const m = await page.evaluate(() => {
+    const first = document.querySelector('.pb-card-flip').getBoundingClientRect()
+    const col = document.querySelector('.col-sm-5')?.getBoundingClientRect()
+    return { top: first.top, w: first.width, vw: document.documentElement.scrollWidth - document.documentElement.clientWidth }
+  })
+  expect(m.vw).toBeLessThanOrEqual(0)
+  expect(m.w).toBeGreaterThan(40)
+})

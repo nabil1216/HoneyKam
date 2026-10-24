@@ -59,6 +59,15 @@
      padding:0 change above was fixing. */
   padding-left: 2px;
   padding-right: 2px;
+  /* Client: the yellow hover/picked ring on the top row was cut off at
+     the top. A hovered card grows 3% (scale 1.03, ~2px per side) and
+     this grid is overflow:hidden, so whatever grew past its edge was
+     clipped - top row at the top, and (less so) the outer columns and
+     bottom row on their sides. Widen the clip box on all four sides by
+     padding that is cancelled out by an equal negative margin: the cards
+     stay exactly where they were, but the ring has room to draw fully. */
+  padding: 4px 6px;      /* sides: 2px original + 4px of ring room */
+  margin: -4px;
 }
 
 .pb-cell {
