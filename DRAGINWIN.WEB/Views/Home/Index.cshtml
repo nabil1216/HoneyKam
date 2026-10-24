@@ -162,6 +162,11 @@
         flex-direction: column;
         min-height: 0;
         flex: 1 1 auto;
+        /* Client: more yellow along the bottom of the chat box. Its yellow
+           shadow (video.css) sat below the box, but .play-row is
+           overflow:hidden and the box ended exactly at its bottom edge, so
+           the shadow was cut off. Leave room under the box for it. */
+        margin-bottom: 6px;
     }
 
     /* .slideshow-container's own "margin:auto" (video.css) becomes a

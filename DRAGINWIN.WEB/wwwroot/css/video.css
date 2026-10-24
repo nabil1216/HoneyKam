@@ -357,7 +357,11 @@ img {
 .streamView {
     background-color: #1D1D1D;
     border-radius: 15px;
-    box-shadow: 2px 3px 4px #E4A101;
+    /* Client: "a little more yellow at bottom of chat box to wrap around
+       fill line at bottom". First layer is the original thin edge; the
+       second adds a tighter, bolder yellow band under the bottom edge that
+       curves round both rounded corners. */
+    box-shadow: 2px 3px 4px #E4A101, 0 5px 3px -1px #E4A101;
 }
 
 /* Scoped to the home page only - this is a deliberate hack for its
