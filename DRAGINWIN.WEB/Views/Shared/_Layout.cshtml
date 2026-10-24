@@ -229,6 +229,39 @@
             display: list-item;
         }
     }
+
+    /* Client: person icon gets a little life on hover/tap - colors flip,
+       icon lifts and wiggles once. !important beats the inline colors. */
+    .header-icon-open-enter,
+    .header-icon-open-enter i {
+        transition: background-color .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+    .header-icon-open-enter:hover,
+    .header-icon-open-enter:focus-visible {
+        background-color: #1C1421 !important;
+        box-shadow: 0 3px 8px rgba(255, 192, 0, .45);
+        transform: translateY(-2px);
+    }
+    .header-icon-open-enter:hover i,
+    .header-icon-open-enter:focus-visible i {
+        color: #FFC000 !important;
+        animation: header-icon-wiggle .5s ease 1;
+    }
+    .header-icon-open-enter:active {
+        transform: scale(.92);
+    }
+    @@keyframes header-icon-wiggle {
+        0%, 100% { transform: rotate(0) scale(1.15); }
+        25% { transform: rotate(-14deg) scale(1.15); }
+        50% { transform: rotate(10deg) scale(1.15); }
+        75% { transform: rotate(-6deg) scale(1.15); }
+    }
+    @@media (prefers-reduced-motion: reduce) {
+        .header-icon-open-enter,
+        .header-icon-open-enter i { transition: none; animation: none !important; }
+        .header-icon-open-enter:hover,
+        .header-icon-open-enter:active { transform: none; }
+    }
 </style>
 <body class="@ViewData["BodyClass"]">
         <!-- preloader -->
