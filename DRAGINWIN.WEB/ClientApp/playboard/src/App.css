@@ -804,12 +804,17 @@ a.pb-title {
   margin-top: 4px;
 }
 
-/* iframe has no object-fit, so to fill the box the same way the image does
-   (rather than letterboxing at a strict 16:9 with empty space top/bottom),
-   size it by height and let width overflow, cropping the sides via the
-   parent's overflow:hidden - the classic CSS "cover" trick for embeds. */
+/* Client: "the video doesn't respond to smaller viewing sizes so some of
+   it is cut off... see if resizing the video to fit in the info Ad box for
+   full viewing". The old "cover" trick (size by height, let the width
+   overflow and crop the sides) threw away up to half the picture once the
+   box got narrower than 16:9 - ~19px a side at 1100px wide, ~92px a side
+   on a phone. Now it is "contain": the biggest 16:9 frame that fits the
+   box, centred, nothing cropped. .pb-modal-video is its own size container
+   so the iframe can be sized from the box's real width AND height. */
 .pb-modal-video {
   position: relative;
+  container-type: size;
 }
 
 .pb-modal-video iframe {
@@ -817,13 +822,40 @@ a.pb-title {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  height: 100%;
-  width: auto;
-  min-width: 100%;
+  /* fallback without container units: full width, 16:9 height, never taller than the box */
+  width: 100%;
+  height: auto;
+  max-height: 100%;
   aspect-ratio: 16 / 9;
+  /* fits the box in both directions */
+  width: min(100cqw, calc(100cqh * 16 / 9));
   border: none;
   border-radius: 10px;
   background: black;
+}
+
+/* Narrow screens: photo and video side by side leave the video only ~160px
+   wide. Stack them instead - small photo on top, video full width below it
+   at its true 16:9 - and let the box grow to fit (the modal itself already
+   scrolls if the screen is short). */
+@media (max-width: 575px) {
+  .pb-modal-body {
+    flex-direction: column;
+    height: auto;
+    gap: 10px;
+  }
+
+  .pb-modal-media {
+    flex: none;
+    height: 130px;
+  }
+
+  .pb-modal-video {
+    flex: none;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
 }
 
 .pb-full-specs-link {
