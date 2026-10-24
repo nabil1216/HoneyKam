@@ -133,3 +133,92 @@ test('chat: stays where the user scrolled when reading older messages', async ({
   await page.waitForTimeout(800)
   expect(await page.evaluate(() => document.getElementById('newmessage').scrollTop)).toBe(0)
 })
+
+// Client feedback: video prev/next arrows glow and slide like a Facebook slider button
+test('video arrows: glow, grow and chevron slides on hover (desktop)', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'hover is desktop only')
+  const next = page.locator('.chan-overlay-next')
+  const prev = page.locator('.chan-overlay-prev')
+  const css = (loc) => loc.evaluate((e) => ({ shadow: getComputedStyle(e).boxShadow, tf: getComputedStyle(e).transform, op: getComputedStyle(e).opacity, anim: getComputedStyle(e.querySelector('i')).animationName }))
+  // Arrows are revealed by mouse activity on the player, which the stream's
+  // iframe swallows in headless Chrome - so show them directly and test the
+  // hover motion itself.
+  await page.evaluate(() => document.querySelectorAll('.chan-overlay-btn').forEach((e) => e.classList.add('chan-overlay-visible')))
+  const hoverArrow = async (loc) => {
+    const b = await loc.boundingBox()
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 })
+    await page.waitForTimeout(500)
+  }
+  await hoverArrow(next)
+  const n = await css(next)
+  expect(n.op).toBe('1')
+  expect(n.shadow).not.toBe('none')
+  expect(n.tf).not.toBe('none')
+  expect(n.anim).toBe('chan-nudge-right')
+  await hoverArrow(prev)
+  expect((await css(prev)).anim).toBe('chan-nudge-left')
+})
+
+test('video arrows: hit area stays vertically centered and clickable', async ({ page }) => {
+  const box = await page.locator('.chan-overlay-next').boundingBox()
+  const parent = await page.locator('.chan-overlay-next').evaluate((e) => { const r = e.parentElement.getBoundingClientRect(); return { y: r.y, h: r.height } })
+  expect(Math.abs(box.y + box.height / 2 - (parent.y + parent.h / 2))).toBeLessThanOrEqual(3)
+})
+
+// Client feedback: hamburger menu should swing in from the right on EVERY open, not just the first
+test('hamburger menu: swings in from the right on every open, no page overflow while doing so', async ({ page }) => {
+  const toggle = page.locator('.header-combo-btn [data-toggle=dropdown]')
+  const menu = page.locator('.header-combo-btn .dropdown-menu')
+  for (let i = 1; i <= 3; i++) {
+    await page.evaluate(() => {
+      const m = document.querySelector('.header-combo-btn .dropdown-menu')
+      window.__s = { left: [], over: 0 }
+      const f = () => {
+        window.__s.left.push(m.getBoundingClientRect().left)
+        window.__s.over = Math.max(window.__s.over, document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        window.__raf = requestAnimationFrame(f)
+      }
+      f()
+    })
+    await toggle.click()
+    await expect(menu).toBeVisible()
+    await page.waitForTimeout(600)
+    const s = await page.evaluate(() => { cancelAnimationFrame(window.__raf); return window.__s })
+    const final = s.left[s.left.length - 1]
+    expect(Math.max(...s.left) - final, `open ${i} travels leftwards`).toBeGreaterThan(30)
+    expect(s.over, `open ${i} causes no horizontal scroll`).toBeLessThanOrEqual(0)
+    await toggle.click()
+    await page.waitForTimeout(400)
+  }
+})
+
+// Client feedback: hamburger should be interactive like the person icon
+test('hamburger icon: hover flips colors and lifts; stays lit while menu is open (desktop)', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'hover is desktop only')
+  const burger = page.locator('.header-combo-btn .header-icon-menu')
+  const read = () => burger.evaluate((e) => ({
+    bg: getComputedStyle(e).backgroundColor,
+    fg: getComputedStyle(e.querySelector('i')).color,
+    tf: getComputedStyle(e).transform,
+  }))
+  const before = await read()
+  expect(before.bg).toBe('rgb(28, 20, 33)')
+  expect(before.fg).toBe('rgb(255, 255, 255)')
+  await burger.hover()
+  await page.waitForTimeout(500)
+  const hov = await read()
+  expect(hov.bg).toBe('rgb(255, 192, 0)')
+  expect(hov.fg).toBe('rgb(28, 20, 33)')
+  expect(hov.tf).not.toBe('none')
+  await burger.click()
+  await page.mouse.move(5, 300)
+  await page.waitForTimeout(500)
+  expect((await read()).bg, 'lit while menu open').toBe('rgb(255, 192, 0)')
+})
+
+test('hamburger icon: has a press state on touch', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only')
+  const has = await page.evaluate(() =>
+    [...document.styleSheets].some((s) => { try { return [...s.cssRules].some((r) => r.selectorText?.includes('.header-icon-menu:active')) } catch { return false } }))
+  expect(has).toBe(true)
+})
