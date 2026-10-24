@@ -92,24 +92,40 @@
       cursor: pointer;
     }
     /* Bootstrap 4 just toggles display:none/block on .show, which can't be
-       transitioned - override to a slide-down instead (Nico's note: "Have
-       the DropDown open slide of link/menu"). */
+       transitioned - override to fade + swing in from the right instead
+       (Nico's note: "Have the DropDown open slide of link/menu").
+       Client: the right-to-left swing used to happen only on the first
+       open - that was Popper's first positioning pass animating the
+       inline transform, an accident. Popper owns `transform`, so it is
+       left out of the transition (position snaps), and the swing is a
+       keyframe animation on the separate `translate` property, which
+       replays on every open since it starts when .show is added. */
     .dropdown .dropdown-menu{
       display: block;
       left: auto;
       right: 0;
       opacity: 0;
       visibility: hidden;
-      transform: translateY(-10px);
-      transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+      transition: opacity .2s ease, visibility 0s linear .2s;
       pointer-events: none;
     }
     .dropdown .dropdown-menu.show{
       opacity: 1;
       visibility: visible;
-      transform: translateY(0);
-      transition: opacity .2s ease, transform .2s ease, visibility 0s linear 0s;
+      transition: opacity .2s ease, visibility 0s linear 0s;
       pointer-events: auto;
+      animation: dropdown-swing-in .35s cubic-bezier(.2,.8,.2,1);
+    }
+    /* The swing starts ~90px past the right edge; clip (unlike hidden, it
+       creates no scroll container) so that never flashes a horizontal
+       scrollbar or widens the page mid-animation. */
+    html, body { overflow-x: clip; }
+    @@keyframes dropdown-swing-in {
+      from { translate: 90px 0; opacity: 0; }
+      to   { translate: 0 0;    opacity: 1; }
+    }
+    @@media (prefers-reduced-motion: reduce) {
+      .dropdown .dropdown-menu.show { animation: none; }
     }
     .drop-menu{
         text-align: center;

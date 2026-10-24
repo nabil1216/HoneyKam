@@ -164,3 +164,30 @@ test('video arrows: hit area stays vertically centered and clickable', async ({ 
   const parent = await page.locator('.chan-overlay-next').evaluate((e) => { const r = e.parentElement.getBoundingClientRect(); return { y: r.y, h: r.height } })
   expect(Math.abs(box.y + box.height / 2 - (parent.y + parent.h / 2))).toBeLessThanOrEqual(3)
 })
+
+// Client feedback: hamburger menu should swing in from the right on EVERY open, not just the first
+test('hamburger menu: swings in from the right on every open, no page overflow while doing so', async ({ page }) => {
+  const toggle = page.locator('.header-combo-btn [data-toggle=dropdown]')
+  const menu = page.locator('.header-combo-btn .dropdown-menu')
+  for (let i = 1; i <= 3; i++) {
+    await page.evaluate(() => {
+      const m = document.querySelector('.header-combo-btn .dropdown-menu')
+      window.__s = { left: [], over: 0 }
+      const f = () => {
+        window.__s.left.push(m.getBoundingClientRect().left)
+        window.__s.over = Math.max(window.__s.over, document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        window.__raf = requestAnimationFrame(f)
+      }
+      f()
+    })
+    await toggle.click()
+    await expect(menu).toBeVisible()
+    await page.waitForTimeout(600)
+    const s = await page.evaluate(() => { cancelAnimationFrame(window.__raf); return window.__s })
+    const final = s.left[s.left.length - 1]
+    expect(Math.max(...s.left) - final, `open ${i} travels leftwards`).toBeGreaterThan(30)
+    expect(s.over, `open ${i} causes no horizontal scroll`).toBeLessThanOrEqual(0)
+    await toggle.click()
+    await page.waitForTimeout(400)
+  }
+})
