@@ -272,11 +272,41 @@
         50% { transform: rotate(10deg) scale(1.15); }
         75% { transform: rotate(-6deg) scale(1.15); }
     }
+    /* Client: hamburger gets the same life as the person icon - its
+       colors flip the other way (dark -> yellow), the bars give a small
+       tilt, and it stays "lit" while its menu is open. */
+    .header-icon-menu,
+    .header-icon-menu i {
+        transition: background-color .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+    .header-icon-menu:hover,
+    .header-icon-menu:focus-visible,
+    .header-icon-menu[aria-expanded="true"] {
+        background-color: #FFC000 !important;
+        box-shadow: 0 3px 8px rgba(255, 192, 0, .45);
+        transform: translateY(-2px);
+    }
+    .header-icon-menu:hover i,
+    .header-icon-menu:focus-visible i,
+    .header-icon-menu[aria-expanded="true"] i {
+        color: #1C1421 !important;
+    }
+    .header-icon-menu:hover i,
+    .header-icon-menu:focus-visible i {
+        animation: header-icon-wiggle .5s ease 1;
+    }
+    .header-icon-menu:active {
+        transform: scale(.92);
+    }
     @@media (prefers-reduced-motion: reduce) {
         .header-icon-open-enter,
-        .header-icon-open-enter i { transition: none; animation: none !important; }
+        .header-icon-open-enter i,
+        .header-icon-menu,
+        .header-icon-menu i { transition: none; animation: none !important; }
         .header-icon-open-enter:hover,
-        .header-icon-open-enter:active { transform: none; }
+        .header-icon-open-enter:active,
+        .header-icon-menu:hover,
+        .header-icon-menu:active { transform: none; }
     }
 </style>
 <body class="@ViewData["BodyClass"]">
@@ -365,7 +395,7 @@ margin-right: 0;">
                                                         <a href="#" class="login-button-anon header-icon-open-enter" title="Login" style="padding: 0 10px;height:100%;display:inline-flex;align-items:center;outline:none;background-color:#FFC000;border-radius:8px;">
                                                             <i class="fas fa-user" style="color: #1C1421;"></i>
                                                         </a>
-                                                                                                                <a data-toggle="dropdown" style="padding: 0 10px;height:100%;display:inline-flex;align-items:center;outline:none;background-color:#1C1421;border-radius:8px;">
+                                                                                                                <a data-toggle="dropdown" class="header-icon-menu" style="padding: 0 10px;height:100%;display:inline-flex;align-items:center;outline:none;background-color:#1C1421;border-radius:8px;">
                                                             <i class="fa fa-bars" style="color: white;"></i>
                                                         </a>
                                                         <ul class="dropdown-menu dropdown-menu-right" style="padding: 5px;background-color: #1C1421;margin-top: 5px;border-radius: 12px;">
@@ -389,7 +419,7 @@ margin-right: 0;">
                                             </li>
                                             <li>
                                                 <div class="dropdown">
-                                                    <a data-toggle="dropdown" style="background-color: #1C1421;padding: 4px 9px;border-radius: 5px;border: 1px solid white;display:inline-flex;align-items:center;">
+                                                    <a data-toggle="dropdown" class="header-icon-menu" style="background-color: #1C1421;padding: 4px 9px;border-radius: 5px;border: 1px solid white;display:inline-flex;align-items:center;">
                                                         <i class="fa fa-bars" style="color: white;"></i>
                                                     </a>
                                                     <ul class="dropdown-menu dropdown-menu-right" style="padding: 5px;background-color: #1C1421;margin-top: 5px;border-radius: 12px;">

@@ -191,3 +191,34 @@ test('hamburger menu: swings in from the right on every open, no page overflow w
     await page.waitForTimeout(400)
   }
 })
+
+// Client feedback: hamburger should be interactive like the person icon
+test('hamburger icon: hover flips colors and lifts; stays lit while menu is open (desktop)', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'hover is desktop only')
+  const burger = page.locator('.header-combo-btn .header-icon-menu')
+  const read = () => burger.evaluate((e) => ({
+    bg: getComputedStyle(e).backgroundColor,
+    fg: getComputedStyle(e.querySelector('i')).color,
+    tf: getComputedStyle(e).transform,
+  }))
+  const before = await read()
+  expect(before.bg).toBe('rgb(28, 20, 33)')
+  expect(before.fg).toBe('rgb(255, 255, 255)')
+  await burger.hover()
+  await page.waitForTimeout(500)
+  const hov = await read()
+  expect(hov.bg).toBe('rgb(255, 192, 0)')
+  expect(hov.fg).toBe('rgb(28, 20, 33)')
+  expect(hov.tf).not.toBe('none')
+  await burger.click()
+  await page.mouse.move(5, 300)
+  await page.waitForTimeout(500)
+  expect((await read()).bg, 'lit while menu open').toBe('rgb(255, 192, 0)')
+})
+
+test('hamburger icon: has a press state on touch', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only')
+  const has = await page.evaluate(() =>
+    [...document.styleSheets].some((s) => { try { return [...s.cssRules].some((r) => r.selectorText?.includes('.header-icon-menu:active')) } catch { return false } }))
+  expect(has).toBe(true)
+})
