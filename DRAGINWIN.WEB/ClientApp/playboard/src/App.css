@@ -233,7 +233,7 @@
   border-radius: 50%;
   text-shadow: 0 0 3px black;
   opacity: 0;
-  transition: opacity 0.15s, background 0.15s;
+  transition: opacity 0.15s, background 0.15s, color 0.15s, transform 0.15s, box-shadow 0.15s;
 }
 
 .pb-card:hover .pb-info-icon {
@@ -245,6 +245,33 @@
 .pb-info-zone:hover .pb-info-icon {
   opacity: 1;
   background: rgba(0, 0, 0, 0.8);
+}
+
+/* Client: "let the Three Dots do something, like glow or change color,
+   indicating you are over the right area to click". Anywhere in the
+   (invisible, 30px) zone now turns the dots yellow with dark dots, a soft
+   glow, and a small grow - unmistakable against the white card and the
+   dark one. :active gives the click a press. Also keyboard/touch press. */
+@media (hover: hover) {
+  .pb-info-zone:hover .pb-info-icon {
+    background: #FFC000;
+    color: #1C1421;
+    text-shadow: none;
+    transform: scale(1.3);
+    box-shadow: 0 0 0 3px rgba(255, 192, 0, 0.35), 0 0 10px 2px rgba(255, 192, 0, 0.85);
+  }
+}
+
+.pb-info-zone:active .pb-info-icon {
+  background: #FFC000;
+  color: #1C1421;
+  text-shadow: none;
+  transform: scale(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-info-zone:hover .pb-info-icon,
+  .pb-info-zone:active .pb-info-icon { transform: none; }
 }
 
 @media (hover: none) {
