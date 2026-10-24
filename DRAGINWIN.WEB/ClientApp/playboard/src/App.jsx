@@ -32,6 +32,30 @@ const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia('(hover: non
 // plain count.
 const KEEP_PLAYING_STEPS = ['READY', 3, 2, 1]
 
+// Win screens: a burst of confetti pieces falling behind the message. Pure
+// CSS animation; position/delay/colour come from the index so there is no
+// randomness (stable across re-renders, same every time).
+const CONFETTI = Array.from({ length: 28 }, (_, i) => ({
+  left: (i * 37 + 11) % 100,
+  delay: ((i * 7) % 12) / 10,
+  dur: 2.4 + ((i * 5) % 9) / 10,
+  hue: ['#FFC000', '#fff', '#2EACFF', '#FF6B9A'][i % 4],
+  rot: (i * 53) % 360,
+}))
+
+function Confetti() {
+  return (
+    <div className="pb-confetti" aria-hidden="true">
+      {CONFETTI.map((c, i) => (
+        <span
+          key={i}
+          style={{ left: `${c.left}%`, background: c.hue, animationDelay: `${c.delay}s`, animationDuration: `${c.dur}s`, '--rot': `${c.rot}deg` }}
+        />
+      ))}
+    </div>
+  )
+}
+
 // Nico's Advertisement spec: the designated website is shown two ways -
 // "casio.com" (root domain, no www) in the detail box, and just "casio"
 // (root domain minus its TLD, lowercased) as the branding name under each
@@ -323,92 +347,78 @@ export default function App() {
 
 
       {showingWinTeaser && (
-        <div className="pb-congrats-backdrop">
-          <div className="pb-congrats">
-            <h4>YOU WON!</h4>
-            <div className="pb-congrats-medal">
-              <i className="fas fa-medal" />
-              <span>Log in to see your prize</span>
-            </div>
+        <div className="pb-result-backdrop pb-result-win" role="dialog" aria-live="assertive" data-state="teaser">
+          <Confetti />
+          <div className="pb-result">
+            <div className="pb-result-badge"><i className="fas fa-trophy" /></div>
+            <h4 className="pb-result-title">YOU WON!</h4>
+            <p className="pb-result-sub">Log in to see your prize</p>
           </div>
         </div>
       )}
 
       {result && result.status === 'Win' && result.awarded && (
-        <div className="pb-congrats-backdrop">
-          <div className="pb-congrats">
-            <h4>CONGRATULATIONS!</h4>
-            <div className="pb-congrats-medal">
-              <i className="fas fa-medal" />
-              <span>Keep Playing!!!!!!</span>
-            </div>
+        <div className="pb-result-backdrop pb-result-win" role="dialog" aria-live="assertive" data-state="win">
+          <Confetti />
+          <div className="pb-result">
+            <div className="pb-result-badge"><i className="fas fa-medal" /></div>
+            <p className="pb-result-eyebrow">YOU WON</p>
+            <h4 className="pb-result-title">CONGRATULATIONS!</h4>
             <a
               href={`/Blog/ProductTitle/${result.awarded.id}`}
               target="_blank"
               rel="noreferrer"
-              className="pb-congrats-prize-link"
+              className="pb-result-prize"
               title="View this product's info page"
             >
-              <img src={result.awarded.imageUrl} alt={result.awarded.title} className="pb-congrats-prize-img" />
+              <img src={result.awarded.imageUrl} alt={result.awarded.title} className="pb-result-prize-img" />
             </a>
-            <p className="pb-congrats-prize-name">{result.awarded.title}</p>
-            <div className="pb-congrats-actions">
-              <a href="/Profile" target="_blank" rel="noreferrer" className="pb-congrats-btn pb-congrats-btn-claim">Claim Prize</a>
-              <button type="button" className="pb-congrats-btn pb-congrats-btn-keep" onClick={playAgain}>Keep Playing!!!!!!</button>
+            <p className="pb-result-prize-name">{result.awarded.title}</p>
+            <div className="pb-result-actions">
+              <a href="/Profile" target="_blank" rel="noreferrer" className="pb-result-btn pb-result-btn-gold">Claim Prize</a>
+              <button type="button" className="pb-result-btn pb-result-btn-blue" onClick={playAgain}>Keep Playing!!!!!!</button>
             </div>
-            <p className="pb-congrats-note">*Product won stored until claimed by you.</p>
+            <p className="pb-result-note">*Product won stored until claimed by you.</p>
           </div>
         </div>
       )}
 
       {keepPlayingStep !== null && (
-        <div className="pb-keep-playing-backdrop">
-          <div className="pb-keep-playing">
-            {/* Nico: "reset when 'x'ed out of grey screen" - manual close
-                alongside the automatic countdown-based reset, not instead
-                of it. Same reset (playAgain) either way. */}
-            <button type="button" className="pb-keep-playing-close" onClick={playAgain} title="Close">×</button>
-            {loggedIn ? (
-              <>
-                <h4>KEEP PLAYING!!!!!!</h4>
-                <p>No winners that time.</p>
-                <p className="pb-keep-playing-label">Restarting the game in:</p>
-                <div
-                  className="pb-keep-playing-ring"
-                  style={{ '--pct': (keepPlayingStep + 1) / KEEP_PLAYING_STEPS.length }}
-                >
-                  <span className={KEEP_PLAYING_STEPS[keepPlayingStep] === 'READY' ? 'pb-keep-playing-ready' : ''}>
-                    {KEEP_PLAYING_STEPS[keepPlayingStep]}
-                  </span>
-                </div>
-              </>
-            ) : (
-              // Nico: "I don't see the countdown, im not logged in... the
-              // game should play, countdown 321, and winner/not winner/
-              // Enter/Join" - the guest screen was skipping the countdown
-              // display entirely (it still ran in the background - tray
-              // reset at "2", auto-reload after "1" - just never shown).
-              // Now shows the same READY/3/2/1 ring as the logged-in
-              // screen, with Enter/Join alongside it instead of instead
-              // of it.
-              <div className="pb-keep-playing-guest">
-                <img src="/img/logo/logo-text.png" alt="DragInWin" className="pb-keep-playing-guest-logo" />
-                <h4>Keep Playing!!!!!!</h4>
-                <p className="pb-keep-playing-label">No winners that time.</p>
-                <div
-                  className="pb-keep-playing-ring"
-                  style={{ '--pct': (keepPlayingStep + 1) / KEEP_PLAYING_STEPS.length }}
-                >
-                  <span className={KEEP_PLAYING_STEPS[keepPlayingStep] === 'READY' ? 'pb-keep-playing-ready' : ''}>
-                    {KEEP_PLAYING_STEPS[keepPlayingStep]}
-                  </span>
-                </div>
-                <div className="pb-keep-playing-guest-actions">
-                  <button type="button" className="pb-keep-playing-guest-btn pb-keep-playing-guest-enter" onClick={() => openLoginModal('enter')}>Enter</button>
-                  <button type="button" className="pb-keep-playing-guest-btn pb-keep-playing-guest-join" onClick={() => openLoginModal('join')}>Join</button>
-                </div>
-                <a href="/Account/Instructions" target="_blank" rel="noreferrer" className="pb-keep-playing-guest-more">Click here to learn more</a>
-              </div>
+        <div className="pb-result-backdrop pb-result-lose" role="dialog" aria-live="polite" data-state="lose">
+          {/* Nico: "reset when 'x'ed out of grey screen" - manual close
+              alongside the automatic countdown-based reset, not instead
+              of it. Same reset (playAgain) either way. */}
+          <button type="button" className="pb-result-close" onClick={playAgain} title="Close">×</button>
+          <div className="pb-result">
+            {/* Nico: "I don't see the countdown, im not logged in... the
+                game should play, countdown 321, and winner/not winner/
+                Enter/Join" - guests get the same READY/3/2/1 ring as
+                logged-in players, with Enter/Join alongside it. */}
+            {!loggedIn && <img src="/img/logo/logo-text.png" alt="DragInWin" className="pb-result-logo" />}
+            <p className="pb-result-eyebrow">ROUND OVER</p>
+            <h4 className="pb-result-title">KEEP PLAYING!!!!!!</h4>
+            <p className="pb-result-sub">No winners that time.</p>
+            <p className="pb-result-label">Restarting the game in:</p>
+            <div
+              className="pb-result-ring"
+              style={{ '--pct': (keepPlayingStep + 1) / KEEP_PLAYING_STEPS.length }}
+            >
+              {/* key = step, so the number re-mounts and its pop-in plays on every tick */}
+              <span key={keepPlayingStep} className={`pb-result-num${KEEP_PLAYING_STEPS[keepPlayingStep] === 'READY' ? ' pb-result-num-ready' : ''}`}>
+                {KEEP_PLAYING_STEPS[keepPlayingStep]}
+              </span>
+            </div>
+            <div className="pb-result-actions">
+              <button type="button" className="pb-result-btn pb-result-btn-ghost" onClick={playAgain}>Play now</button>
+              {!loggedIn && (
+                <>
+                  <button type="button" className="pb-result-btn pb-result-btn-blue" onClick={() => openLoginModal('enter')}>Enter</button>
+                  <button type="button" className="pb-result-btn pb-result-btn-gold" onClick={() => openLoginModal('join')}>Join</button>
+                </>
+              )}
+            </div>
+            {!loggedIn && (
+              <a href="/Account/Instructions" target="_blank" rel="noreferrer" className="pb-result-more">Click here to learn more</a>
             )}
           </div>
         </div>
