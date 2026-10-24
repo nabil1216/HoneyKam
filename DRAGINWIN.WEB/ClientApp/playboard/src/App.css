@@ -393,250 +393,331 @@ a.pb-title {
   padding: 12px;
 }
 
-.pb-keep-playing-backdrop {
-  /* absolute, not fixed - scoped to .pb-root (the game board), not the
-     viewport. See .pb-root's own comment. */
+/* ---- Result screens (win / no-winner countdown) ----------------------
+   Client: "Win/Lost reset 3,2,1 page view needs a bit of balance work to
+   make it clearer when it occurs" - use the full game-screen area, larger,
+   cleaner, interactive. The backdrop covers exactly the game board
+   (.pb-root is its containing block, see top of file) and is near-opaque so
+   the busy product photos stop fighting the text. It is its own size
+   container, so every size below scales with the board (cqmin) instead of
+   being a fixed 320px box in the middle of a big empty area. vmin line is
+   the fallback for browsers without container units. */
+@property --pct {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.pb-result-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.75);
   z-index: 1040;
-  padding: 12px;
-  /* Nico: center the Enter/Join/More box to the height of the first 5
-     rows only (slightly upward-looking), not dead-center of all 6
-     including the tray row. A CSS Grid with the same 6 equal rows as
-     .pb-grid itself, with the content spanning/centered in just the first
-     5, gets this proportionally right - percentage padding (the simpler-
-     looking alternative) always resolves against WIDTH even for a
-     vertical offset, so it can't do this on its own. */
-  display: grid;
-  grid-template-rows: repeat(6, 1fr);
-}
-
-.pb-keep-playing {
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3%;
+  overflow: hidden;
   text-align: center;
-  /* Spans rows 1-5 of the backdrop's own 6-row grid (not row 6, the tray
-     row) and centers within just that span - see .pb-keep-playing-backdrop. */
-  grid-row: 1 / 6;
-  align-self: center;
-  justify-self: center;
-  /* Anchors .pb-keep-playing-close in the corner. */
+  color: #fff;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: pb-result-fade 0.25s ease-out;
+}
+
+.pb-result-lose {
+  background: radial-gradient(circle at 50% 38%, rgba(32, 56, 92, 0.97) 0%, rgba(18, 12, 28, 0.98) 72%);
+}
+
+.pb-result-win {
+  background: radial-gradient(circle at 50% 38%, rgba(96, 70, 6, 0.97) 0%, rgba(22, 14, 26, 0.98) 72%);
+}
+
+.pb-result {
   position: relative;
+  z-index: 1;
+  width: min(100%, 640px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6cqmin;
+  animation: pb-result-pop 0.45s cubic-bezier(0.2, 1.1, 0.3, 1);
 }
 
-.pb-keep-playing-close {
-  position: absolute;
-  top: -8px;
-  right: -8px;
-  width: 28px;
-  height: 28px;
-  border: none;
+.pb-result-badge {
+  width: clamp(56px, 15cqmin, 110px);
+  height: clamp(56px, 15cqmin, 110px);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.pb-keep-playing-close:hover {
-  background: rgba(255, 255, 255, 0.3);
-}
-
-.pb-keep-playing h4 {
-  font-size: 26px;
-  font-weight: 700;
-  margin: 0 0 8px;
-  color: #fff;
-  letter-spacing: 1px;
-}
-
-.pb-keep-playing p {
-  margin: 0 0 4px;
-  color: #ddd;
-  font-size: 14px;
-}
-
-.pb-keep-playing-label {
-  margin-bottom: 16px !important;
-}
-
-.pb-keep-playing-ring {
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: conic-gradient(#2EACFF calc(var(--pct) * 360deg), rgba(255, 255, 255, 0.15) 0deg);
-  transition: background 1s linear;
+  font-size: clamp(28px, 7.5cqmin, 54px);
+  color: #1C1421;
+  background: linear-gradient(180deg, #FFD863, #FFC000);
+  box-shadow: 0 0 0 clamp(4px, 1cqmin, 8px) rgba(255, 192, 0, 0.25), 0 0 40px 6px rgba(255, 192, 0, 0.55);
+  animation: pb-result-badge 1.6s ease-in-out infinite;
 }
 
-.pb-keep-playing-ring span {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: #1C1421;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
+.pb-result-eyebrow {
+  margin: 0;
+  font-size: clamp(11px, 2.2cqmin, 16px);
   font-weight: 700;
+  letter-spacing: 0.3em;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.pb-result-title {
+  margin: 0;
+  font-size: clamp(26px, 7.2cqmin, 60px);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.04em;
   color: #fff;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
 }
 
-/* "READY" is a full word, not a single digit - shrink it to fit the same
-   72px circle the numbers use. */
-.pb-keep-playing-ring span.pb-keep-playing-ready {
-  font-size: 13px;
-  letter-spacing: 0.5px;
+.pb-result-win .pb-result-title {
+  color: #FFC000;
+  text-shadow: 0 0 24px rgba(255, 192, 0, 0.55);
 }
 
-/* Guest loss screen: DragInWin logo + Enter/Join instead of the
-   countdown ring (client's game-flow mock). */
-.pb-keep-playing-guest-logo {
-  height: 36px;
+.pb-result-sub {
+  margin: 0;
+  font-size: clamp(14px, 3cqmin, 22px);
+  color: #e6e6e6;
+}
+
+.pb-result-label {
+  margin: 1cqmin 0 0;
+  font-size: clamp(12px, 2.4cqmin, 17px);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.pb-result-logo {
+  height: clamp(28px, 6cqmin, 48px);
   width: auto;
-  margin: 0 auto 10px;
-  display: block;
   border-radius: 6px;
 }
 
-.pb-keep-playing-guest h4 {
-  font-size: 20px;
-  font-weight: 700;
-  margin: 0 0 16px;
-  color: #fff;
-}
-
-.pb-keep-playing-guest-actions {
+/* Countdown ring: sweeps smoothly (registered --pct), number pops each tick */
+.pb-result-ring {
+  --size: clamp(120px, 34cqmin, 260px);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
   display: flex;
-  gap: 10px;
+  align-items: center;
   justify-content: center;
-  margin-bottom: 10px;
+  background: conic-gradient(#2EACFF calc(var(--pct) * 360deg), rgba(255, 255, 255, 0.14) 0deg);
+  box-shadow: 0 0 36px 4px rgba(46, 172, 255, 0.45);
+  transition: --pct 1s linear;
 }
 
-.pb-keep-playing-guest-btn {
+.pb-result-num {
+  width: 82%;
+  height: 82%;
+  border-radius: 50%;
+  background: #140d1c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--size, 160px) * 0.46);
+  font-weight: 800;
+  line-height: 1;
+  animation: pb-result-tick 0.7s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.pb-result-ring .pb-result-num-ready {
+  font-size: calc(var(--size, 160px) * 0.17);
+  letter-spacing: 0.08em;
+}
+
+.pb-result-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
   border: none;
-  border-radius: 50px;
-  padding: 8px 28px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.pb-keep-playing-guest-enter {
-  background: #2EACFF;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
   color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
 }
 
-.pb-keep-playing-guest-join {
+.pb-result-close:hover {
+  background: rgba(255, 255, 255, 0.32);
+  transform: rotate(90deg) scale(1.08);
+}
+
+.pb-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6cqmin;
+  justify-content: center;
+  margin-top: 1cqmin;
+}
+
+.pb-result-btn {
+  border: 2px solid transparent;
+  border-radius: 50px;
+  padding: clamp(8px, 1.8cqmin, 14px) clamp(20px, 5cqmin, 38px);
+  font-size: clamp(14px, 2.8cqmin, 20px);
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s, color 0.15s;
+}
+
+.pb-result-btn:hover,
+.pb-result-btn:focus-visible {
+  transform: translateY(-3px) scale(1.04);
+  text-decoration: none;
+}
+
+.pb-result-btn:active {
+  transform: scale(0.96);
+}
+
+.pb-result-btn-gold {
   background: #FFC000;
   color: #1C1421;
 }
 
-.pb-keep-playing-guest-more {
-  display: block;
-  font-size: 11px;
+.pb-result-btn-gold:hover,
+.pb-result-btn-gold:focus-visible {
+  color: #1C1421;
+  box-shadow: 0 6px 24px rgba(255, 192, 0, 0.6);
+}
+
+.pb-result-btn-blue {
+  background: #2EACFF;
+  color: #fff;
+}
+
+.pb-result-btn-blue:hover,
+.pb-result-btn-blue:focus-visible {
+  color: #fff;
+  box-shadow: 0 6px 24px rgba(46, 172, 255, 0.6);
+}
+
+.pb-result-btn-ghost {
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.pb-result-btn-ghost:hover,
+.pb-result-btn-ghost:focus-visible {
+  color: #1C1421;
+  background: #fff;
+}
+
+.pb-result-more {
+  font-size: clamp(11px, 2cqmin, 14px);
   color: #bbb;
   text-decoration: underline;
 }
 
-.pb-congrats-backdrop {
-  /* absolute, not fixed - scoped to .pb-root (the game board), not the
-     viewport. See .pb-root's own comment. */
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.75);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1040;
-  padding: 12px;
-}
-
-.pb-congrats {
-  text-align: center;
-  max-width: 320px;
-  width: 100%;
-}
-
-.pb-congrats h4 {
-  font-size: 26px;
-  font-weight: 700;
-  margin: 0 0 4px;
+.pb-result-more:hover {
   color: #fff;
-  letter-spacing: 1px;
 }
 
-.pb-congrats-medal {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  margin-bottom: 12px;
+.pb-result-note {
+  margin: 0;
+  font-size: clamp(11px, 2cqmin, 14px);
+  color: rgba(255, 255, 255, 0.65);
 }
 
-.pb-congrats-medal i {
-  font-size: 34px;
-  color: #FFC000;
-}
-
-.pb-congrats-medal span {
-  font-size: 13px;
-  color: #ddd;
-}
-
-.pb-congrats-prize-link {
+/* Win: big prize picture */
+.pb-result-prize {
   display: block;
+  border-radius: 18px;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.pb-congrats-prize-img {
-  width: 130px;
-  height: 130px;
+.pb-result-prize:hover {
+  transform: scale(1.05) rotate(-1deg);
+  box-shadow: 0 0 36px 6px rgba(255, 192, 0, 0.6);
+}
+
+.pb-result-prize-img {
+  display: block;
+  width: clamp(110px, 30cqmin, 240px);
+  height: clamp(110px, 30cqmin, 240px);
   object-fit: contain;
   background: #fff;
-  border-radius: 14px;
+  border-radius: 18px;
   padding: 10px;
-  margin: 0 auto;
 }
 
-.pb-congrats-prize-name {
-  color: #fff;
-  font-weight: 600;
-  margin: 10px 0 16px;
-}
-
-.pb-congrats-actions {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.pb-congrats-btn {
-  border: none;
-  border-radius: 50px;
-  padding: 8px 20px;
+.pb-result-prize-name {
+  margin: 0;
+  font-size: clamp(15px, 3.2cqmin, 24px);
   font-weight: 700;
-  cursor: pointer;
-  text-decoration: none;
-  display: inline-block;
-}
-
-.pb-congrats-btn-claim {
-  background: #FFC000;
-  color: #1C1421;
-}
-
-.pb-congrats-btn-keep {
-  background: #2EACFF;
   color: #fff;
 }
 
-.pb-congrats-note {
-  color: #bbb;
-  font-size: 11px;
-  margin: 14px 0 0;
+/* Confetti (win screens) */
+.pb-confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pb-confetti span {
+  position: absolute;
+  top: -6%;
+  width: 10px;
+  height: 16px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: pb-confetti-fall linear infinite;
+}
+
+@keyframes pb-confetti-fall {
+  0% { transform: translateY(0) rotate(var(--rot, 0deg)); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translateY(115cqh) rotate(calc(var(--rot, 0deg) + 540deg)); opacity: 0.9; }
+}
+
+@keyframes pb-result-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pb-result-pop {
+  from { opacity: 0; transform: scale(0.9) translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pb-result-tick {
+  0% { transform: scale(0.55); opacity: 0.2; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes pb-result-badge {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-result-backdrop,
+  .pb-result,
+  .pb-result-badge,
+  .pb-result-num { animation: none; }
+  .pb-result-ring { transition: none; }
+  .pb-confetti { display: none; }
+  .pb-result-btn:hover,
+  .pb-result-prize:hover { transform: none; }
 }
 
 .pb-modal {
