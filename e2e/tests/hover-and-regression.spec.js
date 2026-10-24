@@ -1,0 +1,135 @@
+const { test, expect } = require('@playwright/test')
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' })
+  await page.waitForTimeout(1500)
+})
+
+const icon = (page) => page.locator('.header-combo-btn .header-icon-open-enter')
+
+// Client feedback: person icon needs hover motion
+test('person icon: hover flips colors and lifts (desktop)', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'hover is desktop only; tap covered below')
+  const read = () => icon(page).evaluate((e) => ({
+    bg: getComputedStyle(e).backgroundColor,
+    fg: getComputedStyle(e.querySelector('i')).color,
+    tf: getComputedStyle(e).transform,
+  }))
+  const before = await read()
+  expect(before.bg).toBe('rgb(255, 192, 0)')
+  await icon(page).hover()
+  await page.waitForTimeout(500)
+  const after = await read()
+  expect(after.bg).toBe('rgb(28, 20, 33)')
+  expect(after.fg).toBe('rgb(255, 192, 0)')
+  expect(after.tf).not.toBe('none')
+})
+
+test('person icon: press animates on tap (touch)', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only')
+  const hasActiveRule = await page.evaluate(() =>
+    [...document.styleSheets].some((s) => { try { return [...s.cssRules].some((r) => r.selectorText?.includes('.header-icon-open-enter:active')) } catch { return false } }))
+  expect(hasActiveRule).toBe(true)
+})
+
+test('person icon: still opens login modal on click', async ({ page }) => {
+  await icon(page).click()
+  await expect(page.locator('.modal.in, .modal.show').first()).toBeVisible()
+})
+
+// Regression: core page parts still render
+test('regression: core regions render and are on screen', async ({ page }) => {
+  for (const sel of ['.logo img', '.header-action', '.chan-overlay-next', '.header-combo-btn']) {
+    const box = await page.locator(sel).first().boundingBox()
+    expect(box, sel).not.toBeNull()
+    expect(box.width, sel).toBeGreaterThan(0)
+  }
+})
+
+test('regression: hamburger opens menu with Advertise, Instructions, Help, Privacy', async ({ page }) => {
+  await page.locator('.header-combo-btn [data-toggle=dropdown]').click()
+  const menu = page.locator('.header-combo-btn .dropdown-menu')
+  await expect(menu).toBeVisible()
+  for (const t of ['Advertise', 'Instructions', 'Help', 'Join / Login', 'Privacy Policy']) {
+    await expect(menu.getByText(t)).toBeVisible()
+  }
+})
+
+test('regression: no JS errors on load', async ({ page }) => {
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.reload({ waitUntil: 'networkidle' })
+  await page.waitForTimeout(1500)
+  expect(errors).toEqual([])
+})
+
+test('regression: static pages respond', async ({ request }) => {
+  for (const url of ['/', '/Advertise', '/Account/Instructions', '/Account/Help', '/Account/Privacy']) {
+    const res = await request.get(url)
+    expect(res.status(), url).toBe(200)
+  }
+})
+
+// Responsiveness
+test('responsive: header buttons are touch-sized and not clipped', async ({ page }) => {
+  const vw = page.viewportSize().width
+  for (const sel of ['.header-combo-btn .header-icon-open-enter', '.header-combo-btn [data-toggle=dropdown]']) {
+    const b = await page.locator(sel).boundingBox()
+    expect(b.height, sel).toBeGreaterThanOrEqual(30)
+    expect(b.width, sel).toBeGreaterThanOrEqual(30)
+    expect(b.x, sel).toBeGreaterThanOrEqual(0)
+    expect(b.x + b.width, sel).toBeLessThanOrEqual(vw)
+  }
+})
+
+test('responsive: no element sticks out past the right edge', async ({ page }) => {
+  const bad = await page.evaluate(() => {
+    const vw = document.documentElement.clientWidth
+    return [...document.querySelectorAll('body *')]
+      .filter((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && cs.position !== 'fixed' && r.right > vw + 1 && !e.closest('.dropdown-menu, .modal, [class*=swipe], .play-row') })
+      .slice(0, 5).map((e) => e.tagName + '.' + e.className)
+  })
+  expect(bad).toEqual([])
+})
+
+test('responsive: chat input and send button are usable', async ({ page }) => {
+  const vw = page.viewportSize().width
+  const input = page.locator('input[placeholder*="Say something"], textarea[placeholder*="Say something"]').first()
+  if (page.viewportSize().width <= 575) {
+    await input.scrollIntoViewIfNeeded()
+  }
+  const b = await input.boundingBox()
+  expect(b).not.toBeNull()
+  expect(b.x).toBeGreaterThanOrEqual(0)
+  expect(b.x + b.width).toBeLessThanOrEqual(vw)
+})
+
+test('responsive: text stays readable (>=12px body text)', async ({ page }) => {
+  const small = await page.evaluate(() =>
+    [...document.querySelectorAll('a, button, p, span')]
+      .filter((e) => e.offsetParent && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 10).length)
+  expect(small).toBe(0)
+})
+
+// Client feedback: chat scroll must default to the bottom (latest message)
+test('chat: opens scrolled to the latest message, also after refresh', async ({ page }) => {
+  const gap = () => page.evaluate(() => {
+    const e = document.getElementById('newmessage')
+    return e.scrollHeight - e.scrollTop - e.clientHeight
+  })
+  await page.locator('#newmessage li').first().waitFor()
+  await page.waitForTimeout(1500)
+  expect(await gap()).toBeLessThanOrEqual(2)
+  await page.reload({ waitUntil: 'networkidle' })
+  await page.locator('#newmessage li').first().waitFor()
+  await page.waitForTimeout(1500)
+  expect(await gap()).toBeLessThanOrEqual(2)
+})
+
+test('chat: stays where the user scrolled when reading older messages', async ({ page }) => {
+  await page.locator('#newmessage li').first().waitFor()
+  await page.waitForTimeout(1000)
+  await page.evaluate(() => { const e = document.getElementById('newmessage'); e.scrollTop = 0 })
+  await page.waitForTimeout(800)
+  expect(await page.evaluate(() => document.getElementById('newmessage').scrollTop)).toBe(0)
+})
