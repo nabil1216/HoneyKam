@@ -51,6 +51,26 @@ export default function App() {
     return () => cancelAnimationFrame(raf)
   }, [messages, scrollToBottom])
 
+  // Phone first load stopped ~26px short of the bottom: the panel finishes
+  // sizing (swipe-screen layout, fonts) after the scroll above already ran,
+  // and nothing re-snapped. Follow the bottom whenever the list is resized,
+  // unless the user has deliberately scrolled up to read older messages.
+  const stickRef = useRef(true)
+  const onListScroll = useCallback(() => {
+    const el = listRef.current
+    if (el) stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40
+  }, [])
+  // Observe the messages as well as the list box: late-loading avatars and
+  // font swaps grow the content (scrollHeight) without resizing the box.
+  useEffect(() => {
+    const el = listRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => { if (stickRef.current) scrollToBottom() })
+    ro.observe(el)
+    for (const child of el.children) ro.observe(child)
+    return () => ro.disconnect()
+  }, [messages, scrollToBottom])
+
   // A SignalR connection's identity is resolved once, server-side, at its
   // original handshake - it won't notice a login that happens later on the
   // same browser without this connection being torn down and reopened. A
@@ -147,7 +167,7 @@ export default function App() {
 
   return (
     <div className="comments" id="allchat" style={{ marginTop: 6 }}>
-      <ul className="scroll" id="newmessage" ref={listRef}>
+      <ul className="scroll" id="newmessage" ref={listRef} onScroll={onListScroll}>
         {messages.map((m) => (
           <li key={m.chatId}>
             <a href={`/Profile/${encodeURIComponent(m.userName)}`} target="_blank" rel="noreferrer" title={`Open ${m.userName}'s channel`}>
