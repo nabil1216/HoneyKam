@@ -222,3 +222,25 @@ test('hamburger icon: has a press state on touch', async ({ page, isMobile }) =>
     [...document.styleSheets].some((s) => { try { return [...s.cssRules].some((r) => r.selectorText?.includes('.header-icon-menu:active')) } catch { return false } }))
   expect(has).toBe(true)
 })
+
+// Client reminder: "Prev Channel"/"Next Channel" text and arrows centred top/bottom
+test('channel buttons: label and arrow are vertically centred, fixed height, phone stays icon-only', async ({ page }) => {
+  const vw = page.viewportSize().width
+  for (const sel of ['.channel-prevnext-left', '.channel-prevnext-right']) {
+    const m = await page.locator(sel).evaluate((btn) => {
+      const b = btn.getBoundingClientRect()
+      const parts = [...btn.querySelectorAll('.channel-prevnext-label, i')]
+        .filter((e) => e.getBoundingClientRect().width > 0)
+        .map((e) => { const r = e.getBoundingClientRect(); return { c: r.top + r.height / 2 - (b.top + b.height / 2), h: r.height } })
+      return { h: b.height, w: b.width, parts, label: getComputedStyle(btn.querySelector('.channel-prevnext-label')).display }
+    })
+    expect(m.h, `${sel} height`).toBe(vw <= 480 ? 18 : 24)
+    for (const p of m.parts) expect(Math.abs(p.c), `${sel} part centre offset`).toBeLessThanOrEqual(1.5)
+    if (vw <= 480) {
+      expect(m.label, `${sel} label hidden on phone`).toBe('none')
+      expect(m.w, `${sel} icon-only width`).toBeLessThan(40)
+    } else {
+      expect(m.parts.length, `${sel} shows label and arrow`).toBe(2)
+    }
+  }
+})

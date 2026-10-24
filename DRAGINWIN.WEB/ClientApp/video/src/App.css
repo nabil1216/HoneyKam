@@ -332,11 +332,16 @@
     padding: 4px 6px;
   }
 
-  .channel-prevnext-btn {
-    padding: 4px 6px;
+  /* (needs the extra .channel-switch-row to outrank the base rule, which
+     comes later in the file) */
+  .channel-switch-row .channel-prevnext-btn {
+    height: 18px;
+    /* arrow-only here: it has no descender-less label to compensate for,
+       so drop the 2px top nudge used on the labeled button */
+    padding: 0 10px;
   }
 
-  .channel-prevnext-label {
+  .channel-switch-row .channel-prevnext-btn .channel-prevnext-label {
     display: none;
   }
 
@@ -366,11 +371,28 @@
   color: #1C1421;
   border: none;
   border-radius: 20px;
-  padding: 3px 10px;
+  /* Client: label + arrow must sit dead-centre top/bottom. Height used to
+     come from the font's fractional line-height plus padding (23px at one
+     width, 24px at another), so the rounding put the text up to ~0.6px off
+     centre. A fixed height with line-height:1 and zero vertical padding
+     lets align-items:center do the centring at every width. */
+  box-sizing: border-box;
+  height: 24px;
+  /* 2px on top / 0 below nudges the content 1px down: the font's em box
+     reserves extra room under the baseline (no descenders in "Prev
+     Channel"), so true centring leaves the ink visibly high. */
+  padding: 2px 10px 0;
+  line-height: 1;
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+}
+
+.channel-prevnext-btn .channel-prevnext-label,
+.channel-prevnext-btn i {
+  display: block;
+  line-height: 1;
 }
 
 .channel-prevnext-btn:hover {
