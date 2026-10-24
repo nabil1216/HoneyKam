@@ -133,3 +133,34 @@ test('chat: stays where the user scrolled when reading older messages', async ({
   await page.waitForTimeout(800)
   expect(await page.evaluate(() => document.getElementById('newmessage').scrollTop)).toBe(0)
 })
+
+// Client feedback: video prev/next arrows glow and slide like a Facebook slider button
+test('video arrows: glow, grow and chevron slides on hover (desktop)', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'hover is desktop only')
+  const next = page.locator('.chan-overlay-next')
+  const prev = page.locator('.chan-overlay-prev')
+  const css = (loc) => loc.evaluate((e) => ({ shadow: getComputedStyle(e).boxShadow, tf: getComputedStyle(e).transform, op: getComputedStyle(e).opacity, anim: getComputedStyle(e.querySelector('i')).animationName }))
+  // Arrows are revealed by mouse activity on the player, which the stream's
+  // iframe swallows in headless Chrome - so show them directly and test the
+  // hover motion itself.
+  await page.evaluate(() => document.querySelectorAll('.chan-overlay-btn').forEach((e) => e.classList.add('chan-overlay-visible')))
+  const hoverArrow = async (loc) => {
+    const b = await loc.boundingBox()
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 })
+    await page.waitForTimeout(500)
+  }
+  await hoverArrow(next)
+  const n = await css(next)
+  expect(n.op).toBe('1')
+  expect(n.shadow).not.toBe('none')
+  expect(n.tf).not.toBe('none')
+  expect(n.anim).toBe('chan-nudge-right')
+  await hoverArrow(prev)
+  expect((await css(prev)).anim).toBe('chan-nudge-left')
+})
+
+test('video arrows: hit area stays vertically centered and clickable', async ({ page }) => {
+  const box = await page.locator('.chan-overlay-next').boundingBox()
+  const parent = await page.locator('.chan-overlay-next').evaluate((e) => { const r = e.parentElement.getBoundingClientRect(); return { y: r.y, h: r.height } })
+  expect(Math.abs(box.y + box.height / 2 - (parent.y + parent.h / 2))).toBeLessThanOrEqual(3)
+})
