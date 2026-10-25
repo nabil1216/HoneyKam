@@ -411,3 +411,34 @@ test('footer: heart beats on its own, links slide an underline, nothing shifts',
   expect(Math.abs(after.height - before.height), 'footer height does not change').toBeLessThanOrEqual(0.5)
   expect(Math.abs(after.y - before.y), 'footer does not move').toBeLessThanOrEqual(0.5)
 })
+
+// Client feedback: on mobile the D.I.W. on the card backs was cut off instead of shrinking to fit
+test('card backs: the whole D.I.W. logo fits the card at every size (never cropped)', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' })
+  await page.waitForSelector('.pb-card-back-logo')
+  await page.waitForTimeout(1500)
+  // show the face-down side (cards flip to products shortly after load)
+  await page.evaluate(() => document.querySelectorAll('.pb-card-flip').forEach((e) => {
+    e.classList.remove('pb-card-revealed')
+    e.querySelectorAll('.pb-card-face').forEach((f) => { f.style.transition = 'none' })
+  }))
+  await page.waitForTimeout(300)
+  const m = await page.evaluate(() => {
+    const face = document.querySelector('.pb-card-back-face')
+    const img = document.querySelector('.pb-card-back-logo')
+    const fr = img.getBoundingClientRect()
+    const s = Math.min(fr.width / img.naturalWidth, fr.height / img.naturalHeight)
+    return {
+      fit: getComputedStyle(img).objectFit,
+      bg: getComputedStyle(face).backgroundColor,
+      // what object-fit:contain actually draws, as a share of the card
+      shownW: (img.naturalWidth * s) / fr.width,
+      shownH: (img.naturalHeight * s) / fr.height,
+      faceW: fr.width,
+    }
+  })
+  expect(m.fit, 'scaled to fit, not cropped to fill').toBe('contain')
+  expect(m.bg, 'card colour matches the logo yellow').toBe('rgb(255, 192, 0)')
+  expect(Math.max(m.shownW, m.shownH), 'logo uses the card, not a speck').toBeGreaterThanOrEqual(0.95)
+  expect(m.faceW).toBeGreaterThan(40)
+})
