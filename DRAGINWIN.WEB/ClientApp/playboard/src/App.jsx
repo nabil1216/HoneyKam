@@ -279,7 +279,7 @@ export default function App() {
           const flipDelay = row * 70 + col * 30
           return (
             <div
-              className={`pb-cell${hoveredCol === col ? ' pb-cell-col-hover' : ''}`}
+              className={`pb-cell${hoveredCol === col ? ' pb-cell-col-hover' : ''}${row === 0 ? ' pb-cell-row-first' : ''}${row === ROWS - 1 ? ' pb-cell-row-last' : ''}`}
               key={card.index}
               onMouseEnter={IS_TOUCH ? undefined : () => setHoveredCol(col)}
               onMouseLeave={IS_TOUCH ? undefined : () => setHoveredCol((c) => (c === col ? null : c))}

@@ -345,3 +345,39 @@ test('no full-page DragInWin loading overlay covers the page while it loads', as
   await page.waitForLoadState('networkidle')
   expect(await covering()).toEqual([])
 })
+
+// Client feedback: gaps between the D.I.W. boxes did not "glow" when hovering over a column
+test('game board: column shade is continuous and stays on while the pointer crosses the row gaps (desktop)', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'hover only')
+  const cells = page.locator('.pb-cell')
+  const col = 2
+  const hovered = () => page.locator('.pb-cell-col-hover').count()
+  const boxes = []
+  for (let r = 0; r < 5; r++) boxes.push(await cells.nth(r * 5 + col).boundingBox())
+  await page.mouse.move(boxes[0].x + boxes[0].width / 2, boxes[0].y + boxes[0].height / 2)
+  await page.waitForTimeout(250)
+  expect(await hovered(), 'whole column shaded').toBe(5)
+  // walk straight down the column through every gap between rows
+  for (let r = 0; r < 4; r++) {
+    const gapMid = (boxes[r].y + boxes[r].height + boxes[r + 1].y) / 2
+    await page.mouse.move(boxes[r].x + boxes[r].width / 2, gapMid, { steps: 3 })
+    await page.waitForTimeout(150)
+    expect(await hovered(), `shade stays on in the gap below row ${r + 1}`).toBe(5)
+  }
+  // bridges meet: each cell's shade reaches at least half-way into the gap on both sides
+  const bridges = await page.evaluate(() => {
+    const cs = [...document.querySelectorAll('.pb-cell-col-hover')]
+    return cs.slice(0, -1).map((a, i) => {
+      const b = cs[i + 1]
+      const gap = b.getBoundingClientRect().top - a.getBoundingClientRect().bottom
+      const down = parseFloat(getComputedStyle(a, '::after').height)
+      const up = parseFloat(getComputedStyle(b, '::before').height)
+      return { gap, covered: down + up }
+    })
+  })
+  for (const g of bridges) expect(g.covered, 'bridge strips cover the whole row gap').toBeGreaterThanOrEqual(g.gap)
+  // leaving the board clears it
+  await page.mouse.move(5, 5)
+  await page.waitForTimeout(250)
+  expect(await hovered()).toBe(0)
+})
