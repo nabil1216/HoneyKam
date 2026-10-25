@@ -357,6 +357,23 @@ namespace DRAGINWIN.WEB.Controllers
                 }
             }
 
+            // TEMP-TEST-RULE (client testing only - see Extensions/TempTestRule.cs):
+            // every Nth round of a session becomes a win when the real algorithm
+            // above said "Loose". Remove this whole block to restore normal play.
+            if (TempTestRule.IsForcedWinRound(HttpContext) && status != "Win"
+                && request?.AdvertisementIds != null && request.AdvertisementIds.Count > 0)
+            {
+                var forced = TempTestRule.PickPrize(_advertisementManager.GetAll(), request.AdvertisementIds);
+                if (forced != null)
+                {
+                    status = "Win";
+                    prizeAmount = TempTestRule.ForcedTierAmount;
+                    awardedId = forced.Id;
+                    awarded = TempTestRule.AwardedShape(forced);
+                }
+            }
+            // END TEMP-TEST-RULE
+
             if (status == "Win" && sessionUser == null)
             {
                 HttpContext.Session.SetString(PendingWinSessionKey, Newtonsoft.Json.JsonConvert.SerializeObject(
