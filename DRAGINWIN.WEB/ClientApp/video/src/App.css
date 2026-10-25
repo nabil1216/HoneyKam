@@ -199,11 +199,17 @@
 }
 
 /* Nico: "<> arrows disappear after a couple seconds of hover/rest,
-   reappear on hover" - faded out by default, shown via the
-   .chan-overlay-visible class (driven by showChanArrows/hideChanArrowsNow
-   in App.jsx), not plain CSS :hover, since a couple-second idle timeout
-   needs JS state. pointer-events:none while hidden so an invisible
-   button can't swallow clicks meant for the video underneath it. */
+   reappear on hover" - driven by the .chan-overlay-visible class
+   (showChanArrows/hideChanArrowsNow in App.jsx), not plain CSS :hover,
+   since a couple-second idle timeout needs JS state.
+   Client: "on the mobile version the Next/Previous buttons stay constant
+   and don't disappear like the version on the website... all one version,
+   same for all devices" -> fully hidden when idle, on EVERY device, no
+   hover-vs-touch split. pointer-events:none while hidden so an invisible
+   button can't swallow clicks meant for the video underneath.
+   The stream is a cross-origin iframe that swallows every touch/mouse
+   event, so the page can't tell when a finger or cursor is over the video;
+   the .chan-hotspot strips below are what bring the arrows back. */
 .chan-overlay-btn {
   position: absolute;
   top: 50%;
@@ -225,6 +231,30 @@
 .chan-overlay-visible {
   opacity: 1;
   pointer-events: auto;
+}
+
+/* Invisible wake-up strips over the video's left/right edge, only as tall
+   as the arrows' own spot (not the full height) so the rest of the video -
+   including YouTube's bottom controls and most edge double-tap-to-seek
+   area - stays untouched. Hover (mouse) or touch/tap on one shows the
+   arrows; they sit under the arrows (z-index 2 vs 3). */
+.chan-hotspot {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  /* never more than ~45% of the video's height, so on short (tablet) videos
+     it stays clear of the Pop-Up button in the top corner and the controls below */
+  height: min(96px, 44%);
+  z-index: 2;
+}
+
+.chan-hotspot-prev {
+  left: 0;
+}
+
+.chan-hotspot-next {
+  right: 0;
 }
 
 /* Client: arrows should glow and slide like Facebook's slider button.
@@ -277,19 +307,6 @@
   .chan-overlay-btn.chan-overlay-visible:hover { transform: translateY(-50%); }
   .chan-overlay-prev:hover i,
   .chan-overlay-next:hover i { animation: none; }
-}
-
-/* Touch devices have no hover, so the hover-driven arrows could never
-   reappear once hidden (e.g. after Pop-Up and Return) - keep them shown. */
-@media (hover: none) {
-  .chan-overlay-btn {
-    opacity: 1;
-    pointer-events: auto;
-  }
-  .chan-overlay-prev:not(.chan-overlay-visible),
-  .chan-overlay-next:not(.chan-overlay-visible) {
-    transform: translateY(-50%);
-  }
 }
 
 .chan-overlay-btn:hover {

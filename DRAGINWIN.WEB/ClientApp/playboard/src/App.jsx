@@ -1,4 +1,5 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import './App.css'
 
 const ROWS = 5
@@ -24,6 +25,14 @@ function colOf(index) {
 // picks there; mouse users double-click. Evaluated once - a device doesn't
 // switch pointer type mid-session.
 const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches
+// Touch drag: HTML5 drag-and-drop (what the website uses) does not work with a
+// thumb on most phones, so touch gets its own drag - press and hold a card to
+// pick it up, slide it onto the bottom row, let go. A short tap still picks the
+// card, and a swipe that starts on a card still scrolls the page (the phone
+// layout is two swipe screens), because the card is only "lifted" after the
+// finger has rested on it for this long without moving.
+const LONG_PRESS_MS = 230
+const MOVE_SLOP = 6 // px of finger travel before it counts as a swipe, not a hold
 // "KEEP PLAYING!" loss screen: auto-counts down to the next round.
 // Was briefly simplified to a plain 5-4-3-2-1 count per an earlier
 // instruction, then reverted back to this READY/3/2/1 sequence - the
@@ -99,6 +108,11 @@ export default function App() {
   const [picked, setPicked] = useState(Array(COLS).fill(null))
   const [detailCard, setDetailCard] = useState(null) // board item shown in the detail modal
   const [dragIndex, setDragIndex] = useState(null)
+  // Thumb drag in progress: { index, x, y, overSlot } (null when not dragging)
+  const [touchDrag, setTouchDrag] = useState(null)
+  const pressRef = useRef(null)
+  const suppressClickRef = useRef(false)
+  const pickRef = useRef(null)
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState(null) // { status: 'Win' | 'Loose' } | null
   const [keepPlayingStep, setKeepPlayingStep] = useState(null) // index into KEEP_PLAYING_STEPS, or null = not showing
@@ -140,6 +154,61 @@ export default function App() {
       next[col] = index
       return next
     })
+  }
+
+  pickRef.current = pickCard
+
+  function cancelPress() {
+    if (pressRef.current) {
+      clearTimeout(pressRef.current.timer)
+      pressRef.current = null
+    }
+  }
+
+  const slotAt = (x, y) => {
+    const el = document.elementFromPoint(x, y)
+    const slot = el && el.closest('.pb-tray-slot')
+    return slot ? Number(slot.dataset.slot) : null
+  }
+
+  function beginTouchDrag(card, x, y) {
+    pressRef.current = null
+    suppressClickRef.current = true
+    if (navigator.vibrate) navigator.vibrate(12)
+    setTouchDrag({ index: card.index, x, y, overSlot: slotAt(x, y) })
+
+    // Once lifted, the finger must not also scroll the page (non-passive so
+    // preventDefault is honoured - touchmove listeners on window are passive by default).
+    const block = (e) => e.preventDefault()
+    const move = (e) => {
+      setTouchDrag((d) => (d ? { ...d, x: e.clientX, y: e.clientY, overSlot: slotAt(e.clientX, e.clientY) } : d))
+    }
+    const end = (e) => {
+      window.removeEventListener('touchmove', block)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', end)
+      window.removeEventListener('pointercancel', end)
+      if (e.type === 'pointerup' && slotAt(e.clientX, e.clientY) != null) pickRef.current(card.index)
+      setTouchDrag(null)
+      // the browser may still fire a click for this gesture - ignore it
+      setTimeout(() => { suppressClickRef.current = false }, 350)
+    }
+    window.addEventListener('touchmove', block, { passive: false })
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', end)
+    window.addEventListener('pointercancel', end)
+  }
+
+  function onCardPointerDown(e, card) {
+    if (e.pointerType !== 'touch') return
+    cancelPress()
+    const { clientX: x, clientY: y } = e
+    pressRef.current = { x, y, timer: setTimeout(() => beginTouchDrag(card, x, y), LONG_PRESS_MS) }
+  }
+
+  function onCardPointerMove(e) {
+    const p = pressRef.current
+    if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > MOVE_SLOP) cancelPress() // a swipe, not a hold
   }
 
   function unpickCol(col) {
@@ -279,7 +348,7 @@ export default function App() {
           const flipDelay = row * 70 + col * 30
           return (
             <div
-              className={`pb-cell${hoveredCol === col ? ' pb-cell-col-hover' : ''}`}
+              className={`pb-cell${hoveredCol === col ? ' pb-cell-col-hover' : ''}${row === 0 ? ' pb-cell-row-first' : ''}${row === ROWS - 1 ? ' pb-cell-row-last' : ''}`}
               key={card.index}
               onMouseEnter={IS_TOUCH ? undefined : () => setHoveredCol(col)}
               onMouseLeave={IS_TOUCH ? undefined : () => setHoveredCol((c) => (c === col ? null : c))}
@@ -289,10 +358,14 @@ export default function App() {
                   <img src="/img/logo/diw-card-back.jpg" alt="" className="pb-card-back-logo" />
                 </div>
                 <div
-                  className={`pb-card-face pb-card-front-face pb-card${isPicked ? ' pb-card-picked' : ''}`}
-                  draggable
+                  className={`pb-card-face pb-card-front-face pb-card${isPicked ? ' pb-card-picked' : ''}${touchDrag && touchDrag.index === card.index ? ' pb-card-lifted' : ''}`}
+                  draggable={!IS_TOUCH}
                   onDragStart={() => handleDragStart(card.index)}
-                  onClick={IS_TOUCH ? () => pickCard(card.index) : undefined}
+                  onPointerDown={IS_TOUCH ? (e) => onCardPointerDown(e, card) : undefined}
+                  onPointerMove={IS_TOUCH ? onCardPointerMove : undefined}
+                  onPointerUp={IS_TOUCH ? cancelPress : undefined}
+                  onPointerCancel={IS_TOUCH ? cancelPress : undefined}
+                  onClick={IS_TOUCH ? () => { if (!suppressClickRef.current) pickCard(card.index) } : undefined}
                   onDoubleClick={IS_TOUCH ? undefined : () => pickCard(card.index)}
                 >
                   <img src={card.imageUrl} alt={card.title} draggable={false} />
@@ -328,7 +401,8 @@ export default function App() {
           return (
             <div
               key={`tray-${slot}`}
-              className="pb-tray-slot"
+              className={`pb-tray-slot${touchDrag && touchDrag.overSlot === slot ? ' pb-tray-slot-over' : ''}`}
+              data-slot={slot}
               onDragOver={(e) => e.preventDefault()}
               onDrop={handleTrayDrop}
             >
@@ -345,6 +419,14 @@ export default function App() {
         })}
       </div>
 
+
+      {touchDrag && board[touchDrag.index] &&
+        createPortal(
+          <div className="pb-touch-ghost" style={{ left: touchDrag.x, top: touchDrag.y }} aria-hidden="true">
+            <img src={board[touchDrag.index].imageUrl} alt="" />
+          </div>,
+          document.body
+        )}
 
       {showingWinTeaser && (
         <div className="pb-result-backdrop pb-result-win" role="dialog" aria-live="assertive" data-state="teaser">

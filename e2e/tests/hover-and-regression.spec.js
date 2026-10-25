@@ -326,3 +326,119 @@ test('three dots: click still opens the detail box', async ({ page }) => {
   await zone.click({ force: true })
   await expect(page.locator('.pb-modal')).toBeVisible()
 })
+
+// Client feedback: remove the full-page "DragInWin" loading overlay on first load
+test('no full-page DragInWin loading overlay covers the page while it loads', async ({ page }) => {
+  // check as early as possible (DOM parsed, scripts at the bottom not yet finished) and again once loaded
+  const covering = () => page.evaluate(() => {
+    const vw = innerWidth, vh = innerHeight
+    return [...document.querySelectorAll('body *')].filter((e) => {
+      const cs = getComputedStyle(e)
+      if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false
+      const r = e.getBoundingClientRect()
+      return r.width >= vw * 0.9 && r.height >= vh * 0.9
+    }).map((e) => e.id || e.className)
+  })
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  expect(await page.locator('#preloader').count()).toBe(0)
+  expect(await covering()).toEqual([])
+  await page.waitForLoadState('networkidle')
+  expect(await covering()).toEqual([])
+})
+
+// Client feedback: gaps between the D.I.W. boxes did not "glow" when hovering over a column
+test('game board: column shade is continuous and stays on while the pointer crosses the row gaps (desktop)', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'hover only')
+  const cells = page.locator('.pb-cell')
+  const col = 2
+  const hovered = () => page.locator('.pb-cell-col-hover').count()
+  const boxes = []
+  for (let r = 0; r < 5; r++) boxes.push(await cells.nth(r * 5 + col).boundingBox())
+  await page.mouse.move(boxes[0].x + boxes[0].width / 2, boxes[0].y + boxes[0].height / 2)
+  await page.waitForTimeout(250)
+  expect(await hovered(), 'whole column shaded').toBe(5)
+  // walk straight down the column through every gap between rows
+  for (let r = 0; r < 4; r++) {
+    const gapMid = (boxes[r].y + boxes[r].height + boxes[r + 1].y) / 2
+    await page.mouse.move(boxes[r].x + boxes[r].width / 2, gapMid, { steps: 3 })
+    await page.waitForTimeout(150)
+    expect(await hovered(), `shade stays on in the gap below row ${r + 1}`).toBe(5)
+  }
+  // bridges meet: each cell's shade reaches at least half-way into the gap on both sides
+  const bridges = await page.evaluate(() => {
+    const cs = [...document.querySelectorAll('.pb-cell-col-hover')]
+    return cs.slice(0, -1).map((a, i) => {
+      const b = cs[i + 1]
+      const gap = b.getBoundingClientRect().top - a.getBoundingClientRect().bottom
+      const down = parseFloat(getComputedStyle(a, '::after').height)
+      const up = parseFloat(getComputedStyle(b, '::before').height)
+      return { gap, covered: down + up }
+    })
+  })
+  for (const g of bridges) expect(g.covered, 'bridge strips cover the whole row gap').toBeGreaterThanOrEqual(g.gap)
+  // leaving the board clears it
+  await page.mouse.move(5, 5)
+  await page.waitForTimeout(250)
+  expect(await hovered()).toBe(0)
+})
+
+// Client request: footer ("Created with <3 by DragInWin.com ... purpose of education only.") interactive
+test('footer: heart beats on its own, links slide an underline, nothing shifts', async ({ page, isMobile }) => {
+  const footer = page.locator('footer')
+  // On phones the footer is hidden by design (Privacy lives in the hamburger menu)
+  test.skip(!(await footer.isVisible()), 'footer is hidden at this size')
+  await footer.scrollIntoViewIfNeeded()
+  const heart = page.locator('.footer-heart')
+  const before = await footer.boundingBox()
+  expect(await heart.evaluate((e) => getComputedStyle(e).animationName), 'idle heartbeat').toBe('footer-heartbeat')
+  // links lead somewhere sensible
+  await expect(page.locator('.footer-link').first()).toHaveAttribute('href', '/')
+  await expect(page.locator('.footer-link').last()).toHaveAttribute('href', '/Account/Privacy')
+  if (!isMobile) {
+    const link = page.locator('.footer-link').last()
+    const size = () => link.evaluate((e) => getComputedStyle(e).backgroundSize)
+    expect(await size()).toMatch(/^0px/)
+    const lb = await link.boundingBox()
+    await page.mouse.move(lb.x + lb.width / 2, lb.y + lb.height / 2)
+    await page.waitForTimeout(450)
+    expect(await size(), 'underline slid in').not.toMatch(/^0px/)
+    const hb = await heart.boundingBox()
+    await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2)
+    await page.waitForTimeout(450)
+    expect(await heart.evaluate((e) => getComputedStyle(e).filter), 'heart glows').toContain('drop-shadow')
+  }
+  const after = await footer.boundingBox()
+  expect(Math.abs(after.height - before.height), 'footer height does not change').toBeLessThanOrEqual(0.5)
+  expect(Math.abs(after.y - before.y), 'footer does not move').toBeLessThanOrEqual(0.5)
+})
+
+// Client feedback: on mobile the D.I.W. on the card backs was cut off instead of shrinking to fit
+test('card backs: the whole D.I.W. logo fits the card at every size (never cropped)', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' })
+  await page.waitForSelector('.pb-card-back-logo')
+  await page.waitForTimeout(1500)
+  // show the face-down side (cards flip to products shortly after load)
+  await page.evaluate(() => document.querySelectorAll('.pb-card-flip').forEach((e) => {
+    e.classList.remove('pb-card-revealed')
+    e.querySelectorAll('.pb-card-face').forEach((f) => { f.style.transition = 'none' })
+  }))
+  await page.waitForTimeout(300)
+  const m = await page.evaluate(() => {
+    const face = document.querySelector('.pb-card-back-face')
+    const img = document.querySelector('.pb-card-back-logo')
+    const fr = img.getBoundingClientRect()
+    const s = Math.min(fr.width / img.naturalWidth, fr.height / img.naturalHeight)
+    return {
+      fit: getComputedStyle(img).objectFit,
+      bg: getComputedStyle(face).backgroundColor,
+      // what object-fit:contain actually draws, as a share of the card
+      shownW: (img.naturalWidth * s) / fr.width,
+      shownH: (img.naturalHeight * s) / fr.height,
+      faceW: fr.width,
+    }
+  })
+  expect(m.fit, 'scaled to fit, not cropped to fill').toBe('contain')
+  expect(m.bg, 'card colour matches the logo yellow').toBe('rgb(255, 192, 0)')
+  expect(Math.max(m.shownW, m.shownH), 'logo uses the card, not a speck').toBeGreaterThanOrEqual(0.95)
+  expect(m.faceW).toBeGreaterThan(40)
+})

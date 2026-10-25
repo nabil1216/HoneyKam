@@ -86,14 +86,56 @@
 /* Nico: hovering any product shades its whole column light grey, not
    just the hovered card. .pb-cell doesn't have a wrapping "column"
    element (the grid's children are the cells themselves), so each cell
-   in the hovered column gets its own background plus a small top/bottom
-   box-shadow bleed that meets its neighbor's bleed halfway across the
-   row-gap, reading as one continuous shaded column instead of separate
-   patches. */
+   in the hovered column paints its own shade.
+   Client: "there are gaps between the boxes when hover over the row does
+   not glow". The old version faked the join with two 5px box-shadows per
+   cell, which left hairline gaps (sub-pixel rounding) and notched corners
+   at every row break, and the pointer in the 10px row-gap left the cell
+   altogether, switching the shade off. Now each cell has a solid shade
+   (same colour as the old 6% black on white, but opaque so overlaps are
+   invisible) plus a bridge strip in the row gap above and below it. The
+   strips are part of the cell, so the pointer stays "inside" it while
+   crossing the gap. isolation + z-index:-1 keeps them behind the cards. */
 .pb-cell-col-hover {
-  background-color: rgba(0, 0, 0, 0.06);
-  box-shadow: 0 5px 0 0 rgba(0, 0, 0, 0.06), 0 -5px 0 0 rgba(0, 0, 0, 0.06);
-  border-radius: 6px;
+  position: relative;
+  isolation: isolate;
+  background-color: #f0f0f0;
+}
+
+.pb-cell-col-hover::before,
+.pb-cell-col-hover::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 6px; /* half the 10px row-gap, +1px each side so neighbours overlap */
+  background-color: #f0f0f0;
+  z-index: -1;
+}
+
+.pb-cell-col-hover::before {
+  top: -6px;
+}
+
+.pb-cell-col-hover::after {
+  bottom: -6px;
+}
+
+/* One continuous strip: only the very top and bottom of the column are rounded. */
+.pb-cell-col-hover.pb-cell-row-first {
+  border-radius: 6px 6px 0 0;
+}
+
+.pb-cell-col-hover.pb-cell-row-first::before {
+  display: none;
+}
+
+.pb-cell-col-hover.pb-cell-row-last {
+  border-radius: 0 0 6px 6px;
+}
+
+.pb-cell-col-hover.pb-cell-row-last::after {
+  display: none;
 }
 
 /* Cards deal face-down (DragInWin logo) then flip to reveal the product,
@@ -123,12 +165,22 @@
   border: 2px solid #eee;
   overflow: hidden;
   transform: rotateY(0deg);
+  /* the logo image's own yellow (255,192,0), so any room left around the
+     logo when the card is not the image's shape blends in as card colour */
+  background: #FFC000;
 }
 
+/* Client: on mobile the D.I.W. on the card backs did not shrink to fit the
+   whole logo like it does on desktop - "it should fit the entire D.I.W. logo
+   for branding purposes". It was object-fit:cover, which fills the card and
+   crops whatever overflows: fine when the card is about the image's shape
+   (desktop, 1.38 vs the 1.28 image) but on a phone the cards are tall and
+   narrow (~0.65) so it cut off roughly half the width, slicing the letters.
+   contain scales the whole logo down to fit at any card shape. */
 .pb-card-back-logo {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 
@@ -900,4 +952,60 @@ a.pb-title {
 .pb-btn-danger {
   background: #ccc;
   color: #1C1421;
+}
+
+/* ---- Touch drag (press and hold a card, slide it onto the bottom row) ----
+   Client: on mobile the manual drag with a thumb did not work (tap only);
+   wanted both options, same as on the website. */
+.pb-card-front-face {
+  /* no long-press image/text menu on phones - it would eat the hold gesture */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.pb-card-lifted {
+  opacity: 0.35;
+  border-color: #FFC000;
+}
+
+/* The card following the finger. position:fixed in <body> (see createPortal)
+   so no transformed ancestor in the board can offset it. */
+.pb-touch-ghost {
+  position: fixed;
+  z-index: 3000;
+  width: 96px;
+  height: 96px;
+  margin: -62px 0 0 -48px; /* sits just above the fingertip so the thumb doesn't hide it */
+  background: #fff;
+  border: 3px solid #FFC000;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  transform: scale(1.05) rotate(-3deg);
+  animation: pb-ghost-in 0.15s ease-out;
+}
+
+.pb-touch-ghost img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 9px;
+}
+
+@keyframes pb-ghost-in {
+  from { transform: scale(0.7) rotate(0deg); opacity: 0; }
+  to { transform: scale(1.05) rotate(-3deg); opacity: 1; }
+}
+
+/* Bottom-row slot the finger is over - where the card will land */
+.pb-tray-slot-over {
+  border-color: #FFC000;
+  background: #fff8e0;
+  box-shadow: 0 0 0 3px rgba(255, 192, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-touch-ghost { animation: none; }
 }
