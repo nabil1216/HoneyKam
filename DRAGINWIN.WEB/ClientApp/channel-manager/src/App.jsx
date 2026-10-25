@@ -78,7 +78,6 @@ export default function App({ username }) {
   const [editLink, setEditLink] = useState('')
   const editResolved = useResolve(editingId != null ? editLink : '')
 
-  const [orderDrafts, setOrderDrafts] = useState({})
   const [removeConfirmId, setRemoveConfirmId] = useState(null)
   const [toast, setToast] = useState(null)
 
@@ -156,18 +155,18 @@ export default function App({ username }) {
     showToast('Deleted Channel!')
   }
 
-  async function handleReorder(channelId) {
-    const order = orderDrafts[channelId]
-    if (order == null || order === '') return
-    await postForm('/Profile/UpdateRankChannels', { channelId, order })
-    setOrderDrafts((d) => ({ ...d, [channelId]: '' }))
+  // Client: "primary and serial number is confusing" - positions are now plain
+  // 1, 2, 3 with Up/Down buttons (no typing a 0-based number), and "Primary" is
+  // the clearly labelled Main channel, one at a time.
+  async function moveChannel(channelId, direction) {
+    await postForm('/Profile/MoveChannel', { channelId, direction })
     loadChannels()
-    showToast('Order Updated!')
   }
 
-  async function togglePrimary(channelId) {
+  async function makeMain(channelId) {
     await postForm('/Profile/Primarychannels', { channelId })
     loadChannels()
+    showToast('Main channel updated!')
   }
 
   async function togglePrivate(channelId) {
@@ -254,16 +253,16 @@ export default function App({ username }) {
           <table className="cm-table">
             <thead>
               <tr>
+                <th title="The order your channels appear in on your channel page. Use the arrows to move one.">Position</th>
                 <th>Channel</th>
-                <th title="Where it plays in the list - type a number to move it">Order</th>
-                <th title="Your main channel, shown first">Primary</th>
-                <th title="Tick to hide this channel from everyone else">Private</th>
+                <th title="Your main channel plays first on the DragInWin video player when you are signed in. You can have one.">Main channel</th>
+                <th title="Tick to hide this channel from other people">Private</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {channels.map((c) => (
-                <tr key={c.id}>
+              {channels.map((c, i) => (
+                <tr key={c.id} className={c.primaryStatus === 1 ? 'cm-row-main' : ''}>
                   {editingId === c.id ? (
                     <td colSpan={5}>
                       <div className="cm-edit-row">
@@ -288,26 +287,24 @@ export default function App({ username }) {
                     </td>
                   ) : (
                     <>
+                      <td className="cm-position">
+                        <span className="cm-position-num" aria-label={`Position ${i + 1}`}>{i + 1}</span>
+                        <span className="cm-move">
+                          <button type="button" title="Move up" aria-label={`Move ${c.title} up`} disabled={i === 0} onClick={() => moveChannel(c.id, 'up')}><i className="fas fa-chevron-up" /></button>
+                          <button type="button" title="Move down" aria-label={`Move ${c.title} down`} disabled={i === channels.length - 1} onClick={() => moveChannel(c.id, 'down')}><i className="fas fa-chevron-down" /></button>
+                        </span>
+                      </td>
                       <td className="cm-channel-cell">
                         <span className={`cm-badge cm-badge-${c.status === 0 ? 'twitch' : 'youtube'}`}>{typeLabel(c.status)}</span>
                         <span className="cm-channel-title">{c.title}</span>
                         <span className="cm-channel-link" title={c.link}>{c.link}</span>
                       </td>
                       <td className="cm-center">
-                        <input
-                          type="number"
-                          className="cm-order-input"
-                          title="Move to this position"
-                          aria-label={`Order for ${c.title}`}
-                          placeholder={c.rank}
-                          value={orderDrafts[c.id] ?? ''}
-                          onChange={(e) => setOrderDrafts((d) => ({ ...d, [c.id]: e.target.value }))}
-                          onBlur={() => handleReorder(c.id)}
-                          onKeyDown={(e) => { if (e.key === 'Enter') handleReorder(c.id) }}
-                        />
-                      </td>
-                      <td className="cm-center">
-                        <input type="checkbox" aria-label={`Primary: ${c.title}`} checked={c.primaryStatus === 1} onChange={() => togglePrimary(c.id)} />
+                        {c.primaryStatus === 1 ? (
+                          <span className="cm-main-badge" title="This is your main channel - it plays first on the player when you are signed in"><i className="fas fa-star" /> Main</span>
+                        ) : (
+                          <button type="button" className="cm-make-main" title="Play this one first on the player" aria-label={`Make ${c.title} your main channel`} onClick={() => makeMain(c.id)}><i className="far fa-star" /> Make main</button>
+                        )}
                       </td>
                       <td className="cm-center">
                         <input type="checkbox" aria-label={`Private: ${c.title}`} checked={c.privacyStatus === 1} onChange={() => togglePrivate(c.id)} />
@@ -328,6 +325,14 @@ export default function App({ username }) {
             </tbody>
           </table>
         </div>
+      )}
+
+      {!loading && channels.length > 0 && (
+        <ul className="cm-legend">
+          <li><i className="fas fa-star" /> <b>Main channel</b> plays first on the DragInWin player when you are signed in. You can have one.</li>
+          <li><b>Position</b> is the order your channels show on your channel page - use the arrows to move one.</li>
+          <li><b>Private</b> hides a channel from other people.</li>
+        </ul>
       )}
 
       {removeConfirmId != null && (

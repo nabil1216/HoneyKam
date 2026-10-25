@@ -44,9 +44,19 @@
             <a href="/Profile/Videos" class="btn btn-sm btn-primary" title="Paste a YouTube or Twitch link or embed code">+ Add Channel</a>
         </div>
         <div class="card-body table-responsive dashboard-table-scroll">
+            @* Client: "primary and serial number is confusing" *@
+            <p class="text-muted small mb-2"><b>Site player order</b> sets what plays in the DragInWin player for everyone - the first 6 public channels are used. <b>Owner's position</b> is only the order in that person's own list. The star makes a channel the site-wide featured channel.</p>
             <table class="table table-bordered" width="100%">
                 <thead>
-                    <tr><th>Action</th><th>Id</th><th>Title</th><th>User</th><th>Rank</th><th>Admin Rank</th><th>Private</th></tr>
+                    <tr>
+                        <th>Action</th>
+                        <th>Id</th>
+                        <th>Title</th>
+                        <th>User</th>
+                        <th title="Where the owner put it in their own list on their Channel Link page">Owner's position</th>
+                        <th title="Order in the DragInWin video player for everyone. The first 6 public channels play. Type a number and press the tick.">Site player order</th>
+                        <th title="Private channels are hidden from visitors">Private</th>
+                    </tr>
                 </thead>
                 <tbody>
                     @foreach (var v in ViewBag.Videos)
@@ -61,8 +71,8 @@
                                 }
                                 @if (!isAdminRow)
                                 {
-                                    <button type="button" title="Set Primary" class="btn btn-sm btn-outline-primary video-primary-btn" data-id="@v.Id"><i class="fa fa-star"></i></button>
-                                    <button type="button" title="Toggle Private" class="btn btn-sm btn-outline-warning video-private-btn" data-id="@v.Id"><i class="fa fa-eye-slash"></i></button>
+                                    <button type="button" title="Make this the site-wide featured channel" class="btn btn-sm btn-outline-primary video-primary-btn" data-id="@v.Id"><i class="fa fa-star"></i></button>
+                                    <button type="button" title="Hide from / show to visitors (private on/off)" class="btn btn-sm btn-outline-warning video-private-btn" data-id="@v.Id"><i class="fa fa-eye-slash"></i></button>
                                     <button type="button" title="Remove" class="btn btn-sm btn-outline-danger video-remove-btn" data-id="@v.Id"><i class="fa fa-trash"></i></button>
                                 }
                             </td>
@@ -80,7 +90,7 @@
                                     <div class="input-group input-group-sm" style="width:110px">
                                         <input type="number" class="form-control video-rank-input" value="@v.AdminRank" data-id="@v.Id" />
                                         <div class="input-group-append">
-                                            <button type="button" class="btn btn-outline-secondary video-rank-btn" data-id="@v.Id" title="Update order"><i class="fa fa-check"></i></button>
+                                            <button type="button" class="btn btn-outline-secondary video-rank-btn" data-id="@v.Id" title="Save this site player order"><i class="fa fa-check"></i></button>
                                         </div>
                                     </div>
                                 }

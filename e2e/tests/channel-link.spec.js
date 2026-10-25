@@ -45,7 +45,7 @@ const cases = [
 ]
 
 test.describe('server understands pasted channel links', () => {
-  test.beforeEach(async ({ page }) => { await ensureLoggedIn(page) })
+  test.beforeEach(async ({ page }, info) => { await ensureLoggedIn(page, info.project.name) })
 
   for (const [name, input, want] of cases) {
     test(name, async ({ page }) => {
@@ -88,5 +88,44 @@ test.describe('server understands pasted channel links', () => {
     await page.request.post('/Profile/DeleteChannels', { form: { channelId: row.id } })
     const left = (await (await page.request.get('/Profile/GetAllChannels')).json()).find((c) => c.id === row.id)
     expect(left).toBeUndefined()
+  })
+})
+
+test.describe('moving channels up/down', () => {
+  test.beforeEach(async ({ page }, info) => { await ensureLoggedIn(page, info.project.name) })
+
+  test('MoveChannel swaps neighbours and repairs duplicate numbers (delete then add leaves two with the same rank)', async ({ page }) => {
+    const base = `e2e-move-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+    const add = (t) => page.request.post('/Profile/Submitchannels', { form: { title: t, name: 'twitch.tv/shroud', status: 0 } })
+    const mine = async () => (await (await page.request.get('/Profile/GetAllChannels')).json())
+    const mineTitles = async () => (await mine()).filter((c) => c.title.startsWith(base)).map((c) => c.title)
+    const ids = {}
+    try {
+      for (const n of ['A', 'B', 'C']) await add(`${base}-${n}`)
+      let all = await mine()
+      for (const c of all.filter((x) => x.title.startsWith(base))) ids[c.title.slice(-1)] = c.id
+      // make a duplicate rank: delete A, add D (new rank = number of channels the person has)
+      await page.request.post('/Profile/DeleteChannels', { form: { channelId: ids.A } })
+      await add(`${base}-D`)
+      all = await mine()
+      ids.D = all.find((c) => c.title === `${base}-D`).id
+      expect(await mineTitles(), 'ties are broken the same way every time').toEqual([`${base}-B`, `${base}-C`, `${base}-D`])
+      // move D up: swaps with C, and ranks become 0..n-1 with no repeats
+      expect(await (await page.request.post('/Profile/MoveChannel', { form: { channelId: ids.D, direction: 'up' } })).json()).toBe(true)
+      expect(await mineTitles()).toEqual([`${base}-B`, `${base}-D`, `${base}-C`])
+      const ranks = (await mine()).map((c) => c.rank)
+      expect(new Set(ranks).size, `ranks are unique: ${ranks}`).toBe(ranks.length)
+      // edges: first cannot go up, last cannot go down; junk direction does nothing
+      expect(await (await page.request.post('/Profile/MoveChannel', { form: { channelId: ids.B, direction: 'up' } })).json()).toBe(false)
+      expect(await (await page.request.post('/Profile/MoveChannel', { form: { channelId: ids.C, direction: 'down' } })).json()).toBe(false)
+      expect(await (await page.request.post('/Profile/MoveChannel', { form: { channelId: ids.B, direction: 'sideways' } })).json()).toBe(false)
+      // and someone else's / unknown channel cannot be moved
+      expect(await (await page.request.post('/Profile/MoveChannel', { form: { channelId: 999999999, direction: 'down' } })).json()).toBe(false)
+      expect(await mineTitles()).toEqual([`${base}-B`, `${base}-D`, `${base}-C`])
+    } finally {
+      for (const c of (await mine()).filter((x) => x.title.startsWith(base))) {
+        await page.request.post('/Profile/DeleteChannels', { form: { channelId: c.id } })
+      }
+    }
   })
 })

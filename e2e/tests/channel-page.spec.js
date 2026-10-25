@@ -7,14 +7,14 @@ const { ensureLoggedIn } = require('./helpers/user')
 const ID = 'dQw4w9WgXcQ'
 const tag = (info) => `e2e-ch-${info.project.name}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
 
-test.beforeEach(async ({ page }) => {
-  await ensureLoggedIn(page)
+test.beforeEach(async ({ page }, info) => {
+  await ensureLoggedIn(page, info.project.name)
   await page.goto('/Profile/Videos', { waitUntil: 'networkidle' })
   await page.locator('#cm-add-input').waitFor()
 })
 
 // remove anything this run created, even if a test failed half way
-// (only this screen size's own rows: the sizes run in parallel against the same test player)
+// (each screen size has its own test player, so sizes can run in parallel)
 test.afterEach(async ({ page }, info) => {
   const mine = await (await page.request.get('/Profile/GetAllChannels')).json()
   for (const c of mine.filter((x) => (x.title || '').startsWith(`e2e-ch-${info.project.name}-`))) {
@@ -152,4 +152,56 @@ test('fits every screen: no sideways scroll, preview and button stay usable', as
   await page.fill('#cm-add-title', 'x-fit-check')
   const b = await page.getByRole('button', { name: 'Add channel' }).boundingBox()
   expect(b.x + b.width).toBeLessThanOrEqual(m.vw)
+})
+
+// Client: "primary and serial number is confusing" -> Position 1,2,3 with arrows + a clear Main channel
+async function addThree(page, base) {
+  const titles = [`${base}-A`, `${base}-B`, `${base}-C`]
+  for (const [i, t] of titles.entries()) {
+    await page.request.post('/Profile/Submitchannels', { form: { title: t, name: i === 1 ? 'twitch.tv/shroud' : `https://youtu.be/${ID}`, status: i === 1 ? 0 : 1 } })
+  }
+  await page.goto('/Profile/Videos', { waitUntil: 'networkidle' })
+  await page.locator('tbody tr').filter({ hasText: titles[2] }).waitFor()
+  return titles
+}
+const order = (page, titles) => page.$$eval('tbody tr', (rows, ts) =>
+  rows.map((r) => ({ t: ts.find((x) => r.textContent.includes(x)), n: r.querySelector('.cm-position-num')?.textContent })).filter((x) => x.t), titles)
+
+test('columns are named in plain words and explained', async ({ page }, info) => {
+  await addThree(page, tag(info))
+  for (const name of ['Position', 'Channel', 'Main channel', 'Private', 'Actions']) await expect(page.getByRole('columnheader', { name, exact: true })).toBeVisible()
+  await expect(page.locator('th', { hasText: /^Order$|^Primary$/ })).toHaveCount(0)
+  await expect(page.locator('.cm-legend')).toContainText('plays first on the DragInWin player when you are signed in')
+  await expect(page.locator('.cm-legend')).toContainText('order your channels show on your channel page')
+})
+
+test('position is 1, 2, 3 (not 0-based) and the arrows move a channel, and it stays moved', async ({ page }, info) => {
+  const t = await addThree(page, tag(info))
+  expect(await order(page, t)).toEqual([{ t: t[0], n: '1' }, { t: t[1], n: '2' }, { t: t[2], n: '3' }])
+  // first cannot go up, last cannot go down
+  await expect(page.getByRole('button', { name: `Move ${t[0]} up` })).toBeDisabled()
+  await expect(page.getByRole('button', { name: `Move ${t[2]} down` })).toBeDisabled()
+  await page.getByRole('button', { name: `Move ${t[2]} up` }).click()
+  await expect.poll(async () => (await order(page, t)).map((x) => x.t)).toEqual([t[0], t[2], t[1]])
+  await page.getByRole('button', { name: `Move ${t[0]} down` }).click()
+  await expect.poll(async () => (await order(page, t)).map((x) => x.t)).toEqual([t[2], t[0], t[1]])
+  // survives a reload
+  await page.reload({ waitUntil: 'networkidle' })
+  await page.locator('tbody tr', { hasText: t[1] }).waitFor()
+  expect((await order(page, t)).map((x) => `${x.n}:${x.t}`)).toEqual([`1:${t[2]}`, `2:${t[0]}`, `3:${t[1]}`])
+})
+
+test('Main channel: one at a time, clearly marked, easy to change', async ({ page }, info) => {
+  const t = await addThree(page, tag(info))
+  await page.getByRole('button', { name: `Make ${t[1]} your main channel` }).click()
+  await expect(page.getByText('Main channel updated!')).toBeVisible()
+  const rowB = page.locator('tbody tr', { hasText: t[1] })
+  await expect(rowB.locator('.cm-main-badge')).toHaveText(/Main/)
+  await expect(rowB).toHaveClass(/cm-row-main/)
+  // moving the main row keeps it main; picking another moves the badge (never two)
+  await page.getByRole('button', { name: `Make ${t[2]} your main channel` }).click()
+  await expect(page.locator('tbody tr', { hasText: t[2] }).locator('.cm-main-badge')).toBeVisible()
+  await expect(rowB.locator('.cm-main-badge')).toHaveCount(0)
+  await expect(rowB.getByRole('button', { name: /Make .* your main channel/ })).toBeVisible()
+  expect(await page.locator('.cm-main-badge').count(), 'only one main channel').toBe(1)
 })
