@@ -215,17 +215,64 @@
     }
 
     /* Nico: the heart was a button - expands slightly on hover, clicks
-       through (default: Advertise page). */
+       through (default: Advertise page).
+       Client: make the footer interactive "so user feels something is
+       here" - the heart now beats on its own (a calm double-beat), beats
+       faster with a glow on hover, and presses on tap; the two text links
+       get a sliding yellow underline. All transform/background based, so
+       nothing moves the footer's layout. */
     .footer-heart {
         display: inline-block;
         color: #E4405F;
         margin: 0 2px;
         transform: scale(1);
-        transition: transform 0.15s;
+        transition: transform 0.15s, color 0.2s, filter 0.2s;
+        animation: footer-heartbeat 1.8s ease-in-out infinite;
     }
 
-    .footer-heart:hover {
+    .footer-heart:hover,
+    .footer-heart:focus-visible {
+        color: #ff2d55;
         transform: scale(1.3);
+        filter: drop-shadow(0 0 5px rgba(255, 45, 85, 0.75));
+        animation-duration: 0.9s;
+    }
+
+    .footer-heart:active {
+        transform: scale(0.85);
+    }
+
+    @@keyframes footer-heartbeat {
+        0%, 55%, 100% { transform: scale(1); }
+        14% { transform: scale(1.22); }
+        28% { transform: scale(1); }
+        42% { transform: scale(1.14); }
+    }
+
+    .footer-link {
+        display: inline-block;
+        color: inherit;
+        text-decoration: none;
+        background: linear-gradient(#FFC000, #FFC000) 0 100% / 0 2px no-repeat;
+        transition: background-size 0.25s ease, transform 0.2s ease;
+    }
+
+    .footer-link:hover,
+    .footer-link:focus-visible {
+        color: inherit;
+        text-decoration: none;
+        background-size: 100% 2px;
+        transform: translateY(-1px);
+    }
+
+    .footer-link:active {
+        transform: translateY(0) scale(0.97);
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .footer-heart { animation: none; }
+        .footer-heart:hover { transform: none; }
+        .footer-link, .footer-link:hover { transition: none; transform: none; }
     }
 
     /* Shrink the JOIN/profile button to match the thinner header - vendor
@@ -620,8 +667,8 @@ font-style: normal;
 letter-spacing: normal;">
             Created with
             <a href="/Advertise" class="footer-heart" title="Advertise with us"><i class="fas fa-heart"></i></a>
-            by DragInWin.com since 2021 for
-            <a href="/Account/Privacy" style="color:inherit;text-decoration:none">purpose of education only.</a>
+            by <a href="/" class="footer-link" title="DragInWin home">DragInWin.com</a> since 2021 for
+            <a href="/Account/Privacy" class="footer-link" title="Privacy Policy">purpose of education only.</a>
         </p>
     </footer>
         <!-- footer-area-end -->

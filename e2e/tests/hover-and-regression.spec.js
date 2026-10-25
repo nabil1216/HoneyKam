@@ -381,3 +381,33 @@ test('game board: column shade is continuous and stays on while the pointer cros
   await page.waitForTimeout(250)
   expect(await hovered()).toBe(0)
 })
+
+// Client request: footer ("Created with <3 by DragInWin.com ... purpose of education only.") interactive
+test('footer: heart beats on its own, links slide an underline, nothing shifts', async ({ page, isMobile }) => {
+  const footer = page.locator('footer')
+  // On phones the footer is hidden by design (Privacy lives in the hamburger menu)
+  test.skip(!(await footer.isVisible()), 'footer is hidden at this size')
+  await footer.scrollIntoViewIfNeeded()
+  const heart = page.locator('.footer-heart')
+  const before = await footer.boundingBox()
+  expect(await heart.evaluate((e) => getComputedStyle(e).animationName), 'idle heartbeat').toBe('footer-heartbeat')
+  // links lead somewhere sensible
+  await expect(page.locator('.footer-link').first()).toHaveAttribute('href', '/')
+  await expect(page.locator('.footer-link').last()).toHaveAttribute('href', '/Account/Privacy')
+  if (!isMobile) {
+    const link = page.locator('.footer-link').last()
+    const size = () => link.evaluate((e) => getComputedStyle(e).backgroundSize)
+    expect(await size()).toMatch(/^0px/)
+    const lb = await link.boundingBox()
+    await page.mouse.move(lb.x + lb.width / 2, lb.y + lb.height / 2)
+    await page.waitForTimeout(450)
+    expect(await size(), 'underline slid in').not.toMatch(/^0px/)
+    const hb = await heart.boundingBox()
+    await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2)
+    await page.waitForTimeout(450)
+    expect(await heart.evaluate((e) => getComputedStyle(e).filter), 'heart glows').toContain('drop-shadow')
+  }
+  const after = await footer.boundingBox()
+  expect(Math.abs(after.height - before.height), 'footer height does not change').toBeLessThanOrEqual(0.5)
+  expect(Math.abs(after.y - before.y), 'footer does not move').toBeLessThanOrEqual(0.5)
+})
