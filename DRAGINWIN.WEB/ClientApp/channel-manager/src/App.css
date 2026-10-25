@@ -26,40 +26,141 @@
   cursor: pointer;
 }
 
-.cm-add-form {
+/* ---- Add a channel: one smart box (paste anything) ---- */
+.cm-add {
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.cm-add-label {
+  display: block;
+  margin: 0 0 2px;
+  font-weight: 700;
+  font-size: 15px;
+  color: #1C1421;
+}
+
+.cm-add-help {
+  margin: 0 0 10px;
+  color: #666;
+  font-size: 13px;
+}
+
+.cm-add-input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 16px;
+  border-radius: 10px;
+  border: 2px solid #ddd;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.cm-add-input:focus {
+  border-color: #FFC000;
+  box-shadow: 0 0 0 3px rgba(255, 192, 0, 0.25);
+}
+
+.cm-add-input-ok {
+  border-color: #28a745;
+}
+
+.cm-add-input-bad {
+  border-color: #dc3545;
+}
+
+.cm-status {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cm-status-ok { color: #1e7e34; }
+.cm-status-bad { color: #c82333; }
+.cm-status-wait { color: #777; }
+
+.cm-examples {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: 6px;
 }
 
-.cm-add-form select {
-  flex: 0 0 100px;
-  padding: 8px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
+.cm-examples li {
+  background: #f4f4f6;
+  color: #555;
+  border-radius: 50px;
+  padding: 3px 10px;
+  font-size: 12px;
 }
 
-.cm-add-form input[type="text"] {
-  flex: 1 1 200px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
+.cm-preview-row {
+  display: flex;
+  gap: 16px;
+  margin-top: 14px;
+  align-items: flex-start;
+}
+
+.cm-preview {
+  flex: 0 0 min(320px, 52%);
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.cm-preview iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.cm-preview-side {
+  flex: 1 1 0;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.cm-add-form button {
+.cm-add-title {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid #ddd;
+  outline: none;
+}
+
+.cm-add-title:focus {
+  border-color: #FFC000;
+}
+
+.cm-add-btn {
+  align-self: flex-start;
   border: none;
   border-radius: 50px;
-  padding: 8px 20px;
+  padding: 10px 26px;
   background: #28a745;
   color: #fff;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
 }
 
-.cm-add-form button:disabled {
-  opacity: 0.6;
+.cm-add-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(40, 167, 69, 0.45);
+}
+
+.cm-add-btn:disabled {
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -100,34 +201,74 @@
   text-align: center;
 }
 
-.cm-link-cell {
-  max-width: 260px;
+.cm-channel-cell {
+  min-width: 220px;
+}
+
+.cm-badge {
+  display: inline-block;
+  border-radius: 50px;
+  padding: 1px 9px;
+  margin-right: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  vertical-align: middle;
+}
+
+.cm-badge-youtube { background: #e62117; }
+.cm-badge-twitch { background: #9146ff; }
+
+.cm-channel-title {
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.cm-channel-link {
+  display: block;
+  max-width: 320px;
+  margin-top: 2px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: #888;
+  font-size: 12px;
 }
 
 .cm-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   white-space: nowrap;
 }
 
-.cm-actions i {
+.cm-act {
+  border: 1px solid #ddd;
+  background: #fff;
+  border-radius: 50px;
+  padding: 4px 12px;
+  margin-right: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #444;
   cursor: pointer;
-  color: #555;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 
-.cm-actions i:hover {
-  color: #1C1421;
+.cm-act:hover {
+  background: #1C1421;
+  border-color: #1C1421;
+  color: #fff;
+}
+
+.cm-act-del:hover {
+  background: #dc3545;
+  border-color: #dc3545;
 }
 
 .cm-order-input {
-  width: 48px;
+  width: 54px;
   padding: 4px;
   border-radius: 6px;
   border: 1px solid #ccc;
+  text-align: center;
 }
 
 .cm-edit-row {
@@ -137,19 +278,40 @@
   align-items: center;
 }
 
-.cm-edit-row select,
+.cm-edit-link {
+  flex: 2 1 240px;
+}
+
+.cm-edit-title {
+  flex: 1 1 160px;
+}
+
 .cm-edit-row input[type="text"] {
-  padding: 6px 8px;
+  padding: 8px 10px;
   border-radius: 8px;
   border: 1px solid #ccc;
+  min-width: 0;
 }
 
 .cm-edit-row button {
   border: none;
   border-radius: 50px;
-  padding: 6px 14px;
+  padding: 6px 16px;
   cursor: pointer;
   font-weight: 600;
+}
+
+.cm-btn-save {
+  background: #28a745;
+  color: #fff;
+}
+
+.cm-btn-save:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cm-btn-cancel {
   background: #eee;
 }
 
@@ -233,9 +395,28 @@
   font-size: 18px;
 }
 
-@media (max-width: 480px) {
-  .cm-add-form select,
-  .cm-add-form input[type="text"] {
-    flex-basis: 100%;
+@media (max-width: 575px) {
+  .cm-preview-row {
+    flex-direction: column;
   }
+
+  .cm-preview {
+    flex: none;
+    width: 100%;
+  }
+
+  .cm-preview-side {
+    width: 100%;
+  }
+
+  .cm-add-btn {
+    align-self: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-add-btn,
+  .cm-act,
+  .cm-add-input { transition: none; }
+  .cm-add-btn:hover:not(:disabled) { transform: none; }
 }

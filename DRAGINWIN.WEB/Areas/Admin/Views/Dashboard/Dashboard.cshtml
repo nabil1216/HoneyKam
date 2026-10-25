@@ -37,7 +37,12 @@
     </div>
 
     <div class="card mb-4">
-        <div class="card-header"><h6 class="m-0">Videos</h6></div>
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h6 class="m-0">Videos</h6>
+            @* Client: "channel entry page is confusing, I want an easy channel entry option" - one
+               paste box on the Channel Link page now; admins had no way to add from here at all. *@
+            <a href="/Profile/Videos" class="btn btn-sm btn-primary" title="Paste a YouTube or Twitch link or embed code">+ Add Channel</a>
+        </div>
         <div class="card-body table-responsive dashboard-table-scroll">
             <table class="table table-bordered" width="100%">
                 <thead>

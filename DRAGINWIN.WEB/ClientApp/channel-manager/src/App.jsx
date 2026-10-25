@@ -1,11 +1,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 
-const TYPES = [
-  { value: 0, label: 'Twitch' },
-  { value: 1, label: 'YouTube' },
-]
-
 function typeLabel(status) {
   return status === 0 ? 'Twitch' : 'YouTube'
 }
@@ -18,18 +13,70 @@ function postForm(url, data) {
   })
 }
 
+// Client: "channel entry page is confusing... make the embedded things easier."
+// People paste whatever they have (a normal link, a share link, a Twitch name, or the
+// whole <iframe> embed code); the server (ChannelLinkParser, via /Profile/ResolveChannel)
+// works out YouTube vs Twitch and what to store, so there is no type dropdown and no
+// "embedded link" riddle. This hook asks it after a short pause in typing.
+function useResolve(input) {
+  const [state, setState] = useState({ phase: 'idle' }) // idle | checking | ok | bad
+
+  useEffect(() => {
+    const text = input.trim()
+    if (!text) {
+      setState({ phase: 'idle' })
+      return undefined
+    }
+    setState({ phase: 'checking' })
+    let cancelled = false
+    const t = setTimeout(() => {
+      fetch(`/Profile/ResolveChannel?input=${encodeURIComponent(text)}`)
+        .then((r) => r.json())
+        .then((d) => {
+          if (cancelled) return
+          setState(d.ok ? { phase: 'ok', ...d } : { phase: 'bad', message: d.message })
+        })
+        .catch(() => {
+          if (!cancelled) setState({ phase: 'bad', message: "Couldn't check that link just now - check your connection and try again." })
+        })
+    }, 350)
+    return () => {
+      cancelled = true
+      clearTimeout(t)
+    }
+  }, [input])
+
+  return state
+}
+
+function previewSrc(r) {
+  if (r.status === 0) {
+    return `https://player.twitch.tv/?channel=${encodeURIComponent(r.link)}&parent=${window.location.hostname}&autoplay=false&muted=true`
+  }
+  return `${r.link}${r.link.includes('?') ? '&' : '?'}rel=0`
+}
+
+function Status({ r }) {
+  if (r.phase === 'checking') return <p className="cm-status cm-status-wait"><i className="fas fa-circle-notch fa-spin" /> Checking…</p>
+  if (r.phase === 'ok') return <p className="cm-status cm-status-ok"><i className="fas fa-check-circle" /> {r.detected} - looks good.</p>
+  if (r.phase === 'bad') return <p className="cm-status cm-status-bad"><i className="fas fa-exclamation-circle" /> {r.message}</p>
+  return null
+}
+
 export default function App({ username }) {
   const [channels, setChannels] = useState([])
   const [loading, setLoading] = useState(true)
+
+  const [addInput, setAddInput] = useState('')
   const [addTitle, setAddTitle] = useState('')
-  const [addLink, setAddLink] = useState('')
-  const [addType, setAddType] = useState(0)
+  const [titleTouched, setTitleTouched] = useState(false)
   const [adding, setAdding] = useState(false)
+  const resolved = useResolve(addInput)
 
   const [editingId, setEditingId] = useState(null)
   const [editTitle, setEditTitle] = useState('')
   const [editLink, setEditLink] = useState('')
-  const [editType, setEditType] = useState(0)
+  const editResolved = useResolve(editingId != null ? editLink : '')
 
   const [orderDrafts, setOrderDrafts] = useState({})
   const [removeConfirmId, setRemoveConfirmId] = useState(null)
@@ -44,6 +91,12 @@ export default function App({ username }) {
     const id = setTimeout(() => setToast(null), 1800)
     return () => clearTimeout(id)
   }, [toast])
+
+  // fill the title with the video's own name until the person types their own
+  useEffect(() => {
+    if (resolved.phase === 'ok' && !titleTouched) setAddTitle(resolved.suggestedTitle || '')
+    if (resolved.phase === 'idle' && !titleTouched) setAddTitle('')
+  }, [resolved, titleTouched])
 
   function loadChannels() {
     setLoading(true)
@@ -60,14 +113,16 @@ export default function App({ username }) {
     loadChannels()
   }, [])
 
+  const canAdd = resolved.phase === 'ok' && addTitle.trim().length > 0 && !adding
+
   async function handleAdd(e) {
     e.preventDefault()
-    if (!addTitle.trim() || !addLink.trim() || adding) return
+    if (!canAdd) return
     setAdding(true)
-    await postForm('/Profile/Submitchannels', { title: addTitle, name: addLink, status: addType })
+    await postForm('/Profile/Submitchannels', { title: addTitle.trim(), name: addInput.trim(), status: resolved.status })
+    setAddInput('')
     setAddTitle('')
-    setAddLink('')
-    setAddType(0)
+    setTitleTouched(false)
     setAdding(false)
     loadChannels()
     showToast('Added Channel!')
@@ -76,16 +131,18 @@ export default function App({ username }) {
   function startEdit(c) {
     setEditingId(c.id)
     setEditTitle(c.title || '')
-    setEditLink(c.link || '')
-    setEditType(c.status)
+    setEditLink(c.status === 0 ? `https://www.twitch.tv/${c.link}` : c.link || '')
   }
 
   function cancelEdit() {
     setEditingId(null)
   }
 
+  const canSave = editResolved.phase === 'ok' && editTitle.trim().length > 0
+
   async function handleSaveEdit(channelId) {
-    await postForm('/Profile/Updatechannels', { channelId, title: editTitle, name: editLink, status: editType })
+    if (!canSave) return
+    await postForm('/Profile/Updatechannels', { channelId, title: editTitle.trim(), name: editLink.trim(), status: editResolved.status })
     setEditingId(null)
     loadChannels()
     showToast('Channel Updated!')
@@ -103,6 +160,7 @@ export default function App({ username }) {
     const order = orderDrafts[channelId]
     if (order == null || order === '') return
     await postForm('/Profile/UpdateRankChannels', { channelId, order })
+    setOrderDrafts((d) => ({ ...d, [channelId]: '' }))
     loadChannels()
     showToast('Order Updated!')
   }
@@ -133,28 +191,60 @@ export default function App({ username }) {
     <div className="cm-root">
       <div className="cm-header-row">
         <h5>Channel Link</h5>
-        <button type="button" className="cm-share-btn" onClick={handleShare}>Share</button>
+        <button type="button" className="cm-share-btn" onClick={handleShare} title="Copy the link to your channel page">Share</button>
       </div>
 
-      <form className="cm-add-form" onSubmit={handleAdd}>
-        <select value={addType} onChange={(e) => setAddType(Number(e.target.value))}>
-          {TYPES.map((t) => (
-            <option key={t.value} value={t.value}>{t.label}</option>
-          ))}
-        </select>
+      <form className="cm-add" onSubmit={handleAdd}>
+        <label className="cm-add-label" htmlFor="cm-add-input">Add a channel</label>
+        <p className="cm-add-help">Paste a YouTube or Twitch link, or the embed code. We work out the rest.</p>
         <input
+          id="cm-add-input"
+          className={`cm-add-input${resolved.phase === 'bad' ? ' cm-add-input-bad' : ''}${resolved.phase === 'ok' ? ' cm-add-input-ok' : ''}`}
           type="text"
-          placeholder="only embedded link, like https://www.**.com/embed/xxxxxxx (or paste a normal YouTube/Twitch link)"
-          value={addLink}
-          onChange={(e) => setAddLink(e.target.value)}
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="Paste your link here"
+          value={addInput}
+          onChange={(e) => setAddInput(e.target.value)}
         />
-        <input
-          type="text"
-          placeholder="Title"
-          value={addTitle}
-          onChange={(e) => setAddTitle(e.target.value)}
-        />
-        <button type="submit" disabled={adding}>Add</button>
+        <Status r={resolved} />
+        {resolved.phase === 'idle' && (
+          <ul className="cm-examples">
+            <li>youtube.com/watch?v=…</li>
+            <li>youtu.be/…</li>
+            <li>twitch.tv/name</li>
+            <li>&lt;iframe …&gt; embed code</li>
+          </ul>
+        )}
+
+        {resolved.phase === 'ok' && (
+          <div className="cm-preview-row">
+            <div className="cm-preview">
+              <iframe
+                key={resolved.link}
+                src={previewSrc(resolved)}
+                title="Preview"
+                allow="encrypted-media; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+            <div className="cm-preview-side">
+              <label className="cm-add-label" htmlFor="cm-add-title">Title</label>
+              <input
+                id="cm-add-title"
+                className="cm-add-title"
+                type="text"
+                placeholder="Name shown for this channel"
+                value={addTitle}
+                onChange={(e) => {
+                  setAddTitle(e.target.value)
+                  setTitleTouched(true)
+                }}
+              />
+              <button type="submit" className="cm-add-btn" disabled={!canAdd}>Add channel</button>
+            </div>
+          </div>
+        )}
       </form>
 
       {loading ? (
@@ -164,41 +254,51 @@ export default function App({ username }) {
           <table className="cm-table">
             <thead>
               <tr>
-                <th>Action</th>
-                <th>Link</th>
-                <th>Name</th>
-                <th>Primary</th>
-                <th>Private</th>
+                <th>Channel</th>
+                <th title="Where it plays in the list - type a number to move it">Order</th>
+                <th title="Your main channel, shown first">Primary</th>
+                <th title="Tick to hide this channel from everyone else">Private</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {channels.map((c) => (
                 <tr key={c.id}>
                   {editingId === c.id ? (
-                    <>
-                      <td colSpan={5}>
-                        <div className="cm-edit-row">
-                          <select value={editType} onChange={(e) => setEditType(Number(e.target.value))}>
-                            {TYPES.map((t) => (
-                              <option key={t.value} value={t.value}>{t.label}</option>
-                            ))}
-                          </select>
-                          <input type="text" value={editLink} onChange={(e) => setEditLink(e.target.value)} />
-                          <input type="text" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} />
-                          <button type="button" onClick={() => handleSaveEdit(c.id)}>Save</button>
-                          <button type="button" onClick={cancelEdit}>Cancel</button>
-                        </div>
-                      </td>
-                    </>
+                    <td colSpan={5}>
+                      <div className="cm-edit-row">
+                        <input
+                          type="text"
+                          className="cm-edit-link"
+                          value={editLink}
+                          onChange={(e) => setEditLink(e.target.value)}
+                          placeholder="YouTube or Twitch link, or embed code"
+                        />
+                        <input
+                          type="text"
+                          className="cm-edit-title"
+                          value={editTitle}
+                          onChange={(e) => setEditTitle(e.target.value)}
+                          placeholder="Title"
+                        />
+                        <button type="button" className="cm-btn-save" disabled={!canSave} onClick={() => handleSaveEdit(c.id)}>Save</button>
+                        <button type="button" className="cm-btn-cancel" onClick={cancelEdit}>Cancel</button>
+                      </div>
+                      <Status r={editResolved} />
+                    </td>
                   ) : (
                     <>
-                      <td className="cm-actions">
-                        <i className="fas fa-pen" title="Edit" onClick={() => startEdit(c)} />
-                        <i className="fas fa-trash" title="Remove" onClick={() => setRemoveConfirmId(c.id)} />
+                      <td className="cm-channel-cell">
+                        <span className={`cm-badge cm-badge-${c.status === 0 ? 'twitch' : 'youtube'}`}>{typeLabel(c.status)}</span>
+                        <span className="cm-channel-title">{c.title}</span>
+                        <span className="cm-channel-link" title={c.link}>{c.link}</span>
+                      </td>
+                      <td className="cm-center">
                         <input
                           type="number"
                           className="cm-order-input"
-                          title="Reset order"
+                          title="Move to this position"
+                          aria-label={`Order for ${c.title}`}
                           placeholder={c.rank}
                           value={orderDrafts[c.id] ?? ''}
                           onChange={(e) => setOrderDrafts((d) => ({ ...d, [c.id]: e.target.value }))}
@@ -206,13 +306,15 @@ export default function App({ username }) {
                           onKeyDown={(e) => { if (e.key === 'Enter') handleReorder(c.id) }}
                         />
                       </td>
-                      <td className="cm-link-cell" title={c.link}>{typeLabel(c.status)}: {c.link}</td>
-                      <td>{c.title}</td>
                       <td className="cm-center">
-                        <input type="checkbox" checked={c.primaryStatus === 1} onChange={() => togglePrimary(c.id)} />
+                        <input type="checkbox" aria-label={`Primary: ${c.title}`} checked={c.primaryStatus === 1} onChange={() => togglePrimary(c.id)} />
                       </td>
                       <td className="cm-center">
-                        <input type="checkbox" checked={c.privacyStatus === 1} onChange={() => togglePrivate(c.id)} />
+                        <input type="checkbox" aria-label={`Private: ${c.title}`} checked={c.privacyStatus === 1} onChange={() => togglePrivate(c.id)} />
+                      </td>
+                      <td className="cm-actions">
+                        <button type="button" className="cm-act cm-act-edit" onClick={() => startEdit(c)}><i className="fas fa-pen" /> Edit</button>
+                        <button type="button" className="cm-act cm-act-del" onClick={() => setRemoveConfirmId(c.id)}><i className="fas fa-trash" /> Delete</button>
                       </td>
                     </>
                   )}
@@ -220,7 +322,7 @@ export default function App({ username }) {
               ))}
               {channels.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="cm-empty">No channels yet - add one above.</td>
+                  <td colSpan={5} className="cm-empty">No channels yet - paste your first link above.</td>
                 </tr>
               )}
             </tbody>
