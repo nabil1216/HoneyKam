@@ -45,9 +45,9 @@ test('paste a YouTube share link: detected, previewed, titled, added - no other 
   // title is filled in for you when YouTube can be reached; either way we set our own so the test is repeatable
   await page.fill('#cm-add-title', title)
   await page.getByRole('button', { name: 'Add channel' }).click()
-  await expect(page.getByText('Added Channel!')).toBeVisible()
+  // the row is the real proof (the toast only shows for 1.8s, which a busy server can outlast)
   const r = row(page, title)
-  await expect(r).toBeVisible()
+  await expect(r).toBeVisible({ timeout: 15000 })
   await expect(r.locator('.cm-badge-youtube')).toHaveText('YouTube')
   await expect(r.locator('.cm-channel-link')).toHaveText(`https://www.youtube.com/embed/${ID}`)
   // the box is clear again, ready for the next one

@@ -44,8 +44,9 @@ const cases = [
   ['iframe without src', '<iframe width="1"></iframe>', { ok: false, message: /embed code/i }],
 ]
 
+// (own test player per file: this file and channel-page.spec.js run at the same time at each screen size)
 test.describe('server understands pasted channel links', () => {
-  test.beforeEach(async ({ page }, info) => { await ensureLoggedIn(page, info.project.name) })
+  test.beforeEach(async ({ page }, info) => { await ensureLoggedIn(page, `${info.project.name}-api`) })
 
   for (const [name, input, want] of cases) {
     test(name, async ({ page }) => {
@@ -92,7 +93,7 @@ test.describe('server understands pasted channel links', () => {
 })
 
 test.describe('moving channels up/down', () => {
-  test.beforeEach(async ({ page }, info) => { await ensureLoggedIn(page, info.project.name) })
+  test.beforeEach(async ({ page }, info) => { await ensureLoggedIn(page, `${info.project.name}-api`) })
 
   test('MoveChannel swaps neighbours and repairs duplicate numbers (delete then add leaves two with the same rank)', async ({ page }) => {
     const base = `e2e-move-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
