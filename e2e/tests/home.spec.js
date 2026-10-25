@@ -31,18 +31,22 @@ test('page has no horizontal overflow', async ({ page }) => {
   expect(over).toBeLessThanOrEqual(0)
 })
 
-test('video: prev/next arrows stay available after pop-out and return (touch)', async ({ page, isMobile }) => {
+test('video: prev/next arrows come back after pop-out and return, then hide like on every device (touch)', async ({ page, isMobile }) => {
   test.skip(!isMobile || (page.viewportSize()?.width ?? 0) > 575, 'phone swipe layout only')
-  // arrows fade to a faint hint when idle (same on every device) but must never be lost
   const arrow = () => page.$eval('.chan-overlay-next', (e) => ({ opacity: +getComputedStyle(e).opacity, pe: getComputedStyle(e).pointerEvents }))
   await page.evaluate(() => { const r = document.querySelector('.play-row'); r.scrollTo({ top: r.scrollHeight }) })
   await page.waitForSelector('.player-floating')
   await page.evaluate(() => document.querySelector('.play-row').scrollTo({ top: 0 }))
   await page.waitForSelector('.player-floating', { state: 'detached' })
+  // back at the live spot the arrows show again for a moment (and are usable)...
+  await page.waitForTimeout(300)
+  const shown = await arrow()
+  expect(shown.opacity).toBe(1)
+  expect(shown.pe).toBe('auto')
+  // ...then hide completely, same as the website; the edge strip is what wakes them
   await page.waitForTimeout(3500)
-  const a = await arrow()
-  expect(a.pe).toBe('auto')
-  expect(a.opacity).toBeGreaterThanOrEqual(0.3)
+  expect((await arrow()).opacity).toBe(0)
+  await expect(page.locator('.chan-hotspot-next')).toHaveCount(1)
 })
 
 test('screenshot @shots', async ({ page }, info) => {

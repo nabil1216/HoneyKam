@@ -203,14 +203,13 @@
    (showChanArrows/hideChanArrowsNow in App.jsx), not plain CSS :hover,
    since a couple-second idle timeout needs JS state.
    Client: "on the mobile version the Next/Previous buttons stay constant
-   and don't disappear like the version on the website... I would like to
-   have all one version, same for all devices". One behaviour everywhere
-   now, with no hover-vs-touch split: full brightness for a couple of
-   seconds on load / channel change / hover / tap, then a faint but still
-   tappable hint. They never fully vanish because the stream is a
-   cross-origin iframe that swallows every touch and mouse event, so the
-   page can't tell when a finger or cursor is over the video - a fully
-   hidden arrow on a phone could never be brought back. */
+   and don't disappear like the version on the website... all one version,
+   same for all devices" -> fully hidden when idle, on EVERY device, no
+   hover-vs-touch split. pointer-events:none while hidden so an invisible
+   button can't swallow clicks meant for the video underneath.
+   The stream is a cross-origin iframe that swallows every touch/mouse
+   event, so the page can't tell when a finger or cursor is over the video;
+   the .chan-hotspot strips below are what bring the arrows back. */
 .chan-overlay-btn {
   position: absolute;
   top: 50%;
@@ -224,14 +223,38 @@
   color: #fff;
   font-size: 11px;
   cursor: pointer;
-  opacity: 0.35;
+  opacity: 0;
+  pointer-events: none;
   transition: background 0.15s, opacity 0.2s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.chan-overlay-visible,
-.chan-overlay-btn:hover,
-.chan-overlay-btn:focus-visible {
+.chan-overlay-visible {
   opacity: 1;
+  pointer-events: auto;
+}
+
+/* Invisible wake-up strips over the video's left/right edge, only as tall
+   as the arrows' own spot (not the full height) so the rest of the video -
+   including YouTube's bottom controls and most edge double-tap-to-seek
+   area - stays untouched. Hover (mouse) or touch/tap on one shows the
+   arrows; they sit under the arrows (z-index 2 vs 3). */
+.chan-hotspot {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  /* never more than ~45% of the video's height, so on short (tablet) videos
+     it stays clear of the Pop-Up button in the top corner and the controls below */
+  height: min(96px, 44%);
+  z-index: 2;
+}
+
+.chan-hotspot-prev {
+  left: 0;
+}
+
+.chan-hotspot-next {
+  right: 0;
 }
 
 /* Client: arrows should glow and slide like Facebook's slider button.
@@ -239,12 +262,12 @@
    nudges toward its direction on hover. Glow: soft white ring + brighter
    fill. translateY(-50%) must be repeated in every transform here since
    it's what vertically centers the button. */
-.chan-overlay-prev:not(.chan-overlay-visible):not(:hover) {
-  transform: translate(-4px, -50%);
+.chan-overlay-prev:not(.chan-overlay-visible) {
+  transform: translate(-8px, -50%);
 }
 
-.chan-overlay-next:not(.chan-overlay-visible):not(:hover) {
-  transform: translate(4px, -50%);
+.chan-overlay-next:not(.chan-overlay-visible) {
+  transform: translate(8px, -50%);
 }
 
 .chan-overlay-btn.chan-overlay-visible:hover,

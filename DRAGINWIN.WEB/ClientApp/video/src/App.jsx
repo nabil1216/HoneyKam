@@ -134,9 +134,9 @@ export default function App() {
 
   useEffect(() => () => clearTimeout(chanHideTimer.current), [])
 
-  // Peek: full-brightness arrows for a moment when there is something to
-  // switch to (first load) and every time the channel changes, on every
-  // device, so they are always noticed before settling to the faint hint.
+  // Peek: show the arrows for a moment when there is something to switch to
+  // (first load) and every time the channel changes, on every device, so
+  // they are noticed before auto-hiding.
   useEffect(() => {
     if (slides.length > 1) showChanArrows()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -354,6 +354,8 @@ export default function App() {
                     a couple seconds of hover/rest (see showChanArrows). */}
                 {!floating && slides.length > 1 && (
                   <>
+                    <div className="chan-hotspot chan-hotspot-prev" onPointerEnter={showChanArrows} onPointerMove={showChanArrows} onPointerDown={showChanArrows} />
+                    <div className="chan-hotspot chan-hotspot-next" onPointerEnter={showChanArrows} onPointerMove={showChanArrows} onPointerDown={showChanArrows} />
                     <button className={`chan-overlay-btn chan-overlay-prev${chanArrowsVisible ? ' chan-overlay-visible' : ''}`} onClick={() => setIndex(safeIndex - 1)} onPointerEnter={showChanArrows} onPointerDown={showChanArrows} title="Previous channel">
                       <i className="fas fa-chevron-left" aria-hidden="true" />
                     </button>
