@@ -8,11 +8,17 @@
 // runs for every round and still advances the shared counter. This only
 // upgrades a round that the real algorithm decided was a loss into a win.
 //
-// ON/OFF:   appsettings.json -> "TempTestRule": { "WinEveryNthRound": 3 }
-//           0 (or removing the section) turns it off, nothing else to do.
-// REMOVE:   delete this file, the "TempTestRule" section of appsettings.json,
-//           and the block marked TEMP-TEST-RULE in HomeController.playinsert,
-//           plus e2e/tests/temp-test-rule.spec.js.
+// ON/OFF:   ON by default (every 3rd round) - the default lives in this file,
+//           NOT in appsettings.json, because the deploy script
+//           (.github/workflows/deploy.yml, robocopy /XF appsettings.json)
+//           never copies appsettings.json to the server (it holds the real
+//           DB password), so a setting added to the repo's copy never reaches
+//           the live site. To switch it OFF without a code change, put
+//             "TempTestRule": { "WinEveryNthRound": 0 }
+//           in the SERVER's own appsettings.json (or set the environment
+//           variable TempTestRule__WinEveryNthRound=0) and recycle the app pool.
+// REMOVE:   delete this file, the block marked TEMP-TEST-RULE in
+//           HomeController.playinsert, and e2e/tests/temp-test-rule.spec.js.
 //           (grep -r TEMP-TEST-RULE finds every piece.)
 // =====================================================================
 using System.Collections.Generic;
@@ -28,6 +34,9 @@ namespace DRAGINWIN.WEB
     {
         private const string RoundKey = "TempTestRuleRound";
 
+        // Every Nth round is a win. Overridable by config (0 = off), see above.
+        public const int DefaultInterval = 3;
+
         // Prize used for a forced win: the game's smallest real tier ($5), so
         // the awarded product is the pick whose price is closest to $5 - the
         // same "closest price" rule the real algorithm uses.
@@ -40,7 +49,7 @@ namespace DRAGINWIN.WEB
         public static bool IsForcedWinRound(HttpContext http)
         {
             var interval = http.RequestServices.GetRequiredService<IConfiguration>()
-                .GetValue<int>("TempTestRule:WinEveryNthRound");
+                .GetValue<int?>("TempTestRule:WinEveryNthRound") ?? DefaultInterval;
             if (interval <= 0) return false;
 
             var round = (http.Session.GetInt32(RoundKey) ?? 0) + 1;
