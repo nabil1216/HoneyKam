@@ -30,7 +30,8 @@ function embedUrl(s) {
   if (s.status === 0) {
     return `https://player.twitch.tv/?channel=${encodeURIComponent(s.link)}&parent=${window.location.hostname}&autoplay=1&muted=1`
   }
-  return `${s.link}?rel=0&autoplay=1&mute=1`
+  // links like .../embed/live_stream?channel=UC... or .../videoseries?list=... already have a "?"
+  return `${s.link}${s.link.includes('?') ? '&' : '?'}rel=0&autoplay=1&mute=1`
 }
 
 const FRAME_ALLOW = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'

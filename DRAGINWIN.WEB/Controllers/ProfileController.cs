@@ -62,7 +62,7 @@ namespace DRAGINWIN.WEB.Controllers
 
             var videos = _videoManager.GetAll()
                 .Where(x => x.Link != "Admin" && x.UserId == target.UserId && (isOwnProfile || x.PrivacyStatus == 0))
-                .OrderBy(x => x.Rank)
+                .OrderBy(x => x.Rank).ThenBy(x => x.Id)
                 .ToList();
 
             var ads = _advertisementManager.GetAll().ToList();
@@ -189,19 +189,52 @@ namespace DRAGINWIN.WEB.Controllers
         // to embed - this wasn't just a convenience ask, it was a real bug.
         // Twitch (status==0) expects a bare channel name, not a full URL,
         // for the same reason (?channel={link} in the player.twitch.tv src).
-        private static string NormalizeChannelLink(string link, int status)
+        // Client: "channel entry page is confusing... make the embedded things
+        // easier" - the actual parsing now lives in ChannelLinkParser, which also
+        // understands Shorts/live links, playlists, a channel's live page and a
+        // pasted <iframe> embed code, and works out YouTube vs Twitch by itself.
+        // Anything it can't read is stored as typed, like before, so old callers
+        // that send a link + status keep working.
+        private static (string Link, int Status) NormalizeChannelLink(string link, int status)
         {
-            if (string.IsNullOrWhiteSpace(link)) return link;
-            link = link.Trim();
+            if (string.IsNullOrWhiteSpace(link)) return (link, status);
+            var parsed = ChannelLinkParser.Parse(link);
+            return parsed.Ok ? (parsed.Link, parsed.Status) : (link.Trim(), status);
+        }
 
-            if (status == 0)
+        // Live check used by the add-channel box: what did we understand, does it
+        // embed, and what should the title be. YouTube's own oEmbed answers the
+        // title for a single video (server-side, 3s cap, only ever for an id that
+        // already passed the 11-character id check, so it can't be pointed elsewhere).
+        [HttpGet("ResolveChannel")]
+        [LoginRequired]
+        public async System.Threading.Tasks.Task<JsonResult> ResolveChannel(string input)
+        {
+            var r = ChannelLinkParser.Parse(input);
+            if (r.Ok && r.Kind == "youtube-video")
             {
-                var twitchMatch = System.Text.RegularExpressions.Regex.Match(link, @"twitch\.tv/([A-Za-z0-9_]+)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-                return twitchMatch.Success ? twitchMatch.Groups[1].Value : link;
+                r.SuggestedTitle = await FetchYouTubeTitle(r.VideoId);
             }
+            return Json(new { ok = r.Ok, status = r.Status, kind = r.Kind, link = r.Link, detected = r.Detected, message = r.Message, suggestedTitle = r.SuggestedTitle });
+        }
 
-            var ytMatch = System.Text.RegularExpressions.Regex.Match(link, @"(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/embed/)([a-zA-Z0-9_-]{6,})");
-            return ytMatch.Success ? $"https://www.youtube.com/embed/{ytMatch.Groups[1].Value}" : link;
+        private async System.Threading.Tasks.Task<string> FetchYouTubeTitle(string videoId)
+        {
+            try
+            {
+                var http = HttpContext.RequestServices.GetService(typeof(System.Net.Http.IHttpClientFactory)) as System.Net.Http.IHttpClientFactory;
+                if (http == null) return null;
+                using var cts = new System.Threading.CancellationTokenSource(System.TimeSpan.FromSeconds(3));
+                var url = "https://www.youtube.com/oembed?format=json&url=" + System.Uri.EscapeDataString("https://www.youtube.com/watch?v=" + videoId);
+                using var resp = await http.CreateClient("").GetAsync(url, cts.Token);
+                if (!resp.IsSuccessStatusCode) return null;
+                var json = JsonConvert.DeserializeObject<Newtonsoft.Json.Linq.JObject>(await resp.Content.ReadAsStringAsync());
+                return (string)json?["title"];
+            }
+            catch
+            {
+                return null; // offline / slow / blocked: the title is only a convenience
+            }
         }
 
         [HttpPost("Submitchannels")]
@@ -211,17 +244,18 @@ namespace DRAGINWIN.WEB.Controllers
             var sessionUser = HttpContext.Session.GetLoginUser();
             var rank = _videoManager.GetAll().Count(x => x.UserId == sessionUser.UserId);
 
+            var (storedLink, storedStatus) = NormalizeChannelLink(name, status);
             _videoManager.Add(new Videos
             {
-                Link = NormalizeChannelLink(name, status),
+                Link = storedLink,
                 UserId = sessionUser.UserId,
-                Status = status,
+                Status = storedStatus,
                 Title = title,
                 Rank = rank,
                 PrivacyStatus = 0
             });
 
-            return Json(_videoManager.GetAll().Where(x => x.UserId == sessionUser.UserId).OrderBy(x => x.Rank).ToList());
+            return Json(_videoManager.GetAll().Where(x => x.UserId == sessionUser.UserId).OrderBy(x => x.Rank).ThenBy(x => x.Id).ToList());
         }
 
         [HttpGet("GetAllChannels")]
@@ -229,7 +263,7 @@ namespace DRAGINWIN.WEB.Controllers
         public JsonResult GetAllChannels()
         {
             var sessionUser = HttpContext.Session.GetLoginUser();
-            return Json(_videoManager.GetAll().Where(x => x.UserId == sessionUser.UserId).OrderBy(x => x.Rank).ToList());
+            return Json(_videoManager.GetAll().Where(x => x.UserId == sessionUser.UserId).OrderBy(x => x.Rank).ThenBy(x => x.Id).ToList());
         }
 
         [HttpGet("GetAllChannelsProfile")]
@@ -330,9 +364,10 @@ namespace DRAGINWIN.WEB.Controllers
                 return Json(false);
             }
 
+            var (storedLink, storedStatus) = NormalizeChannelLink(name, status);
             video.Title = title;
-            video.Link = NormalizeChannelLink(name, status);
-            video.Status = status;
+            video.Link = storedLink;
+            video.Status = storedStatus;
             _videoManager.Update(video);
 
             return Json(true);
@@ -374,6 +409,42 @@ namespace DRAGINWIN.WEB.Controllers
 
             target.Rank = order;
             _videoManager.Update(target);
+
+            return Json(true);
+        }
+
+        // Client: "primary and serial number is confusing". The page now shows
+        // positions 1, 2, 3 with Up/Down buttons instead of a box to type a 0-based
+        // number into. Moving swaps with the neighbour in the list the person sees
+        // (Rank, then Id), and renumbers everything 0..n-1 while it is at it: Add
+        // gives a new channel Rank = how many they already have, so deleting and
+        // adding can leave two channels with the same Rank, which the old
+        // "type a number" shifting handled badly.
+        [HttpPost("MoveChannel")]
+        [LoginRequired]
+        public JsonResult MoveChannel(int channelId, string direction)
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            var list = _videoManager.GetAll()
+                .Where(x => x.UserId == sessionUser.UserId)
+                .OrderBy(x => x.Rank).ThenBy(x => x.Id)
+                .ToList();
+
+            var i = list.FindIndex(x => x.Id == channelId);
+            if (i < 0) return Json(false);
+
+            var j = direction == "up" ? i - 1 : direction == "down" ? i + 1 : -1;
+            if (j < 0 || j >= list.Count) return Json(false);
+
+            (list[i], list[j]) = (list[j], list[i]);
+            for (var k = 0; k < list.Count; k++)
+            {
+                if (list[k].Rank != k)
+                {
+                    list[k].Rank = k;
+                    _videoManager.Update(list[k]);
+                }
+            }
 
             return Json(true);
         }
