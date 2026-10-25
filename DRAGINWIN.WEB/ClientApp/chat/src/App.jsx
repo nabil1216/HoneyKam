@@ -31,6 +31,10 @@ export default function App() {
   const listRef = useRef(null)
   const connectionRef = useRef(null)
   const inputRef = useRef(null)
+  // Briefly true after a message is actually sent - drives the paper-plane
+  // "fly away and back" animation on the Send button.
+  const [flying, setFlying] = useState(false)
+  const flyTimer = useRef(null)
 
   const scrollToBottom = useCallback(() => {
     const el = listRef.current
@@ -130,6 +134,9 @@ export default function App() {
     if (!trimmed || !connectionRef.current) return
     connectionRef.current.invoke('SendMessage', trimmed).catch((err) => console.error(err))
     setText('')
+    setFlying(true)
+    clearTimeout(flyTimer.current)
+    flyTimer.current = setTimeout(() => setFlying(false), 650)
   }
 
   function handleKeyDown(e) {
@@ -199,6 +206,8 @@ export default function App() {
           className="emoji-btn"
           onClick={() => setShowEmoji((s) => !s)}
           title="Insert emoji"
+          aria-label="Insert emoji"
+          aria-expanded={showEmoji}
         >
           <i className="fas fa-smile" aria-hidden="true" />
         </button>
@@ -215,7 +224,13 @@ export default function App() {
           />
           <span className="chat-char-count">{text.length}/{MAX_MESSAGE_LENGTH}</span>
         </div>
-        <button className="send-btn" type="button" onClick={sendMessage} title="Send">
+        <button
+          className={`send-btn${text.trim() ? ' send-btn-ready' : ''}${flying ? ' send-btn-fly' : ''}`}
+          type="button"
+          onClick={sendMessage}
+          title="Send"
+          aria-label="Send"
+        >
           <i className="fas fa-paper-plane" aria-hidden="true" />
         </button>
         {showEmoji && (
