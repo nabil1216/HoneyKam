@@ -33,13 +33,16 @@ test('page has no horizontal overflow', async ({ page }) => {
 
 test('video: prev/next arrows stay available after pop-out and return (touch)', async ({ page, isMobile }) => {
   test.skip(!isMobile || (page.viewportSize()?.width ?? 0) > 575, 'phone swipe layout only')
-  const arrow = () => page.$eval('.chan-overlay-next', (e) => getComputedStyle(e).opacity)
+  // arrows fade to a faint hint when idle (same on every device) but must never be lost
+  const arrow = () => page.$eval('.chan-overlay-next', (e) => ({ opacity: +getComputedStyle(e).opacity, pe: getComputedStyle(e).pointerEvents }))
   await page.evaluate(() => { const r = document.querySelector('.play-row'); r.scrollTo({ top: r.scrollHeight }) })
   await page.waitForSelector('.player-floating')
   await page.evaluate(() => document.querySelector('.play-row').scrollTo({ top: 0 }))
   await page.waitForSelector('.player-floating', { state: 'detached' })
   await page.waitForTimeout(3500)
-  expect(await arrow()).toBe('1')
+  const a = await arrow()
+  expect(a.pe).toBe('auto')
+  expect(a.opacity).toBeGreaterThanOrEqual(0.3)
 })
 
 test('screenshot @shots', async ({ page }, info) => {
