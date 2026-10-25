@@ -953,3 +953,59 @@ a.pb-title {
   background: #ccc;
   color: #1C1421;
 }
+
+/* ---- Touch drag (press and hold a card, slide it onto the bottom row) ----
+   Client: on mobile the manual drag with a thumb did not work (tap only);
+   wanted both options, same as on the website. */
+.pb-card-front-face {
+  /* no long-press image/text menu on phones - it would eat the hold gesture */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.pb-card-lifted {
+  opacity: 0.35;
+  border-color: #FFC000;
+}
+
+/* The card following the finger. position:fixed in <body> (see createPortal)
+   so no transformed ancestor in the board can offset it. */
+.pb-touch-ghost {
+  position: fixed;
+  z-index: 3000;
+  width: 96px;
+  height: 96px;
+  margin: -62px 0 0 -48px; /* sits just above the fingertip so the thumb doesn't hide it */
+  background: #fff;
+  border: 3px solid #FFC000;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  transform: scale(1.05) rotate(-3deg);
+  animation: pb-ghost-in 0.15s ease-out;
+}
+
+.pb-touch-ghost img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 9px;
+}
+
+@keyframes pb-ghost-in {
+  from { transform: scale(0.7) rotate(0deg); opacity: 0; }
+  to { transform: scale(1.05) rotate(-3deg); opacity: 1; }
+}
+
+/* Bottom-row slot the finger is over - where the card will land */
+.pb-tray-slot-over {
+  border-color: #FFC000;
+  background: #fff8e0;
+  box-shadow: 0 0 0 3px rgba(255, 192, 0, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-touch-ghost { animation: none; }
+}
