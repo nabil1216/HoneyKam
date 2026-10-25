@@ -121,7 +121,16 @@ export default function App() {
       .catch(() => {})
   }, [])
 
-  useEffect(() => () => pipRef.current?.close(), [])
+  useEffect(() => {
+    const closePopup = () => pipRef.current?.close()
+    // Document PiP closes with its opener by itself, a plain popup does not -
+    // it would otherwise stay open playing a stream nobody controls.
+    window.addEventListener('pagehide', closePopup)
+    return () => {
+      window.removeEventListener('pagehide', closePopup)
+      closePopup()
+    }
+  }, [])
 
   useEffect(() => () => clearTimeout(chanHideTimer.current), [])
 
@@ -141,28 +150,61 @@ export default function App() {
   const safeIndex = ((index % slides.length) + slides.length) % slides.length
   const slide = slides[safeIndex]
 
+  // Shared by the real Picture-in-Picture window and the plain popup
+  // window: render the player into it, and flip back to the inline player
+  // when it is closed (X on the window, or "Return" on the page).
+  function adoptWindow(w) {
+    w.document.title = 'DragInWin Video - DragInWin.com'
+    w.document.body.style.cssText = 'margin:0;background:#000;overflow:hidden'
+    const onGone = () => {
+      if (pipRef.current !== w) return
+      pipRef.current = null
+      setPipWindow(null)
+      setMode('inline')
+    }
+    w.addEventListener('pagehide', onGone)
+    // A popup does not always fire pagehide when the user closes it; poll as a backstop.
+    const poll = setInterval(() => {
+      if (w.closed) {
+        clearInterval(poll)
+        onGone()
+      }
+    }, 500)
+    pipRef.current = w
+    setPipWindow(w)
+    setMode('pip')
+  }
+
+  // Desktop browsers without Document Picture-in-Picture (Firefox, Safari,
+  // or any page served over plain http such as the IP address - the API is
+  // https/localhost only). A separate small window is the closest a web page
+  // can get: it stays up while the user works in other tabs and can be
+  // moved beside other apps (it is not always-on-top - only real PiP is).
+  // Not on phones/tablets: there a popup would open as a whole new tab.
+  function openPopupWindow() {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return false
+    const w = window.open('', 'diw-video-popup', 'popup=yes,width=480,height=300')
+    if (!w) return false // blocked - use the in-page window instead
+    adoptWindow(w)
+    return true
+  }
+
   async function popOut() {
     autoPopped.current = false
     // Document Picture-in-Picture (Chrome/Edge) is the only web API that
-    // floats above other applications; elsewhere fall back to the in-page
-    // window. The stream can't be carried into a different window without
-    // a reload, but a live stream just resumes at the live edge.
+    // floats above other applications. The stream can't be carried into a
+    // different window without a reload, but a live stream just resumes at
+    // the live edge.
     if ('documentPictureInPicture' in window) {
       try {
         const w = await window.documentPictureInPicture.requestWindow({ width: 480, height: 300 })
-        w.document.body.style.cssText = 'margin:0;background:#000;overflow:hidden'
-        w.addEventListener('pagehide', () => {
-          pipRef.current = null
-          setPipWindow(null)
-          setMode('inline')
-        })
-        pipRef.current = w
-        setPipWindow(w)
-        setMode('pip')
+        adoptWindow(w)
         return
       } catch {
-        // denied or unsupported - use the in-page window instead
+        // denied or unsupported - fall through to the popup / in-page window
       }
+    } else if (openPopupWindow()) {
+      return
     }
     setBox(initialFloatBox())
     setMode('float')
