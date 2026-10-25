@@ -326,3 +326,22 @@ test('three dots: click still opens the detail box', async ({ page }) => {
   await zone.click({ force: true })
   await expect(page.locator('.pb-modal')).toBeVisible()
 })
+
+// Client feedback: remove the full-page "DragInWin" loading overlay on first load
+test('no full-page DragInWin loading overlay covers the page while it loads', async ({ page }) => {
+  // check as early as possible (DOM parsed, scripts at the bottom not yet finished) and again once loaded
+  const covering = () => page.evaluate(() => {
+    const vw = innerWidth, vh = innerHeight
+    return [...document.querySelectorAll('body *')].filter((e) => {
+      const cs = getComputedStyle(e)
+      if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return false
+      const r = e.getBoundingClientRect()
+      return r.width >= vw * 0.9 && r.height >= vh * 0.9
+    }).map((e) => e.id || e.className)
+  })
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  expect(await page.locator('#preloader').count()).toBe(0)
+  expect(await covering()).toEqual([])
+  await page.waitForLoadState('networkidle')
+  expect(await covering()).toEqual([])
+})

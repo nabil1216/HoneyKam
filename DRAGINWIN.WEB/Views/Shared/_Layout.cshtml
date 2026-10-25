@@ -310,15 +310,11 @@
     }
 </style>
 <body class="@ViewData["BodyClass"]">
-        <!-- preloader -->
-        <div id="preloader" class="preloader">
-            <div class="loading-center">
-                <div class="loading-center-absolute">
-                    <img src="@Url.Content("~/img/logo/logo-text.png")" asp-append-version="true" alt="">
-                </div>
-            </div>
-        </div>
-        <!-- preloader-end -->
+        @* Client: "remove the DragInWin overlay when first load page... to
+           lighten the load" - the full-page logo preloader that used to sit
+           here (a fixed dark overlay faded out by js/main.js) is gone; the
+           cards already show the D.I.W. logo themselves. #modal-preloader
+           (login spinner, further down) is a separate element and stays. *@
 
     <!-- header-area -->
         @* Nico: divider was too solid/dark/bold (#282828 shadow) - thinner,
