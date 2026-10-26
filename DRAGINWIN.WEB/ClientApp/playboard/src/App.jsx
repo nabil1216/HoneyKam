@@ -508,32 +508,42 @@ export default function App() {
 
       {detailCard && (
         <div className="pb-modal-backdrop" onClick={() => setDetailCard(null)}>
-          <div className="pb-modal" onClick={(e) => e.stopPropagation()}>
+          <div className="pb-modal" role="dialog" aria-modal="true" aria-label={detailCard.title} onClick={(e) => e.stopPropagation()}>
             <div className="pb-modal-header">
               <h5>{detailCard.title}</h5>
-              <button className="pb-modal-close" onClick={() => setDetailCard(null)}>×</button>
+              <button className="pb-modal-close" onClick={() => setDetailCard(null)} aria-label="Close" title="Close">×</button>
             </div>
-            <div className="pb-modal-body">
+            {/* Client: "product details UI needs to be beautified, YouTube video and image look
+                not good" - the product photo and the video are now two matching cards of the
+                same height (video at its true 16:9), and a product with no video gets the
+                photo at full width instead of a half-empty box. */}
+            <div className={`pb-modal-body${detailCard.videoEmbedUrl || detailCard.videoLink ? '' : ' pb-modal-body-novideo'}`}>
               <div className="pb-modal-media">
-                <img src={detailCard.imageUrl} alt={detailCard.title} />
+                <div className="pb-modal-photo">
+                  <img src={detailCard.imageUrl} alt={detailCard.title} />
+                </div>
                 {detailCard.productLink && (
                   <a href={detailCard.productLink} target="_blank" rel="noreferrer" className="pb-product-link">
-                    {domainRoot(detailCard.productLink)}
+                    {domainRoot(detailCard.productLink)} <i className="fas fa-external-link-alt" aria-hidden="true" />
                   </a>
                 )}
               </div>
-              <div className="pb-modal-video">
-                {detailCard.videoEmbedUrl ? (
-                  <iframe
-                    src={detailCard.videoEmbedUrl}
-                    title="Product video"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                ) : detailCard.videoLink ? (
-                  <a href={detailCard.videoLink} target="_blank" rel="noreferrer">Watch Video</a>
-                ) : null}
-              </div>
+              {(detailCard.videoEmbedUrl || detailCard.videoLink) && (
+                <div className="pb-modal-video">
+                  {detailCard.videoEmbedUrl ? (
+                    <iframe
+                      src={detailCard.videoEmbedUrl}
+                      title="Product video"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  ) : (
+                    <a href={detailCard.videoLink} target="_blank" rel="noreferrer" className="pb-video-link">
+                      <i className="fas fa-play-circle" aria-hidden="true" /> Watch Video
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
             <p className="pb-modal-info">
               {detailCard.productInfo}
@@ -541,14 +551,14 @@ export default function App() {
                 <>
                   {' '}
                   <a href={`/Blog/ProductTitle/${detailCard.id}`} target="_blank" rel="noreferrer" className="pb-full-specs-link">
-                    Full Specs
+                    Full Specs <i className="fas fa-arrow-right" aria-hidden="true" />
                   </a>
                 </>
               )}
             </p>
             <div className="pb-modal-actions">
-              <button className="pb-btn-danger" onClick={() => setDetailCard(null)}>Close</button>
-              <button className="pb-btn-success" onClick={handleFeelingLucky}>Select</button>
+              <button className="pb-btn-danger" onClick={() => setDetailCard(null)}><i className="fas fa-times" aria-hidden="true" /> Close</button>
+              <button className="pb-btn-success" onClick={handleFeelingLucky}><i className="fas fa-check" aria-hidden="true" /> Select</button>
             </div>
           </div>
         </div>

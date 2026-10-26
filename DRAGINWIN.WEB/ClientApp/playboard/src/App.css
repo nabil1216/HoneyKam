@@ -772,186 +772,432 @@ a.pb-title {
   .pb-result-prize:hover { transform: none; }
 }
 
+/* ---- Product details pop-up ---------------------------------------------
+   Client: "product details UI needs to be beautified, the YouTube video and the
+   image look not good". Before: a heavy yellow gradient band with a small photo
+   card and a video of a different size side by side, a fixed 220px height, plain
+   link and flat buttons. Now: a clean white sheet; the product photo and the video
+   are two matching rounded cards of the same height (the video at its true 16:9
+   decides the height, the photo card stretches to match); the site link is a chip,
+   "Full Specs" a pill, Close / Select clear buttons. No video: the photo gets the
+   full width. Phones: the two cards stack. */
+.pb-modal-backdrop {
+  /* lets the layout below react to how wide the GAME BOARD is (the pop-up lives
+     inside it), not just the phone/desktop screen width: on a mid-size laptop the
+     board is narrow, so the cards stack there too (size container: the stacked
+     video below also shrinks to the HEIGHT the pop-up really has) */
+  container: pbmodal / size;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: pb-modal-fade 0.2s ease-out;
+}
+
 .pb-modal {
   background: #fff;
-  border-radius: 25px;
+  border-radius: 24px;
   width: 100%;
-  max-width: 720px;
-  max-height: 90vh;
+  max-width: 880px;
+  max-height: 94%;
   overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  animation: pb-modal-pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+@keyframes pb-modal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes pb-modal-pop {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
 }
 
 .pb-modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 16px 0;
+  gap: 12px;
+  padding: 18px 22px 12px 26px;
+  border-bottom: 3px solid #FFC000;
+  margin-bottom: 18px;
+  /* stays put while the sheet scrolls (it can be taller than the board on some screens) */
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff;
 }
 
 .pb-modal-header h5 {
   margin: 0;
-  font-size: 20px;
+  font-size: clamp(18px, 2.6vw, 26px);
+  line-height: 1.2;
   color: #1C1421;
 }
 
 .pb-modal-close {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
   border: none;
-  background: none;
-  font-size: 22px;
+  border-radius: 50%;
+  background: #f3f3f6;
+  color: #1C1421;
+  font-size: 24px;
   line-height: 1;
   cursor: pointer;
+  transition: background 0.15s, transform 0.2s;
+}
+
+.pb-modal-close:hover,
+.pb-modal-close:focus-visible {
+  background: #FFC000;
+  transform: rotate(90deg);
 }
 
 .pb-modal-body {
-  display: flex;
-  gap: 8px;
-  padding: 8px 12px;
-  background: linear-gradient(180deg, #FFD863 0%, #FFBF00 100%);
-  margin: 8px 12px;
-  border-radius: 10px;
-  /* A definite height (not just min-height) is required for the image's
-     max-height:100% below to actually do anything - without it, a
-     portrait photo has no cap and can blow this box out to any height. */
-  height: 220px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 18px;
+  align-items: stretch;
+  padding: 0 26px;
 }
 
-.pb-modal-media,
-.pb-modal-video {
+.pb-modal-body-novideo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* product card */
+.pb-modal-media {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  gap: 10px;
+  min-height: 0;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid #f0e3b4;
+  background: radial-gradient(circle at 50% 35%, #ffffff 0%, #fff8e1 100%);
 }
 
-.pb-modal-media {
-  flex: 1;
+.pb-modal-body-novideo .pb-modal-media {
+  min-height: 300px;
 }
 
-/* Video needs more width than a portrait product photo does to show a
-   16:9 frame at the same height without heavy side-cropping. */
-.pb-modal-video {
-  flex: 1.4;
+.pb-modal-photo {
+  /* the photo is drawn into whatever room the card has (it is positioned out of
+     the layout), so the VIDEO's 16:9 frame - not the photo's own height - decides
+     how tall this row is and both cards always match */
+  position: relative;
+  flex: 1 1 0;
+  min-height: 130px;
+  width: 100%;
 }
 
-.pb-modal-media img {
-  max-width: 100%;
-  /* Leave room below for .pb-product-link - without this reserved space
-     the image (object-fit:contain, max-height:100%) fills the entire
-     220px box and the website link renders with zero height, invisible. */
-  max-height: calc(100% - 18px);
+.pb-modal-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  border-radius: 10px;
+  /* the product shots have a white background baked in; multiply lets the cream card
+     show through it instead of a white box floating on the card */
+  mix-blend-mode: multiply;
+  transition: transform 0.3s ease;
+}
+
+.pb-modal-media:hover .pb-modal-photo img {
+  transform: scale(1.04);
 }
 
 .pb-product-link {
   flex: 0 0 auto;
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 14px;
+  border-radius: 50px;
+  background: #fff;
+  border: 1px solid #e2d6a8;
+  font-size: 12px;
   font-weight: 600;
-  color: #007bff;
-  text-align: center;
+  color: #1a73e8;
+  text-decoration: none;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 100%;
-  margin-top: 4px;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 
-/* Client: "the video doesn't respond to smaller viewing sizes so some of
-   it is cut off... see if resizing the video to fit in the info Ad box for
-   full viewing". The old "cover" trick (size by height, let the width
-   overflow and crop the sides) threw away up to half the picture once the
-   box got narrower than 16:9 - ~19px a side at 1100px wide, ~92px a side
-   on a phone. Now it is "contain": the biggest 16:9 frame that fits the
-   box, centred, nothing cropped. .pb-modal-video is its own size container
-   so the iframe can be sized from the box's real width AND height. */
+.pb-product-link i {
+  font-size: 10px;
+}
+
+.pb-product-link:hover {
+  background: #1a73e8;
+  border-color: #1a73e8;
+  color: #fff;
+  text-decoration: none;
+}
+
+/* video card: the true 16:9 frame decides the row height */
 .pb-modal-video {
   position: relative;
-  container-type: size;
+  width: 100%;
+  align-self: center;
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
 }
 
 .pb-modal-video iframe {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  /* fallback without container units: full width, 16:9 height, never taller than the box */
+  inset: 0;
   width: 100%;
-  height: auto;
-  max-height: 100%;
-  aspect-ratio: 16 / 9;
-  /* fits the box in both directions */
-  width: min(100cqw, calc(100cqh * 16 / 9));
-  border: none;
-  border-radius: 10px;
-  background: black;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #000;
 }
 
-/* Narrow screens: photo and video side by side leave the video only ~160px
-   wide. Stack them instead - small photo on top, video full width below it
-   at its true 16:9 - and let the box grow to fit (the modal itself already
-   scrolls if the screen is short). */
-@media (max-width: 575px) {
-  .pb-modal-body {
-    flex-direction: column;
-    height: auto;
-    gap: 10px;
-  }
-
-  .pb-modal-media {
-    flex: none;
-    height: 130px;
-  }
-
-  .pb-modal-video {
-    flex: none;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 16 / 9;
-  }
+.pb-video-link {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  background: linear-gradient(135deg, #2a1f33, #1C1421);
 }
 
-.pb-full-specs-link {
-  color: #007bff;
-  text-decoration: underline;
-  font-weight: 600;
-  white-space: nowrap;
+.pb-video-link i {
+  font-size: 34px;
+  color: #FFC000;
+}
+
+.pb-video-link:hover {
+  color: #FFC000;
+  text-decoration: none;
 }
 
 .pb-modal-info {
+  margin: 0;
+  padding: 18px 26px 4px;
   font-size: 15px;
-  color: #323232;
-  padding: 0 15px;
-  max-height: 40vh;
+  line-height: 1.65;
+  color: #3b3b45;
+  max-height: 28vh;
   overflow-y: auto;
   word-break: break-word;
 }
 
+.pb-full-specs-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 2px;
+  padding: 2px 12px;
+  border-radius: 50px;
+  background: #FFF3C4;
+  color: #1C1421;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.pb-full-specs-link i {
+  font-size: 10px;
+  transition: transform 0.15s;
+}
+
+.pb-full-specs-link:hover {
+  background: #FFC000;
+  color: #1C1421;
+  text-decoration: none;
+}
+
+.pb-full-specs-link:hover i {
+  transform: translateX(3px);
+}
+
 .pb-modal-actions {
-  text-align: center;
-  margin: 5px 0 16px;
   display: flex;
-  gap: 8px;
+  gap: 12px;
   justify-content: center;
+  padding: 14px 26px 20px;
+  margin-top: 8px;
+  /* Close / Select are always visible, even when the sheet has to scroll */
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: #fff;
+  border-top: 1px solid #eee;
 }
 
 .pb-btn-success,
 .pb-btn-danger {
-  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid transparent;
   border-radius: 50px;
-  padding: 6px 18px;
+  padding: 9px 28px;
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
-  font-weight: 600;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s, color 0.15s;
+}
+
+.pb-btn-success:hover,
+.pb-btn-danger:hover,
+.pb-btn-success:focus-visible,
+.pb-btn-danger:focus-visible {
+  transform: translateY(-2px);
+}
+
+.pb-btn-success:active,
+.pb-btn-danger:active {
+  transform: scale(0.96);
 }
 
 /* Client's spec: Close (gray) / Select (yellow) - not green/red. */
 .pb-btn-success {
   background: #FFC000;
   color: #1C1421;
+  box-shadow: 0 4px 14px rgba(255, 192, 0, 0.45);
+}
+
+.pb-btn-success:hover {
+  box-shadow: 0 8px 20px rgba(255, 192, 0, 0.6);
 }
 
 .pb-btn-danger {
-  background: #ccc;
+  background: #fff;
+  border-color: #d9d9e0;
   color: #1C1421;
+}
+
+.pb-btn-danger:hover {
+  background: #f3f3f6;
+  border-color: #bdbdc8;
+}
+
+/* narrow: photo above video, both full width - on phones, and whenever the board
+   (and so the pop-up) is narrow, e.g. a mid-size laptop */
+@media (max-width: 575px) {
+  .pb-modal {
+    border-radius: 20px;
+  }
+
+  .pb-modal-header {
+    padding: 14px 16px 10px 18px;
+    margin-bottom: 14px;
+  }
+
+  .pb-modal-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 0 18px;
+  }
+
+  .pb-modal-media {
+    padding: 10px;
+  }
+
+  .pb-modal-photo {
+    min-height: 0;
+    height: 130px;
+    flex: none;
+  }
+
+  .pb-modal-info {
+    padding: 14px 18px 2px;
+    font-size: 14px;
+  }
+
+  .pb-modal-actions {
+    padding: 14px 18px 18px;
+  }
+
+  .pb-btn-success,
+  .pb-btn-danger {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 10px 12px;
+  }
+}
+
+@container pbmodal (max-width: 699px) {
+  .pb-modal {
+    border-radius: 20px;
+  }
+
+  .pb-modal-header {
+    padding: 14px 16px 10px 18px;
+    margin-bottom: 14px;
+  }
+
+  .pb-modal-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 0 18px;
+  }
+
+  .pb-modal-media {
+    padding: 10px;
+  }
+
+  .pb-modal-photo {
+    min-height: 0;
+    height: 130px;
+    flex: none;
+  }
+
+  .pb-modal-info {
+    padding: 14px 18px 2px;
+    font-size: 14px;
+  }
+
+  .pb-modal-actions {
+    padding: 14px 18px 18px;
+  }
+
+  .pb-btn-success,
+  .pb-btn-danger {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 10px 12px;
+  }}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb-modal,
+  .pb-modal-backdrop { animation: none; }
+  .pb-modal-close,
+  .pb-modal-photo img,
+  .pb-btn-success,
+  .pb-btn-danger { transition: none; }
+  .pb-modal-media:hover .pb-modal-photo img { transform: none; }
+}
+
+/* stacked on a mid-size screen (not a phone): never taller than the room left under the
+   title, photo and buttons, so the whole sheet fits without scrolling when it can.
+   Phones keep the full-width video and just scroll (Close / Select stay pinned). */
+@media (min-width: 576px) {
+  @container pbmodal (max-width: 699px) {
+    .pb-modal-video {
+      width: min(100%, calc((100cqh * 0.94 - 480px) * 16 / 9));
+      min-width: min(100%, 240px);
+      justify-self: center;
+    }
+  }
 }
 
 /* ---- Touch drag (press and hold a card, slide it onto the bottom row) ----
