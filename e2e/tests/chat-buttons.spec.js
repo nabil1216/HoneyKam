@@ -68,9 +68,15 @@ test('send button: "ready" pulse only when there is text; plane flies when a mes
   await expect(send).not.toHaveClass(/send-btn-ready/)
   await input.fill('hello')
   await expect(send).toHaveClass(/send-btn-ready/)
+  // watch for the fly state from inside the page, so a slow machine can't miss the 0.65s window
+  await send.evaluate((btn) => {
+    window.__fly = null
+    new MutationObserver(() => {
+      if (btn.classList.contains('send-btn-fly') && !window.__fly) window.__fly = getComputedStyle(btn.querySelector('i')).animationName
+    }).observe(btn, { attributes: true, attributeFilter: ['class'] })
+  })
   await send.click()
-  await expect(send).toHaveClass(/send-btn-fly/)
-  expect(await send.locator('i').evaluate((e) => getComputedStyle(e).animationName)).toBe('send-plane-fly')
+  await expect.poll(() => page.evaluate(() => window.__fly), { timeout: 5000 }).toBe('send-plane-fly')
   await expect(input).toHaveValue('')
   await expect(send).not.toHaveClass(/send-btn-fly/, { timeout: 3000 })
   // nothing typed: clicking does not fire the animation

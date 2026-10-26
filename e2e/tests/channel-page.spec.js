@@ -80,6 +80,7 @@ test('Twitch: name, link or embed code all become a Twitch channel', async ({ pa
   await page.fill('#cm-add-title', title)
   await page.getByRole('button', { name: 'Add channel' }).click()
   const r = row(page, title)
+  await expect(r).toBeVisible({ timeout: 15000 }) // a busy server can take a while to answer the add
   await expect(r.locator('.cm-badge-twitch')).toHaveText('Twitch')
   await expect(r.locator('.cm-channel-link')).toHaveText('shroud')
 })
