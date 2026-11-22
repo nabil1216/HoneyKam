@@ -1,6 +1,7 @@
 @model DRAGINWIN.ENTITIES.Advertisement
 @{
     ViewData["Title"] = Model.Title;
+    ViewData["BodyClass"] = "compact-page"; // slim header/footer, like the home page: one screen, no wasted space
 
     // Everything the React page (ClientApp/product-detail) needs, handed over in the page
     // itself so it paints at once with no second request.
@@ -18,7 +19,7 @@
 }
 <link rel="stylesheet" href="~/product-detail/main.css" asp-append-version="true">
 
-<div class="container-fluid" style="padding: 3%">
+<div class="container-fluid" style="padding: 8px 3% 0">
     @* The text inside is the no-JavaScript / search-engine version; React replaces it when it starts. *@
     <div id="product-detail-root" data-product="@Newtonsoft.Json.JsonConvert.SerializeObject(product)">
         <div style="max-width: 1040px; margin: 0 auto; color: #1C1421">
