@@ -37,17 +37,42 @@ function Icon({ name }) {
   return <i className={`fas fa-${name}`} aria-hidden="true" />
 }
 
-// 0-4: length and variety. Only a hint for the person, the server rule is "6 or more".
+// What a password needs. The server enforces exactly the same rules (AccountController.JoinJson),
+// the checklist under the box just shows them live so nobody has to guess. Unicode-aware like the server.
+const RULES = [
+  { id: 'len', label: 'At least 6 characters', need: 'at least 6 characters', test: (p) => p.length >= 6 },
+  { id: 'letter', label: 'A letter', need: 'a letter', test: (p) => /\p{L}/u.test(p) },
+  { id: 'num', label: 'A number', need: 'a number', test: (p) => /\p{Nd}/u.test(p) },
+  { id: 'special', label: 'A special character (! @ # $ % ...)', need: 'a special character (like ! @ # $ %)', test: (p) => /[^\p{L}\p{Nd}\s]/u.test(p) },
+]
+
+function passwordMissing(pw) {
+  return RULES.filter((r) => !r.test(pw))
+}
+
+// 0-4: how many rules are met, a notch more for a long password. Just the colour of the bar.
 function strength(pw) {
   if (!pw) return 0
-  let s = 0
-  if (pw.length >= 6) s++
-  if (pw.length >= 10) s++
-  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s++
-  if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) s++
-  return Math.min(s, 4)
+  const met = RULES.filter((r) => r.test(pw)).length
+  if (met === 4) return pw.length >= 10 ? 4 : 3
+  return met >= 3 ? 2 : 1
 }
 const STRENGTH_LABEL = ['', 'Weak', 'OK', 'Good', 'Strong']
+
+function Rules({ pw, flag }) {
+  return (
+    <ul className="am-rules" aria-label="Password requirements">
+      {RULES.map((r) => {
+        const ok = r.test(pw)
+        return (
+          <li key={r.id} className={ok ? 'am-rule-ok' : flag ? 'am-rule-bad' : ''}>
+            <Icon name={ok ? 'check-circle' : 'circle'} /> {r.label}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
 
 function Field({ id, label, error, hint, children }) {
   return (
@@ -65,7 +90,7 @@ function Field({ id, label, error, hint, children }) {
   )
 }
 
-function PasswordInput({ id, value, onChange, autoComplete, placeholder, invalid, describedBy }) {
+function PasswordInput({ id, value, onChange, autoComplete, placeholder, invalid, describedBy, onFocus }) {
   const [show, setShow] = useState(false)
   return (
     <div className="am-pw">
@@ -74,6 +99,7 @@ function PasswordInput({ id, value, onChange, autoComplete, placeholder, invalid
         type={show ? 'text' : 'password'}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onFocus={onFocus}
         autoComplete={autoComplete}
         placeholder={placeholder}
         aria-invalid={invalid ? 'true' : undefined}
@@ -153,6 +179,7 @@ function Join({ onDone }) {
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(false)
   const [formError, setFormError] = useState('')
+  const [pwOpen, setPwOpen] = useState(false) // the checklist shows once the password box is used
   const set = (k) => (val) => {
     setV((o) => ({ ...o, [k]: val }))
     if (errors[k]) setErrors((o) => ({ ...o, [k]: undefined }))
@@ -167,7 +194,7 @@ function Join({ onDone }) {
     if (!u) e.userName = 'Choose a username.'
     else if (u.length < 3 || u.length > 30) e.userName = 'Use 3 to 30 characters.'
     if (!v.password) e.password = 'Choose a password.'
-    else if (v.password.length < 6) e.password = 'Use at least 6 characters.'
+    else if (passwordMissing(v.password).length) e.password = `Your password needs ${passwordMissing(v.password).map((r) => r.need).join(', ')}.`
     else if (v.password !== v.retypePassword) e.retypePassword = "The passwords don't match."
     return e
   }
@@ -199,27 +226,24 @@ function Join({ onDone }) {
 
   return (
     <form className="am-form" onSubmit={submit} noValidate>
-      <div className="am-grid">
+      <div className="am-stack">
         <Field id="am-j-email" label="Email" error={errors.email}>
           <input id="am-j-email" data-autofocus type="email" value={v.email} onChange={(e) => set('email')(e.target.value)} autoComplete="email" placeholder="you@example.com" aria-invalid={errors.email ? 'true' : undefined} />
         </Field>
         <Field id="am-j-user" label="Username" error={errors.userName}>
           <input id="am-j-user" type="text" value={v.userName} onChange={(e) => set('userName')(e.target.value)} autoComplete="username" placeholder="Pick a username" maxLength={30} aria-invalid={errors.userName ? 'true' : undefined} />
         </Field>
-        <Field
-          id="am-j-pw"
-          label="Password"
-          error={errors.password}
-          hint={
-            v.password ? (
+        <Field id="am-j-pw" label="Password" error={errors.password}>
+          <PasswordInput id="am-j-pw" value={v.password} onChange={set('password')} autoComplete="new-password" placeholder="Choose a strong password" invalid={!!errors.password} onFocus={() => setPwOpen(true)} />
+          {(pwOpen || v.password) && (
+            <div className="am-pw-help">
               <div className={`am-meter am-meter-${score}`} aria-live="polite">
                 <span className="am-meter-bar"><i style={{ width: `${score * 25}%` }} /></span>
                 <span className="am-meter-label">{STRENGTH_LABEL[score]}</span>
               </div>
-            ) : null
-          }
-        >
-          <PasswordInput id="am-j-pw" value={v.password} onChange={set('password')} autoComplete="new-password" placeholder="At least 6 characters" invalid={!!errors.password} />
+              <Rules pw={v.password} flag={!!errors.password} />
+            </div>
+          )}
         </Field>
         <Field
           id="am-j-pw2"

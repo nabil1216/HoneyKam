@@ -138,14 +138,12 @@
   margin: 0;
 }
 
-.am-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px 12px;
+.am-stack {
+  display: block; /* one field under the next, like the original Join design */
 }
 
 .am-field {
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   min-width: 0;
 }
 
@@ -160,7 +158,7 @@
 .am-field input {
   display: block;
   width: 100%;
-  height: 40px;
+  height: 38px;
   padding: 0 14px;
   border: 2px solid #e2e0e7;
   border-radius: 12px;
@@ -287,6 +285,45 @@
   font-size: 11px;
   font-weight: 700;
   color: var(--muted);
+}
+
+.am-pw-help {
+  margin: 2px 2px 0;
+  animation: am-in 0.2s ease-out;
+}
+
+/* the live "what the password needs" checklist */
+.am-rules {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 10px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.am-rules li {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: color 0.2s;
+}
+
+.am-rules li i {
+  margin-right: 3px;
+  font-size: 11px;
+}
+
+.am-rules .am-rule-ok {
+  color: var(--good);
+}
+
+.am-rules .am-rule-ok i {
+  animation: am-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.am-rules .am-rule-bad {
+  color: var(--bad);
 }
 
 .am-match {
@@ -417,10 +454,6 @@
 }
 
 @media (max-width: 520px) {
-  .am-grid {
-    grid-template-columns: 1fr;
-  }
-
   .am-pane {
     padding: 12px 16px 16px;
   }
@@ -430,9 +463,12 @@
   .am-tab-pill,
   .am-btn,
   .am-x,
+  .am-rules li,
   .am-meter-bar i { transition: none; }
   .am-pane:not([hidden]),
   .am-error,
   .am-shake,
+  .am-pw-help,
+  .am-rules .am-rule-ok i,
   .am-done-check { animation: none; }
 }

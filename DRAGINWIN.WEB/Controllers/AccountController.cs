@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Net;
@@ -77,10 +78,21 @@ namespace DRAGINWIN.WEB.Controllers
             else if (_userManager.IsUsernameTaken(userName))
                 errors["userName"] = "That username is already taken.";
 
+            // Client: the pop-up shows a live checklist of what the password needs; these are the same
+            // rules, enforced here too (a page can always be bypassed). Letters/digits are Unicode-aware,
+            // "special" is anything that is not a letter, digit or space.
             if (string.IsNullOrEmpty(password))
                 errors["password"] = "Choose a password.";
-            else if (password.Length < 6)
-                errors["password"] = "Use at least 6 characters.";
+            else
+            {
+                var missing = new List<string>();
+                if (password.Length < 6) missing.Add("at least 6 characters");
+                if (!password.Any(char.IsLetter)) missing.Add("a letter");
+                if (!password.Any(char.IsDigit)) missing.Add("a number");
+                if (!password.Any(c => !char.IsLetterOrDigit(c) && !char.IsWhiteSpace(c))) missing.Add("a special character (like ! @ # $ %)");
+                if (missing.Count > 0)
+                    errors["password"] = "Your password needs " + string.Join(", ", missing) + ".";
+            }
 
             if (!errors.ContainsKey("password") && password != retypePassword)
                 errors["retypePassword"] = "The passwords don't match.";
