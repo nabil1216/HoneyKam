@@ -282,6 +282,17 @@ export default function App() {
         setTimeout(() => {
           setShowingWinTeaser(false)
           openLoginModal()
+          // Client: "when anyone wins, if we close the prize popup the game board didn't
+          // refresh". For a guest, this login box IS the prize pop-up: closing it (x,
+          // Escape, or clicking outside) used to leave the board stuck on the finished
+          // round with all 5 picks still in the bottom row. Closing it now starts a
+          // fresh round, like Keep Playing. (Logging in reloads the page anyway.)
+          const $ = window.jQuery
+          if ($) {
+            $('#loginModal')
+              .off('hidden.bs.modal.pbwin')
+              .one('hidden.bs.modal.pbwin', () => playAgain())
+          }
         }, 2000)
         return
       }
@@ -321,6 +332,19 @@ export default function App() {
     return () => clearTimeout(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keepPlayingStep])
+
+  // Escape closes the prize pop-up (and the no-winner one) exactly like their buttons do:
+  // fresh round, board reloaded. (Hooks must stay above the early returns below.)
+  const prizeOpen = !!(result && result.status === 'Win' && result.awarded)
+  useEffect(() => {
+    if (!prizeOpen && keepPlayingStep === null) return undefined
+    const onKey = (e) => {
+      if (e.key === 'Escape') playAgain()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prizeOpen, keepPlayingStep])
 
   if (loading) {
     return <div className="pb-loading">Loading prizes…</div>
@@ -440,8 +464,18 @@ export default function App() {
       )}
 
       {result && result.status === 'Win' && result.awarded && (
-        <div className="pb-result-backdrop pb-result-win" role="dialog" aria-live="assertive" data-state="win">
+        <div
+          className="pb-result-backdrop pb-result-win"
+          role="dialog"
+          aria-live="assertive"
+          data-state="win"
+          onClick={(e) => { if (e.target === e.currentTarget) playAgain() }}
+        >
           <Confetti />
+          {/* Client: the prize pop-up could not be closed at all (only Keep Playing), and
+              closing it must refresh the board - the x, Escape and a click outside all do
+              what Keep Playing does. */}
+          <button type="button" className="pb-result-close" onClick={playAgain} title="Close" aria-label="Close">×</button>
           <div className="pb-result">
             <div className="pb-result-badge"><i className="fas fa-medal" /></div>
             <p className="pb-result-eyebrow">YOU WON</p>
