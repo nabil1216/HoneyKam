@@ -5,7 +5,9 @@ const { test, expect } = require('@playwright/test')
 const WIN = { status: 'Win', awarded: { id: 1, title: 'Samsung Galaxy Tab S9', imageUrl: '/img/logo/diw-card-back.jpg' } }
 
 async function play(page, { outcome, loggedIn }) {
+  const stats = { boardLoads: 0 } // how many times the board was (re)loaded from the server
   await page.route('**/Home/GetPlayBoard', async (route) => {
+    stats.boardLoads++
     try {
       const res = await route.fetch()
       const j = JSON.parse(await res.text())
@@ -27,6 +29,7 @@ async function play(page, { outcome, loggedIn }) {
     else await cards.nth(i).dblclick()
     await page.waitForTimeout(120)
   }
+  return stats
 }
 
 const rects = (page, sel) => page.evaluate((s) => {
@@ -118,4 +121,99 @@ test('win teaser for a guest says YOU WON and is a distinct (gold) screen', asyn
   await expect(box.getByText('YOU WON!')).toBeVisible()
   const color = await box.locator('.pb-result-title').evaluate((e) => getComputedStyle(e).color)
   expect(color).toBe('rgb(255, 192, 0)')
+})
+
+// Client: "when anyone wins, if we close the prize popup the game board didn't refresh"
+// Closing the prize pop-up (for a guest: the login box that follows "YOU WON!") must start a
+// fresh round: the board is loaded again, the bottom row is emptied, the cards are re-dealt.
+const freshRound = async (page, stats, loadsBefore) => {
+  await expect.poll(() => stats.boardLoads, { timeout: 8000 }).toBeGreaterThan(loadsBefore)
+  await expect(page.locator('.pb-tray-empty')).toHaveCount(5, { timeout: 8000 })
+  await expect(page.locator('.pb-card-flip')).toHaveCount(25, { timeout: 8000 })
+  await expect(page.locator('[data-state]')).toHaveCount(0)
+}
+
+async function guestWinLoginBox(page) {
+  const stats = await play(page, { outcome: { status: 'RequiresLogin' }, loggedIn: false })
+  await expect(page.locator('[data-state=teaser]')).toBeVisible()
+  await expect(page.locator('#loginModal')).toBeVisible({ timeout: 8000 }) // opens by itself after the teaser
+  expect(await page.$$eval('.pb-tray-slot', (s) => s.filter((e) => e.querySelector('img')).length), 'board is still on the finished round').toBe(5)
+  return stats
+}
+
+test('guest wins: closing the login box (x) starts a fresh round', async ({ page }) => {
+  const stats = await guestWinLoginBox(page)
+  const before = stats.boardLoads
+  await page.locator('#loginModal .close').first().click()
+  await freshRound(page, stats, before)
+})
+
+test('guest wins: closing the login box with Escape starts a fresh round', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'no keyboard on touch devices')
+  const stats = await guestWinLoginBox(page)
+  const before = stats.boardLoads
+  await page.keyboard.press('Escape')
+  await freshRound(page, stats, before)
+})
+
+test('guest wins: clicking outside the login box starts a fresh round', async ({ page }) => {
+  const stats = await guestWinLoginBox(page)
+  const before = stats.boardLoads
+  await page.locator('#loginModal').click({ position: { x: 4, y: 4 } })
+  await freshRound(page, stats, before)
+})
+
+const WIN_LOGGED_IN = { outcome: WIN, loggedIn: true }
+
+test('logged-in win: the prize pop-up now has a close x, and it starts a fresh round', async ({ page }) => {
+  const stats = await play(page, WIN_LOGGED_IN)
+  await expect(page.locator('[data-state=win]')).toBeVisible()
+  const before = stats.boardLoads
+  const x = page.locator('[data-state=win] .pb-result-close')
+  await expect(x).toBeVisible()
+  // fully inside the board, not cut off
+  const r = await rects(page, '[data-state=win]')
+  const xb = await x.boundingBox()
+  expect(xb.x + xb.width).toBeLessThanOrEqual(r.o.r)
+  expect(xb.y).toBeGreaterThanOrEqual(r.o.t)
+  await x.click()
+  await freshRound(page, stats, before)
+})
+
+test('logged-in win: Escape closes the prize pop-up and starts a fresh round', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'no keyboard on touch devices')
+  const stats = await play(page, WIN_LOGGED_IN)
+  await expect(page.locator('[data-state=win]')).toBeVisible()
+  const before = stats.boardLoads
+  await page.keyboard.press('Escape')
+  await freshRound(page, stats, before)
+})
+
+test('logged-in win: clicking outside the prize panel closes it and starts a fresh round (clicking the panel does not)', async ({ page }) => {
+  const stats = await play(page, WIN_LOGGED_IN)
+  const box = page.locator('[data-state=win]')
+  await expect(box).toBeVisible()
+  const before = stats.boardLoads
+  await box.locator('.pb-result-prize-name').click() // inside the panel: stays open
+  await expect(box).toBeVisible()
+  expect(stats.boardLoads).toBe(before)
+  await box.click({ position: { x: 6, y: 6 } })
+  await freshRound(page, stats, before)
+})
+
+test('logged-in win: Keep Playing still starts a fresh round', async ({ page }) => {
+  const stats = await play(page, WIN_LOGGED_IN)
+  await expect(page.locator('[data-state=win]')).toBeVisible()
+  const before = stats.boardLoads
+  await page.locator('[data-state=win]').getByRole('button', { name: /Keep Playing/ }).click()
+  await freshRound(page, stats, before)
+})
+
+test('no-winner pop-up: Escape also starts the next round at once', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'no keyboard on touch devices')
+  const stats = await play(page, { outcome: { status: 'Loose' }, loggedIn: true })
+  await expect(page.locator('[data-state=lose]')).toBeVisible()
+  const before = stats.boardLoads
+  await page.keyboard.press('Escape')
+  await freshRound(page, stats, before)
 })

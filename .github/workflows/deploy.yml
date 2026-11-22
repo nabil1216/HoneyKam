@@ -34,7 +34,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-          # Caches ~/.npm keyed by all 7 apps' lock files combined - `npm ci`
+          # Caches ~/.npm keyed by all 8 apps' lock files combined - `npm ci`
           # for each one then reuses that cache instead of re-downloading
           # every dependency from the registry on every single run. This is
           # the single biggest time cost in the pipeline (free-tier minutes).
@@ -46,6 +46,7 @@ jobs:
             DRAGINWIN.WEB/ClientApp/session-timeout/package-lock.json
             DRAGINWIN.WEB/ClientApp/change-picture/package-lock.json
             DRAGINWIN.WEB/ClientApp/channel-manager/package-lock.json
+            DRAGINWIN.WEB/ClientApp/product-detail/package-lock.json
             DRAGINWIN.WEB/ClientApp/payment/package-lock.json
 
       - uses: actions/setup-dotnet@v4
@@ -69,7 +70,7 @@ jobs:
       # below just copies wwwroot as-is, it does not build these itself.
       - name: Build React micro-frontends
         run: |
-          for app in playboard chat video session-timeout change-picture channel-manager payment; do
+          for app in playboard chat video session-timeout change-picture channel-manager payment product-detail; do
             echo "Building ClientApp/$app..."
             npm --prefix "DRAGINWIN.WEB/ClientApp/$app" ci
             npm --prefix "DRAGINWIN.WEB/ClientApp/$app" run build

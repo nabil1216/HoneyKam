@@ -1,0 +1,722 @@
+/* Scoped to .pd-* : the site's old stylesheets set colours on every h1-h6 / a (white headings,
+   underlined links), so everything here sets its own colour explicitly.
+
+   Client: "no unnecessary space waste, everything on one page, avoid scrolling". On a normal
+   desktop/laptop screen the page is two columns filling the screen height (site header and
+   footer excluded) - nothing here makes the page itself scroll. Short or narrow screens
+   (phones, small windows) fall back to a compact normal flow. */
+.pd-root {
+  --pd-ink: #1C1421;
+  --pd-muted: #5d5766;
+  --pd-yellow: #FFC000;
+  --pd-cream: #fff8e1;
+  /* site header + footer + the little page padding around this app */
+  --pd-chrome: 80px;
+  /* wide enough that big screens use their width instead of leaving empty margins */
+  max-width: 1560px;
+  margin: 0 auto;
+  font-family: 'Poppins', sans-serif;
+  color: var(--pd-ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.pd-root a {
+  text-decoration: none;
+}
+
+.pd-top {
+  grid-column: 1 / -1;
+}
+
+.pd-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 50px;
+  background: #f3f3f6;
+  color: var(--pd-ink);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.pd-back:hover {
+  background: var(--pd-yellow);
+  color: var(--pd-ink);
+  transform: translateX(-3px);
+}
+
+.pd-back:active {
+  transform: scale(0.95);
+}
+
+.pd-back:hover i {
+  animation: pd-nudge-left 0.7s ease-in-out infinite;
+}
+
+.pd-left,
+.pd-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ---- one screen: two columns that fill the height ---- */
+@media (min-width: 900px) and (min-height: 600px) {
+  .pd-root {
+    height: calc(100dvh - var(--pd-chrome));
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 22px;
+  }
+}
+
+/* no video: the photo gets more of the width, and the text column is centred so the room is
+   balanced above and below instead of a big empty block at the bottom */
+@media (min-width: 900px) and (min-height: 600px) {
+  .pd-novideo {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  }
+
+  .pd-novideo .pd-right {
+    justify-content: center;
+  }
+
+  .pd-novideo .pd-specsbox {
+    flex: 0 1 auto;
+    max-height: 55%;
+  }
+
+  .pd-novideo .pd-title {
+    font-size: clamp(24px, 3vw, 38px);
+  }
+
+  .pd-novideo .pd-info {
+    font-size: 16px;
+    -webkit-line-clamp: 6;
+  }
+
+  .pd-novideo .pd-spec-row,
+  .pd-novideo .pd-spec-list,
+  .pd-novideo .pd-spec-text {
+    font-size: 15px;
+  }
+}
+
+/* ---- photo ---- */
+.pd-photo-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  perspective: 900px;
+  animation: pd-from-left 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.pd-photo {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  min-height: 130px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 35%, #ffffff 0%, var(--pd-cream) 100%);
+  border: 1px solid #f0e3b4;
+  overflow: hidden;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out, box-shadow 0.25s ease;
+  will-change: transform;
+}
+
+.pd-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  object-fit: contain;
+  /* product shots have a white background baked in - let the cream show through it */
+  mix-blend-mode: multiply;
+  transition: transform 0.4s ease;
+}
+
+.pd-photo:hover img {
+  transform: scale(1.05);
+}
+
+.pd-photo:hover {
+  box-shadow: 0 18px 38px rgba(255, 192, 0, 0.28), 0 0 0 2px rgba(255, 192, 0, 0.45);
+}
+
+/* a soft light that follows the mouse */
+.pd-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255, 255, 255, 0.55), transparent 55%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.pd-photo:hover::after {
+  opacity: 1;
+}
+
+.pd-photo:active {
+  transform: scale(0.98);
+}
+
+/* ---- title block ---- */
+.pd-main {
+  flex: 0 0 auto;
+  animation: pd-from-right 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both;
+}
+
+.pd-title {
+  margin: 0 0 6px;
+  font-size: clamp(22px, 2.5vw, 32px);
+  line-height: 1.15;
+  font-weight: 800;
+  color: var(--pd-ink);
+}
+
+.pd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.pd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 3px 12px;
+  border-radius: 50px;
+  background: #fff;
+  border: 1px solid #e2d6a8;
+  color: #1a73e8;
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+.pd-chip i {
+  font-size: 10px;
+}
+
+.pd-chip:hover {
+  background: #1a73e8;
+  border-color: #1a73e8;
+  color: #fff;
+}
+
+.pd-chip:hover i {
+  animation: pd-hop 0.6s ease-in-out infinite;
+}
+
+.pd-chip:active {
+  transform: scale(0.95);
+}
+
+/* description: three lines, with Read more when there is more */
+.pd-info {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #3b3b45;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pd-info-open {
+  display: block;
+  max-height: 22vh;
+  overflow-y: auto;
+}
+
+.pd-infowrap {
+  margin-bottom: 8px;
+}
+
+.pd-infowrap .pd-info {
+  margin-bottom: 2px;
+}
+
+.pd-more {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1a73e8;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pd-more i {
+  font-size: 10px;
+}
+
+.pd-more:hover {
+  text-decoration: underline;
+}
+
+.pd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border: 2px solid transparent;
+  border-radius: 50px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.pd-btn:hover,
+.pd-btn:focus-visible {
+  transform: translateY(-2px);
+}
+
+.pd-btn:active {
+  transform: scale(0.96);
+}
+
+.pd-btn-primary {
+  background: var(--pd-yellow);
+  color: var(--pd-ink);
+  box-shadow: 0 4px 14px rgba(255, 192, 0, 0.45);
+}
+
+.pd-btn-primary:hover {
+  color: var(--pd-ink);
+  box-shadow: 0 8px 22px rgba(255, 192, 0, 0.6);
+}
+
+.pd-btn-ghost {
+  background: #fff;
+  border-color: #d9d9e0;
+  color: var(--pd-ink);
+}
+
+.pd-btn-ghost:hover {
+  background: #f3f3f6;
+  border-color: #bdbdc8;
+  color: var(--pd-ink);
+}
+
+/* "Copied" state on Share */
+.pd-btn-done,
+.pd-btn-done:hover {
+  background: #e8f7ec;
+  border-color: #28a745;
+  color: #1e7e34;
+}
+
+/* each button icon has its own little move */
+.pd-btn:hover .fa-shopping-bag,
+.pd-btn:hover .fa-gamepad {
+  animation: pd-wiggle 0.6s ease-in-out;
+}
+
+.pd-btn:hover .fa-play-circle {
+  animation: pd-beat 0.8s ease-in-out infinite;
+}
+
+.pd-btn:hover .fa-share-alt {
+  animation: pd-spin-pop 0.5s ease-out;
+}
+
+.pd-btn .fa-check {
+  animation: pd-pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+/* ---- video: as big as the room left allows, always a true 16:9 ---- */
+.pd-videoslot {
+  flex: 1 1 0;
+  min-height: 150px;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.pd-video {
+  position: relative;
+  width: min(100cqw, calc(100cqh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.pd-video:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 3px rgba(255, 192, 0, 0.6), 0 16px 36px rgba(0, 0, 0, 0.3);
+}
+
+.pd-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* ---- specifications: compact; a long list scrolls in here, not the page ---- */
+.pd-specsbox {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 32%;
+  display: flex;
+  flex-direction: column;
+}
+
+.pd-h2 {
+  align-self: flex-start;
+  margin: 0 0 6px;
+  padding-bottom: 3px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--pd-ink);
+  background: linear-gradient(var(--pd-yellow), var(--pd-yellow)) 0 100% / 0 3px no-repeat;
+  transition: background-size 0.7s ease 0.25s;
+}
+
+.pd-in .pd-h2 {
+  background-size: 100% 3px;
+}
+
+.pd-specs {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #efe6c8;
+  border-radius: 14px;
+}
+
+.pd-spec-table {
+  margin: 0;
+}
+
+.pd-spec-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(0, 2.6fr);
+  gap: 14px;
+  padding: 7px 16px;
+  border-bottom: 1px solid #f1ecdb;
+  font-size: 14px;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pd-spec-row:nth-child(even) {
+  background: #fffcf1;
+}
+
+.pd-spec-row:last-child {
+  border-bottom: 0;
+}
+
+.pd-spec-row:hover {
+  background: #fff3c4;
+  box-shadow: inset 4px 0 0 var(--pd-yellow);
+}
+
+.pd-spec-row dt {
+  margin: 0;
+  font-weight: 700;
+  color: var(--pd-muted);
+}
+
+.pd-spec-row dd {
+  margin: 0;
+  color: var(--pd-ink);
+}
+
+.pd-spec-note dd {
+  grid-column: 1 / -1;
+  color: var(--pd-muted);
+}
+
+.pd-spec-list {
+  margin: 0;
+  padding: 10px 18px 10px 36px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.pd-spec-list li {
+  transition: transform 0.15s ease;
+}
+
+.pd-spec-list li:hover {
+  transform: translateX(5px);
+}
+
+.pd-spec-list li::marker {
+  color: var(--pd-yellow);
+}
+
+.pd-spec-text {
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #3b3b45;
+  transition: background 0.15s ease;
+}
+
+.pd-spec-text:hover {
+  background: #fffcf1;
+}
+
+/* ---- call to action (under the photo) ---- */
+.pd-cta {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #2a1f33, var(--pd-ink));
+  background-size: 200% 200%;
+  color: #fff;
+  animation: pd-shimmer 9s ease-in-out infinite;
+}
+
+.pd-cta-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--pd-yellow);
+}
+
+.pd-cta-text {
+  margin: 0;
+  font-size: 13px;
+  color: #e6e1ec;
+}
+
+.pd-btn-pulse {
+  white-space: nowrap;
+  animation: pd-pulse 2.2s ease-in-out infinite;
+}
+
+.pd-btn-pulse:hover {
+  animation: none;
+}
+
+.pd-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1070;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: 50px;
+  background: #fff;
+  color: var(--pd-ink);
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+.pd-toast i {
+  color: #28a745;
+}
+
+/* ---- reveal-on-scroll (everything is on screen at once now, so it mostly plays on load) ---- */
+.pd-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease var(--d, 0ms), transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms);
+}
+
+.pd-reveal.pd-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- keyframes ---- */
+@keyframes pd-from-left {
+  from { opacity: 0; transform: translateX(-26px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pd-from-right {
+  from { opacity: 0; transform: translateX(26px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pd-nudge-left {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-4px); }
+}
+
+@keyframes pd-hop {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(2px, -2px); }
+}
+
+@keyframes pd-wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-16deg); }
+  50% { transform: rotate(12deg); }
+  75% { transform: rotate(-6deg); }
+}
+
+@keyframes pd-beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+}
+
+@keyframes pd-spin-pop {
+  from { transform: rotate(-90deg) scale(0.6); }
+  to { transform: none; }
+}
+
+@keyframes pd-pop {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+@keyframes pd-shimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes pd-pulse {
+  0%, 100% { box-shadow: 0 4px 14px rgba(255, 192, 0, 0.45), 0 0 0 0 rgba(255, 192, 0, 0.55); }
+  50% { box-shadow: 0 4px 14px rgba(255, 192, 0, 0.45), 0 0 0 8px rgba(255, 192, 0, 0); }
+}
+
+/* ---- compact flow for short or narrow screens (phones, small windows) ----
+   Same content, tighter, in the order: photo, title/store/info/buttons, video, specs, call to action.
+   It still tries to fit a phone screen; if it cannot, the page scrolls only as much as needed. */
+@media (max-width: 899px), (max-height: 599px) {
+  .pd-root {
+    gap: 8px;
+  }
+
+  .pd-left {
+    display: contents; /* let the photo and the call to action take their own place in the order */
+  }
+
+  .pd-photo-wrap {
+    order: 1;
+    flex: none;
+  }
+
+  .pd-photo {
+    height: clamp(96px, 14vh, 200px);
+  }
+
+  .pd-right {
+    display: contents;
+  }
+
+  .pd-main {
+    order: 2;
+  }
+
+  .pd-videoslot {
+    order: 3;
+    flex: none;
+    min-height: 0;
+    container-type: normal;
+    display: block;
+  }
+
+  .pd-video {
+    width: 100%;
+  }
+
+  .pd-specsbox {
+    order: 4;
+    max-height: 120px;
+  }
+
+  .pd-cta {
+    order: 5;
+    padding: 8px 12px;
+  }
+
+  .pd-cta-text {
+    display: none;
+  }
+
+  .pd-title {
+    font-size: 21px;
+    margin-bottom: 4px;
+  }
+
+  .pd-info {
+    font-size: 14px;
+    -webkit-line-clamp: 2;
+    margin-bottom: 6px;
+  }
+
+  .pd-btn {
+    padding: 7px 12px;
+    font-size: 13px;
+    flex: 1 1 auto;
+  }
+
+  /* Share is icon-only here so the three buttons share one row (saves a whole row of screen) */
+  .pd-btn-share {
+    flex: 0 0 auto;
+  }
+
+  .pd-btn-share .pd-btn-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-photo-wrap,
+  .pd-main,
+  .pd-cta,
+  .pd-btn-pulse,
+  .pd-back:hover i,
+  .pd-chip:hover i,
+  .pd-btn:hover i,
+  .pd-btn .fa-check { animation: none; }
+  .pd-reveal { opacity: 1; transform: none; transition: none; }
+  .pd-h2 { background-size: 100% 3px; transition: none; }
+  .pd-photo,
+  .pd-video,
+  .pd-spec-row,
+  .pd-spec-list li,
+  .pd-back,
+  .pd-btn,
+  .pd-chip { transition: none; }
+  .pd-photo { transform: none; }
+  .pd-video:hover,
+  .pd-spec-list li:hover { transform: none; }
+}

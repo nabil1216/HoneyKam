@@ -1,28 +1,43 @@
 @model DRAGINWIN.ENTITIES.Advertisement
 @{
     ViewData["Title"] = Model.Title;
+    ViewData["BodyClass"] = "compact-page"; // slim header/footer, like the home page: one screen, no wasted space
+
+    // Everything the React page (ClientApp/product-detail) needs, handed over in the page
+    // itself so it paints at once with no second request.
+    var product = new
+    {
+        id = Model.Id,
+        title = Model.Title,
+        imageUrl = string.IsNullOrEmpty(Model.ImageFile) ? null : $"/Uploads/Advertisement/{Model.ImageFile}",
+        productLink = Model.ProductLink,
+        videoLink = Model.VideoLink,
+        videoEmbedUrl = ViewBag.VideoEmbedUrl as string,
+        productInfo = Model.ProductInfo,
+        fullSpecification = Model.FullSpecification,
+    };
 }
+<link rel="stylesheet" href="~/product-detail/main.css" asp-append-version="true">
 
-<style>
-    /* Site-wide h1-h6{color:#fff} (style.css) makes the title invisible
-       against this card's white background - same trap hit repeatedly
-       elsewhere (Profile page, ad modal, congrats screen, Instructions). */
-    .blog-product-card h1, .blog-product-card h2, .blog-product-card h3,
-    .blog-product-card h4, .blog-product-card h5, .blog-product-card h6 {
-        color: #1C1421;
-    }
-</style>
-
-<div class="container-fluid" style="padding: 3%">
-    <div class="card p-4 blog-product-card">
-        @if (!string.IsNullOrEmpty(Model.ImageFile))
-        {
-            <img src="~/Uploads/Advertisement/@Model.ImageFile" style="max-width:100%;max-height:300px" alt="" class="mb-3" />
-        }
-        <h3>@Model.Title</h3>
-        <p>Product Link: <a href="@Model.ProductLink" target="_blank">@Model.ProductLink</a></p>
-        <p>Video Link: <a href="@Model.VideoLink" target="_blank">@Model.VideoLink</a></p>
-        <p>Product Info: @Model.ProductInfo</p>
-        <p>Full Specification: @Model.FullSpecification</p>
+<div class="container-fluid" style="padding: 8px 3% 0">
+    @* The text inside is the no-JavaScript / search-engine version; React replaces it when it starts. *@
+    <div id="product-detail-root" data-product="@Newtonsoft.Json.JsonConvert.SerializeObject(product)">
+        <div style="max-width: 1040px; margin: 0 auto; color: #1C1421">
+            <h1 style="color: #1C1421">@Model.Title</h1>
+            @if (!string.IsNullOrWhiteSpace(Model.ProductInfo))
+            {
+                <p>@Model.ProductInfo</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.FullSpecification))
+            {
+                <h2 style="color: #1C1421">Specifications</h2>
+                <p>@Model.FullSpecification</p>
+            }
+        </div>
     </div>
 </div>
+
+@section Scripts
+{
+    <script type="module" src="~/product-detail/main.js" asp-append-version="true"></script>
+}
