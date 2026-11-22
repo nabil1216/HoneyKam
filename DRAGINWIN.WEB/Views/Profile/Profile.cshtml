@@ -2,226 +2,84 @@
 @using DRAGINWIN.ENTITIES
 @{
     ViewData["Title"] = Model.UserName;
+    ViewData["BodyClass"] = "compact-page"; // slim header/footer: one screen, no wasted space
     bool isOwnProfile = ViewBag.IsOwnProfile;
+
+    // Everything the React page (ClientApp/profile-page) needs, handed over in the page itself so it
+    // paints at once with no second request. Private details (address, prizes) only go to the owner.
+    var profile = new
+    {
+        isOwn = isOwnProfile,
+        userId = Model.UserId,
+        userName = Model.UserName,
+        wins = (int)ViewBag.Wins,
+        avatarUrl = Url.Content($"~/img/ProfileImage/{Model.UserId}.jpg"),
+        user = isOwnProfile
+            ? new
+            {
+                dob = Model.DOB,
+                email = Model.Email,
+                gender = Model.Gender,
+                firstName = Model.FirstName,
+                lastname = Model.Lastname,
+                number = Model.Number,
+                street = Model.Street,
+                ext = Model.Ext,
+                city = Model.City,
+                zip = Model.Zip,
+            }
+            : null,
+        channels = ((IEnumerable<Videos>)ViewBag.Video).Select(v => new
+        {
+            id = v.Id,
+            title = v.Title,
+            link = v.Link,
+            status = v.Status,
+            categoryId = v.CategoryId,
+            privacyStatus = v.PrivacyStatus,
+            primaryStatus = v.PrimaryStatus,
+        }),
+        categories = ViewBag.Categories,
+        itemsWon = ViewBag.ItemsWon == null
+            ? null
+            : ((IEnumerable<dynamic>)ViewBag.ItemsWon).Select(w => new
+            {
+                playId = (int)w.PlayId,
+                giftStatus = ((GiftStatus)w.GiftStatus).ToString(),
+                title = w.Item != null ? (string)w.Item.Title : null,
+            }),
+        ads = ((IEnumerable<Advertisement>)ViewBag.Ads).Select(a => new { id = a.Id, title = a.Title, price = a.Price.ToString("0.00") }),
+    };
 }
+<link rel="stylesheet" href="~/profile-page/main.css" asp-append-version="true">
 @if (isOwnProfile)
 {
     <link rel="stylesheet" href="~/change-picture/main.css" asp-append-version="true">
 }
-<style>
-    /* Site-wide h1-h6{color:#fff} (style.css) makes every heading on this
-       page invisible against its white background - hit this same trap
-       several times already this session (ad modal title, congrats
-       screen). Scope the fix to this page's headings. */
-    .profile-page-body h1, .profile-page-body h2, .profile-page-body h3,
-    .profile-page-body h4, .profile-page-body h5, .profile-page-body h6 {
-        color: #1C1421;
-    }
-</style>
 
-<div class="container-fluid profile-page-body" style="padding: 3%">
-    <div class="d-flex align-items-center mb-4">
-        <img src="~/img/ProfileImage/@(Model.UserId).jpg" onerror="this.src='/img/logo/logo.png'" class="rounded-circle" style="width:80px;height:80px;object-fit:cover;margin-right:20px" alt="">
-        <div>
-            <h3 class="mb-0">@Model.UserName</h3>
-            <p class="text-muted mb-0">Wins: @ViewBag.Wins</p>
-            <div class="header-social">
-                <ul class="list-unstyled d-flex mb-0" style="gap:10px">
-                    <li><a href="#"><i class="fab fa-facebook-f" style="color: #FFC000"></i></a></li>
-                    <li><a href="#"><i class="fab fa-instagram" style="color: #FFC000"></i></a></li>
-                    <li><a href="#"><i class="fab fa-twitter" style="color: #FFC000"></i></a></li>
-                    <li><a href="#"><i class="fab fa-youtube" style="color: #FFC000"></i></a></li>
-                    <li><a href="#"><i class="fab fa-twitch" style="color: #FFC000"></i></a></li>
-                </ul>
-            </div>
-        </div>
-    </div>
-
-    @if (isOwnProfile)
-    {
-        <div class="mb-4 d-flex align-items-center flex-wrap" style="gap:8px; row-gap:8px">
-            <div id="change-picture-root" data-current-image="@Url.Content($"~/img/ProfileImage/{Model.UserId}.jpg")"></div>
-            <a href="/Profile/Videos" class="btn btn-sm btn-primary">Manage Channels</a>
-            <button type="button" class="btn btn-sm btn-outline-secondary" data-toggle="modal" data-target="#editProfileModal">Edit Profile</button>
-        </div>
-
-        <div class="modal fade" id="editProfileModal" tabindex="-1" role="dialog" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="border-radius: 20px; max-height: 90vh">
-                    <form method="post" action="/Profile/UpdateProfile" style="display: flex; flex-direction: column; min-height: 0">
-                        <div class="modal-header">
-                            <h5 class="modal-title" style="color:#1C1421">Edit Profile</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                        </div>
-                        <div class="modal-body text-left" style="overflow-y: auto">
-                            <div class="form-group">
-                                <label>DOB</label>
-                                <input type="date" name="dob" class="form-control" value="@Model.DOB" />
-                            </div>
-                            <div class="form-group">
-                                <label>Email</label>
-                                <input type="email" name="email" class="form-control" value="@Model.Email" />
-                            </div>
-                            <div class="form-group">
-                                <label>Gender</label>
-                                <select name="gender" class="form-control">
-                                    <option value="" selected="@(string.IsNullOrEmpty(Model.Gender))">Select Gender</option>
-                                    <option value="Male" selected="@(Model.Gender == "Male")">Male</option>
-                                    <option value="Female" selected="@(Model.Gender == "Female")">Female</option>
-                                    <option value="Other" selected="@(Model.Gender == "Other")">Other</option>
-                                    <option value="Prefer not to say" selected="@(Model.Gender == "Prefer not to say")">Prefer not to say</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label>UserName</label>
-                                <input type="text" class="form-control" value="@Model.UserName" disabled />
-                            </div>
-                            <div class="form-group">
-                                <label>First Name</label>
-                                <input type="text" name="firstName" class="form-control" value="@Model.FirstName" />
-                            </div>
-                            <div class="form-group">
-                                <label>Last Name</label>
-                                <input type="text" name="lastname" class="form-control" value="@Model.Lastname" />
-                            </div>
-                            <label class="mb-1"><strong>Ship To:</strong></label>
-                            <div class="form-group">
-                                <label>Number</label>
-                                <input type="text" name="number" class="form-control" value="@Model.Number" />
-                            </div>
-                            <div class="form-group">
-                                <label>Street</label>
-                                <input type="text" name="street" class="form-control" value="@Model.Street" />
-                            </div>
-                            <div class="form-group">
-                                <label>Ext.</label>
-                                <input type="text" name="ext" class="form-control" value="@Model.Ext" />
-                            </div>
-                            <div class="form-group">
-                                <label>City</label>
-                                <input type="text" name="city" class="form-control" value="@Model.City" />
-                            </div>
-                            <div class="form-group">
-                                <label>Zip</label>
-                                <input type="text" name="zip" class="form-control" value="@Model.Zip" />
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="submit" class="btn btn-block" style="background:#FFC000;color:#1C1421;font-weight:600">Save</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    }
-
-    @if (ViewBag.ItemsWon != null)
-    {
-        <h5>Item Won</h5>
-        <div class="table-responsive mb-4">
-            <table class="table table-bordered mb-0">
-                <thead>
-                    <tr style="background:#1C1421;color:#fff">
-                        <th style="width:60px">Sl#</th>
-                        <th>Item</th>
-                        <th style="width:160px">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @{ int sl = 0; }
-                    @foreach (var w in ViewBag.ItemsWon)
-                    {
-                        sl++;
-                        <tr>
-                            <td>@sl</td>
-                            <td>
-                                @if (w.Item != null)
-                                {
-                                    <span>@w.Item.Title</span>
-                                }
-                                else
-                                {
-                                    <span class="text-muted">(item unavailable)</span>
-                                }
-                            </td>
-                            <td>
-                                <select class="form-control form-control-sm gift-status-select" data-play-id="@w.PlayId">
-                                    <option value="Unclaimed" selected="@(w.GiftStatus == GiftStatus.Unclaimed)">Unclaimed</option>
-                                    <option value="Claimed" selected="@(w.GiftStatus == GiftStatus.Claimed)">Claimed</option>
-                                    <option value="Used" selected="@(w.GiftStatus == GiftStatus.Used)">Used</option>
-                                    <option value="Barter" selected="@(w.GiftStatus == GiftStatus.Barter)">Barter</option>
-                                </select>
-                            </td>
-                        </tr>
-                    }
-                    @if (sl == 0)
-                    {
-                        <tr>
-                            <td colspan="3" class="text-muted text-center">No prizes won yet.</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
-
-    <h5>Channels</h5>
-    <div class="row">
-        @foreach (var v in ViewBag.Video)
-        {
-            <div class="col-md-4 mb-3">
-                <div class="card p-2">
-                    <div>@v.Title</div>
-                    <small class="text-muted">@v.Link</small>
-                </div>
-            </div>
-        }
-    </div>
-
-    <h5 class="mt-4">Advertisement List</h5>
-    <div class="table-responsive mb-4">
-        <table class="table table-bordered mb-0">
-            <thead>
-                <tr style="background:#1C1421;color:#fff">
-                    <th style="width:60px">Sl#</th>
-                    <th>Title</th>
-                    <th style="width:100px">Price</th>
-                    <th style="width:100px">Link</th>
-                </tr>
-            </thead>
-            <tbody>
-                @{ int adSl = 0; }
-                @foreach (var a in ViewBag.Ads)
+<div class="container-fluid" style="padding: 8px 3% 0">
+    @* The text inside is the no-JavaScript / search-engine version; React replaces it when it starts. *@
+    <div id="profile-page-root" data-profile="@Newtonsoft.Json.JsonConvert.SerializeObject(profile)">
+        <div style="max-width: 1040px; margin: 0 auto; color: #1C1421">
+            <h1 style="color: #1C1421">@Model.UserName</h1>
+            <p>Wins: @ViewBag.Wins</p>
+            <h2 style="color: #1C1421">Channels</h2>
+            <ul>
+                @foreach (var v in ViewBag.Video)
                 {
-                    adSl++;
-                    <tr>
-                        <td>@adSl</td>
-                        <td>@a.Title</td>
-                        <td>$@a.Price.ToString("0.00")</td>
-                        <td><a href="/Blog/ProductTitle/@a.Id" target="_blank" rel="noreferrer">View</a></td>
-                    </tr>
+                    <li>@v.Title</li>
                 }
-                @if (adSl == 0)
-                {
-                    <tr>
-                        <td colspan="4" class="text-muted text-center">No advertisements yet.</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+            </ul>
+        </div>
     </div>
 </div>
 
 @section Scripts
 {
-    <script>
-        $(".gift-status-select").on("change", function () {
-            var $select = $(this);
-            $.post("/Profile/UpdateGiftStatus", { playId: $select.data("play-id"), status: $select.val() });
-        });
-    </script>
+    <script type="module" src="~/profile-page/main.js" asp-append-version="true"></script>
     @if (isOwnProfile)
     {
+        @* Must come after profile-page: that script renders the #change-picture-root div this one mounts into. *@
         <script type="module" src="~/change-picture/main.js" asp-append-version="true"></script>
     }
 }

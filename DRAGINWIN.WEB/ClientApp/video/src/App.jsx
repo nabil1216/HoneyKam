@@ -403,6 +403,14 @@ export default function App() {
             <span className="channel-prevnext-label">Prev Channel</span>
           </button>
         )}
+        {/* whose channel is playing */}
+        <div className="channel-now">
+          {slide.userName && (
+            <a className="channel-now-owner" href={`/Profile/${encodeURIComponent(slide.userName)}`}>
+              <i className="fas fa-user" aria-hidden="true" /> {slide.userName}
+            </a>
+          )}
+        </div>
         {slides.length > 1 && (
           // Nico: client's reference layout (old mockup) - Prev Channel
           // grouped with the social icons on the left, dots in the
@@ -427,7 +435,7 @@ export default function App() {
                   onClick={() => setIndex(i)}
                 >
                   <span className={`channel-dot-bubble${nearRightEdge ? ' channel-dot-bubble-right' : ''}`}>
-                    {s.title || `Channel ${i + 1}`}
+                    {s.userName ? `${s.userName}'s channel` : `Channel ${i + 1}`}
                   </span>
                 </button>
               )

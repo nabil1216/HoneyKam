@@ -68,7 +68,13 @@ namespace DRAGINWIN.WEB.Controllers
             }
             slides.AddRange(curated.Where(v => ownPrimary == null || v.Id != ownPrimary.Id));
 
-            var result = slides.Take(6).Select(p => new { status = p.Status, link = p.Link }).ToList();
+            // userName = whose channel it is. Admin-curated slides have no real owner, so none.
+            var result = slides.Take(6).Select(p => new
+            {
+                status = p.Status,
+                link = p.Link,
+                userName = p.Link == "Admin" ? null : _userManager.GetUserById(p.UserId)?.UserName,
+            }).ToList();
 
             // Nico: "Always playing (something)" - if no admin-curated
             // channel and no logged-in user's own primary channel exist yet,
@@ -82,7 +88,7 @@ namespace DRAGINWIN.WEB.Controllers
             // reason. https://www.youtube.com/watch?v=6MfOUVMAcWU
             if (result.Count == 0)
             {
-                result.Add(new { status = 1, link = "https://www.youtube.com/embed/6MfOUVMAcWU" });
+                result.Add(new { status = 1, link = "https://www.youtube.com/embed/6MfOUVMAcWU", userName = (string)null });
             }
 
             return Json(new { slides = result });

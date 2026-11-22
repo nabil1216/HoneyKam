@@ -486,3 +486,49 @@
 .channel-dot:hover .channel-dot-bubble-right {
   transform: translateY(0);
 }
+
+/* Whose channel is playing, between Prev and the dots. */
+.channel-now {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  color: #fff;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.channel-now-owner {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 10px;
+  border-radius: 50px;
+  background: #FFC000;
+  color: #1C1421;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.channel-now-owner:hover {
+  color: #1C1421;
+  text-decoration: none;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(255, 192, 0, 0.45);
+}
+
+.channel-now-owner:active {
+  transform: scale(0.94);
+}
+
+@media (max-width: 520px) {
+  .channel-now-owner {
+    display: none;
+  }
+}

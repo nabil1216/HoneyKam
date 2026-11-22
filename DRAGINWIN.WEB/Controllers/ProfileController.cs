@@ -74,6 +74,8 @@ namespace DRAGINWIN.WEB.Controllers
                 .ToList();
 
             ViewBag.IsOwnProfile = isOwnProfile;
+            ViewBag.Categories = _categoryManager.GetAll().Where(x => x.IsActive).OrderBy(x => x.Rank).ThenBy(x => x.Id)
+                .Select(x => new { id = x.Id, name = x.Name }).ToList();
             ViewBag.Video = videos;
             ViewBag.Ads = ads.Where(x => x.UserId == target.UserId).ToList();
             ViewBag.Wins = wins.Count;
