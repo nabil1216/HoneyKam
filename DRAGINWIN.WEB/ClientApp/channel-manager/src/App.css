@@ -513,3 +513,48 @@
   .cm-add-input { transition: none; }
   .cm-add-btn:hover:not(:disabled) { transform: none; }
 }
+
+/* ---- category chips + badge ---- */
+.cm-badge-cat {
+  background: #3a3340;
+  font-weight: 600;
+}
+
+.cm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1 1 100%;
+}
+
+.cm-chip,
+.cm-edit-row .cm-chip {
+  border: 1px solid #cfc8d6;
+  border-radius: 50px;
+  padding: 4px 14px;
+  background: #fff;
+  color: #3a3340;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.cm-chip:hover,
+.cm-edit-row .cm-chip:hover {
+  transform: translateY(-2px);
+  border-color: #FFC000;
+  box-shadow: 0 4px 10px rgba(255, 192, 0, 0.35);
+}
+
+.cm-chip:active,
+.cm-edit-row .cm-chip:active {
+  transform: scale(0.95);
+}
+
+.cm-chip-on,
+.cm-edit-row .cm-chip-on {
+  background: #FFC000;
+  border-color: #FFC000;
+  color: #1C1421;
+}

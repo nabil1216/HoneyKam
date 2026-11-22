@@ -48,6 +48,7 @@ namespace DRAGINWIN.WEB
             services.AddScoped<UserManager>();
             services.AddScoped<ChatManager>();
             services.AddScoped<VideoManager>();
+            services.AddScoped<ChannelCategoryManager>();
             services.AddScoped<PlayManager>();
             services.AddScoped<AdvertisementManager>();
 

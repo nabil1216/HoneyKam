@@ -19,15 +19,17 @@ namespace DRAGINWIN.WEB.Controllers
     {
         private readonly UserManager _userManager;
         private readonly VideoManager _videoManager;
+        private readonly ChannelCategoryManager _categoryManager;
         private readonly AdvertisementManager _advertisementManager;
         private readonly PlayManager _playManager;
         private readonly IWebHostEnvironment _webHostEnvironment;
 
         public ProfileController(UserManager userManager, VideoManager videoManager, AdvertisementManager advertisementManager,
-            PlayManager playManager, IWebHostEnvironment webHostEnvironment)
+            PlayManager playManager, IWebHostEnvironment webHostEnvironment, ChannelCategoryManager categoryManager)
         {
             _userManager = userManager;
             _videoManager = videoManager;
+            _categoryManager = categoryManager;
             _advertisementManager = advertisementManager;
             _playManager = playManager;
             _webHostEnvironment = webHostEnvironment;
@@ -237,9 +239,27 @@ namespace DRAGINWIN.WEB.Controllers
             }
         }
 
+        // Categories a channel can be filed under (Sports, Entertainment, ...), in the
+        // admin's display order. Hidden ones are left out of the picker.
+        [HttpGet("GetChannelCategories")]
+        public JsonResult GetChannelCategories()
+        {
+            return Json(_categoryManager.GetAll().Where(x => x.IsActive).OrderBy(x => x.Rank).ThenBy(x => x.Id)
+                .Select(x => new { id = x.Id, name = x.Name }).ToList());
+        }
+
+        // Only an existing, visible category sticks; anything else (missing, stale,
+        // hand-edited request) falls back to "Other" so a channel is never left untagged.
+        private int ResolveCategoryId(int categoryId)
+        {
+            var all = _categoryManager.GetAll();
+            if (all.Any(x => x.Id == categoryId && x.IsActive)) return categoryId;
+            return all.Where(x => x.IsActive && x.Name == "Other").Select(x => x.Id).FirstOrDefault();
+        }
+
         [HttpPost("Submitchannels")]
         [LoginRequired]
-        public JsonResult Submitchannels(string title, string name, int status)
+        public JsonResult Submitchannels(string title, string name, int status, int categoryId = 0)
         {
             var sessionUser = HttpContext.Session.GetLoginUser();
             var rank = _videoManager.GetAll().Count(x => x.UserId == sessionUser.UserId);
@@ -252,7 +272,8 @@ namespace DRAGINWIN.WEB.Controllers
                 Status = storedStatus,
                 Title = title,
                 Rank = rank,
-                PrivacyStatus = 0
+                PrivacyStatus = 0,
+                CategoryId = ResolveCategoryId(categoryId)
             });
 
             return Json(_videoManager.GetAll().Where(x => x.UserId == sessionUser.UserId).OrderBy(x => x.Rank).ThenBy(x => x.Id).ToList());
@@ -355,7 +376,7 @@ namespace DRAGINWIN.WEB.Controllers
 
         [HttpPost("Updatechannels")]
         [LoginRequired]
-        public JsonResult Updatechannels(int channelId, string title, string name, int status)
+        public JsonResult Updatechannels(int channelId, string title, string name, int status, int categoryId = 0)
         {
             var sessionUser = HttpContext.Session.GetLoginUser();
             var video = _videoManager.GetFirstOrDefault(x => x.Id == channelId && x.UserId == sessionUser.UserId);
@@ -368,6 +389,7 @@ namespace DRAGINWIN.WEB.Controllers
             video.Title = title;
             video.Link = storedLink;
             video.Status = storedStatus;
+            video.CategoryId = ResolveCategoryId(categoryId);
             _videoManager.Update(video);
 
             return Json(true);

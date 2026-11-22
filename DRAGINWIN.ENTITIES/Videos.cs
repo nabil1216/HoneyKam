@@ -41,6 +41,11 @@ namespace DRAGINWIN.ENTITIES
         public int Status { get; set; }
 
 
+        /// <summary>
+        /// ChannelCategory.Id this channel is filed under; 0 = not set (shown as "Other").
+        /// </summary>
+        public int CategoryId { get; set; }
+
         public int AutoMute { get; set; }
         public int AutoPlay { get; set; }
     }

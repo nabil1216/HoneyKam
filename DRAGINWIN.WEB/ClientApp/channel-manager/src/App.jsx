@@ -5,6 +5,27 @@ function typeLabel(status) {
   return status === 0 ? 'Twitch' : 'YouTube'
 }
 
+// Category chips: one tag per channel, picked from the admin-managed list.
+function CategoryChips({ categories, value, onChange, idPrefix }) {
+  return (
+    <div className="cm-chips" role="radiogroup" aria-label="Category">
+      {categories.map((cat) => (
+        <button
+          key={cat.id}
+          id={`${idPrefix}-${cat.id}`}
+          type="button"
+          role="radio"
+          aria-checked={value === cat.id}
+          className={`cm-chip${value === cat.id ? ' cm-chip-on' : ''}`}
+          onClick={() => onChange(cat.id)}
+        >
+          {cat.name}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function postForm(url, data) {
   return fetch(url, {
     method: 'POST',
@@ -66,16 +87,19 @@ function Status({ r }) {
 export default function App({ username }) {
   const [channels, setChannels] = useState([])
   const [loading, setLoading] = useState(true)
+  const [categories, setCategories] = useState([])
 
   const [addInput, setAddInput] = useState('')
   const [addTitle, setAddTitle] = useState('')
   const [titleTouched, setTitleTouched] = useState(false)
+  const [addCategory, setAddCategory] = useState(null)
   const [adding, setAdding] = useState(false)
   const resolved = useResolve(addInput)
 
   const [editingId, setEditingId] = useState(null)
   const [editTitle, setEditTitle] = useState('')
   const [editLink, setEditLink] = useState('')
+  const [editCategory, setEditCategory] = useState(null)
   const editResolved = useResolve(editingId != null ? editLink : '')
 
   const [removeConfirmId, setRemoveConfirmId] = useState(null)
@@ -110,16 +134,35 @@ export default function App({ username }) {
 
   useEffect(() => {
     loadChannels()
+    fetch('/Profile/GetChannelCategories')
+      .then((r) => r.json())
+      .then((data) => setCategories(data || []))
+      .catch(() => {})
   }, [])
 
-  const canAdd = resolved.phase === 'ok' && addTitle.trim().length > 0 && !adding
+  function categoryName(id) {
+    const found = categories.find((cat) => cat.id === id)
+    if (found) return found.name
+    const other = categories.find((cat) => cat.name === 'Other')
+    return other ? other.name : 'Other'
+  }
+
+  // channels filed before categories existed (CategoryId 0) show as "Other" in the picker too
+  function categoryForEdit(id) {
+    if (categories.some((cat) => cat.id === id)) return id
+    const other = categories.find((cat) => cat.name === 'Other')
+    return other ? other.id : null
+  }
+
+  const canAdd = resolved.phase === 'ok' && addTitle.trim().length > 0 && addCategory != null && !adding
 
   async function handleAdd(e) {
     e.preventDefault()
     if (!canAdd) return
     setAdding(true)
-    await postForm('/Profile/Submitchannels', { title: addTitle.trim(), name: addInput.trim(), status: resolved.status })
+    await postForm('/Profile/Submitchannels', { title: addTitle.trim(), name: addInput.trim(), status: resolved.status, categoryId: addCategory })
     setAddInput('')
+    setAddCategory(null)
     setAddTitle('')
     setTitleTouched(false)
     setAdding(false)
@@ -131,17 +174,18 @@ export default function App({ username }) {
     setEditingId(c.id)
     setEditTitle(c.title || '')
     setEditLink(c.status === 0 ? `https://www.twitch.tv/${c.link}` : c.link || '')
+    setEditCategory(categoryForEdit(c.categoryId))
   }
 
   function cancelEdit() {
     setEditingId(null)
   }
 
-  const canSave = editResolved.phase === 'ok' && editTitle.trim().length > 0
+  const canSave = editResolved.phase === 'ok' && editTitle.trim().length > 0 && editCategory != null
 
   async function handleSaveEdit(channelId) {
     if (!canSave) return
-    await postForm('/Profile/Updatechannels', { channelId, title: editTitle.trim(), name: editLink.trim(), status: editResolved.status })
+    await postForm('/Profile/Updatechannels', { channelId, title: editTitle.trim(), name: editLink.trim(), status: editResolved.status, categoryId: editCategory })
     setEditingId(null)
     loadChannels()
     showToast('Channel Updated!')
@@ -240,6 +284,8 @@ export default function App({ username }) {
                   setTitleTouched(true)
                 }}
               />
+              <span className="cm-add-label" id="cm-add-cat-label">Category</span>
+              <CategoryChips categories={categories} value={addCategory} onChange={setAddCategory} idPrefix="cm-add-cat" />
               <button type="submit" className="cm-add-btn" disabled={!canAdd}>Add channel</button>
             </div>
           </div>
@@ -280,6 +326,7 @@ export default function App({ username }) {
                           onChange={(e) => setEditTitle(e.target.value)}
                           placeholder="Title"
                         />
+                        <CategoryChips categories={categories} value={editCategory} onChange={setEditCategory} idPrefix={`cm-edit-cat-${c.id}`} />
                         <button type="button" className="cm-btn-save" disabled={!canSave} onClick={() => handleSaveEdit(c.id)}>Save</button>
                         <button type="button" className="cm-btn-cancel" onClick={cancelEdit}>Cancel</button>
                       </div>
@@ -296,6 +343,7 @@ export default function App({ username }) {
                       </td>
                       <td className="cm-channel-cell">
                         <span className={`cm-badge cm-badge-${c.status === 0 ? 'twitch' : 'youtube'}`}>{typeLabel(c.status)}</span>
+                        <span className="cm-badge cm-badge-cat">{categoryName(c.categoryId)}</span>
                         <span className="cm-channel-title">{c.title}</span>
                         <span className="cm-channel-link" title={c.link}>{c.link}</span>
                       </td>

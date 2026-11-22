@@ -60,6 +60,81 @@ namespace DRAGINWIN.GATEWAY.Migrations
                     b.ToTable("Advertisements");
                 });
 
+            modelBuilder.Entity("DRAGINWIN.ENTITIES.ChannelCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int>("Rank")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ChannelCategories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            IsActive = true,
+                            Name = "Sports",
+                            Rank = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            IsActive = true,
+                            Name = "Entertainment",
+                            Rank = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            IsActive = true,
+                            Name = "Gaming",
+                            Rank = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            IsActive = true,
+                            Name = "Music",
+                            Rank = 4
+                        },
+                        new
+                        {
+                            Id = 5,
+                            IsActive = true,
+                            Name = "Education",
+                            Rank = 5
+                        },
+                        new
+                        {
+                            Id = 6,
+                            IsActive = true,
+                            Name = "News",
+                            Rank = 6
+                        },
+                        new
+                        {
+                            Id = 7,
+                            IsActive = true,
+                            Name = "Other",
+                            Rank = 7
+                        });
+                });
+
             modelBuilder.Entity("DRAGINWIN.ENTITIES.Chat", b =>
                 {
                     b.Property<int>("ChatId")
@@ -203,6 +278,9 @@ namespace DRAGINWIN.GATEWAY.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("AutoPlay")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
                     b.Property<string>("Link")
