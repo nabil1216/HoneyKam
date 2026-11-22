@@ -9,14 +9,14 @@
   margin: 0 auto;
   font-family: 'Poppins', sans-serif;
   color: var(--pd-ink);
-  animation: pd-in 0.35s ease-out;
+  animation: pd-rise 0.35s ease-out;
 }
 
 .pd-root a {
   text-decoration: none;
 }
 
-@keyframes pd-in {
+@keyframes pd-rise {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
@@ -54,8 +54,15 @@
   box-shadow: 0 10px 30px rgba(28, 20, 33, 0.07);
 }
 
+.pd-photo-wrap {
+  perspective: 900px;
+}
+
 .pd-photo {
   position: relative;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out, box-shadow 0.25s ease;
+  will-change: transform;
   aspect-ratio: 1 / 1;
   max-height: 440px;
   width: 100%;
@@ -79,6 +86,30 @@
 
 .pd-photo:hover img {
   transform: scale(1.05);
+}
+
+.pd-photo:hover {
+  box-shadow: 0 18px 38px rgba(255, 192, 0, 0.28), 0 0 0 2px rgba(255, 192, 0, 0.45);
+}
+
+/* a soft light that follows the mouse */
+.pd-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255, 255, 255, 0.55), transparent 55%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.pd-photo:hover::after {
+  opacity: 1;
+}
+
+.pd-photo:active {
+  transform: scale(0.98);
 }
 
 .pd-eyebrow {
@@ -200,7 +231,13 @@
   font-size: 22px;
   font-weight: 800;
   color: var(--pd-ink);
-  border-bottom: 3px solid var(--pd-yellow);
+  background: linear-gradient(var(--pd-yellow), var(--pd-yellow)) 0 100% / 0 3px no-repeat;
+  transition: background-size 0.7s ease 0.25s;
+}
+
+.pd-in .pd-h2,
+.pd-hero .pd-h2 {
+  background-size: 100% 3px;
 }
 
 .pd-video {
@@ -363,4 +400,195 @@
   .pd-btn,
   .pd-photo img { transition: none; }
   .pd-photo:hover img { transform: none; }
+}
+
+/* ---- interactive layer ------------------------------------------------------
+   Client: "make the page interactive like the home page" - motion and feedback
+   everywhere, all transform/opacity/shadow so nothing shifts the layout. */
+
+/* the hero arrives from both sides */
+.pd-photo-wrap {
+  animation: pd-from-left 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.pd-main {
+  animation: pd-from-right 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both;
+}
+
+@keyframes pd-from-left {
+  from { opacity: 0; transform: translateX(-26px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pd-from-right {
+  from { opacity: 0; transform: translateX(26px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* sections below rise into view as you scroll to them */
+.pd-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.6s ease var(--d, 0ms), transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms);
+}
+
+.pd-reveal.pd-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* back link: the arrow nudges left */
+.pd-back:active {
+  transform: scale(0.95);
+}
+
+.pd-back:hover i {
+  animation: pd-nudge-left 0.7s ease-in-out infinite;
+}
+
+@keyframes pd-nudge-left {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-4px); }
+}
+
+/* store chip: the arrow hops up-right */
+.pd-chip:hover i {
+  animation: pd-hop 0.6s ease-in-out infinite;
+}
+
+.pd-chip:active {
+  transform: scale(0.95);
+}
+
+@keyframes pd-hop {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(2px, -2px); }
+}
+
+/* buttons: each icon has its own little move */
+.pd-btn:hover .fa-shopping-bag,
+.pd-btn:hover .fa-gamepad {
+  animation: pd-wiggle 0.6s ease-in-out;
+}
+
+.pd-btn:hover .fa-play-circle {
+  animation: pd-beat 0.8s ease-in-out infinite;
+}
+
+.pd-btn:hover .fa-share-alt {
+  animation: pd-spin-pop 0.5s ease-out;
+}
+
+.pd-btn .fa-check {
+  animation: pd-pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes pd-wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-16deg); }
+  50% { transform: rotate(12deg); }
+  75% { transform: rotate(-6deg); }
+}
+
+@keyframes pd-beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+}
+
+@keyframes pd-spin-pop {
+  from { transform: rotate(-90deg) scale(0.6); }
+  to { transform: none; }
+}
+
+@keyframes pd-pop {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+/* "Copied" state on Share */
+.pd-btn-done,
+.pd-btn-done:hover {
+  background: #e8f7ec;
+  border-color: #28a745;
+  color: #1e7e34;
+}
+
+/* the video card lifts and gets a yellow ring */
+.pd-video {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.pd-video:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 0 3px rgba(255, 192, 0, 0.6), 0 20px 44px rgba(0, 0, 0, 0.3);
+}
+
+/* spec rows light up under the pointer */
+.pd-spec-row {
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pd-spec-row:hover {
+  background: #fff3c4;
+  box-shadow: inset 4px 0 0 var(--pd-yellow);
+}
+
+.pd-spec-list li {
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.pd-spec-list li:hover {
+  transform: translateX(5px);
+}
+
+.pd-spec-text {
+  transition: background 0.15s ease;
+}
+
+.pd-spec-text:hover {
+  background: #fffcf1;
+}
+
+/* call to action: slow moving light on the band, pulsing Play now */
+.pd-cta {
+  background-size: 200% 200%;
+  animation: pd-shimmer 9s ease-in-out infinite;
+}
+
+@keyframes pd-shimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.pd-btn-pulse {
+  animation: pd-pulse 2.2s ease-in-out infinite;
+}
+
+.pd-btn-pulse:hover {
+  animation: none;
+}
+
+@keyframes pd-pulse {
+  0%, 100% { box-shadow: 0 4px 14px rgba(255, 192, 0, 0.45), 0 0 0 0 rgba(255, 192, 0, 0.55); }
+  50% { box-shadow: 0 4px 14px rgba(255, 192, 0, 0.45), 0 0 0 9px rgba(255, 192, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-photo-wrap,
+  .pd-main,
+  .pd-cta,
+  .pd-btn-pulse,
+  .pd-back:hover i,
+  .pd-chip:hover i,
+  .pd-btn:hover i,
+  .pd-btn .fa-check { animation: none; }
+  .pd-reveal { opacity: 1; transform: none; transition: none; }
+  .pd-h2 { background-size: 100% 3px; transition: none; }
+  .pd-photo,
+  .pd-video,
+  .pd-spec-row,
+  .pd-spec-list li { transition: none; }
+  .pd-photo { transform: none; }
+  .pd-video:hover,
+  .pd-spec-list li:hover { transform: none; }
 }

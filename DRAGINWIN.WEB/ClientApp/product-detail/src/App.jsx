@@ -47,9 +47,48 @@ function Icon({ name }) {
   return <i className={`fas fa-${name}`} aria-hidden="true" />
 }
 
+// Client: "make the page interactive, like the home page". Sections rise into view as you
+// scroll to them (a CSS transition; without IntersectionObserver they just show).
+function Reveal({ as: Tag = 'section', className = '', delay = 0, innerRef, children, ...rest }) {
+  const ref = useRef(null)
+  const [seen, setSeen] = useState(() => typeof IntersectionObserver === 'undefined')
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el || seen) return undefined
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setSeen(true)
+          io.disconnect()
+        }
+      },
+      { threshold: 0.12 },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [seen])
+
+  return (
+    <Tag
+      ref={(node) => {
+        ref.current = node
+        if (innerRef) innerRef.current = node
+      }}
+      className={`${className} pd-reveal${seen ? ' pd-in' : ''}`}
+      style={{ '--d': `${delay}ms` }}
+      {...rest}
+    >
+      {children}
+    </Tag>
+  )
+}
+
 export default function App({ product }) {
   const [toast, setToast] = useState(null)
+  const [copied, setCopied] = useState(false)
   const videoRef = useRef(null)
+  const photoRef = useRef(null)
   const store = safeUrl(product.productLink)
   const video = safeUrl(product.videoLink)
   const embed = safeUrl(product.videoEmbedUrl)
@@ -61,13 +100,43 @@ export default function App({ product }) {
     return () => clearTimeout(id)
   }, [toast])
 
+  useEffect(() => {
+    if (!copied) return undefined
+    const id = setTimeout(() => setCopied(false), 1800)
+    return () => clearTimeout(id)
+  }, [copied])
+
   async function share() {
     try {
       await navigator.clipboard.writeText(window.location.href)
     } catch {
-      // clipboard blocked: the toast below still confirms the intent
+      // clipboard blocked: the confirmation below still shows the intent
     }
+    setCopied(true)
     setToast('Link copied')
+  }
+
+  // the photo card leans towards the mouse and a soft light follows it (mouse only -
+  // touch gets a press instead, and reduced-motion users get neither)
+  function tilt(e) {
+    if (e.pointerType !== 'mouse') return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const el = photoRef.current
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    const x = (e.clientX - r.left) / r.width
+    const y = (e.clientY - r.top) / r.height
+    el.style.setProperty('--rx', `${((0.5 - y) * 9).toFixed(2)}deg`)
+    el.style.setProperty('--ry', `${((x - 0.5) * 11).toFixed(2)}deg`)
+    el.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`)
+    el.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`)
+  }
+
+  function untilt() {
+    const el = photoRef.current
+    if (!el) return
+    el.style.removeProperty('--rx')
+    el.style.removeProperty('--ry')
   }
 
   function watchVideo(e) {
@@ -83,8 +152,10 @@ export default function App({ product }) {
       </a>
 
       <section className="pd-hero">
-        <div className="pd-photo">
-          <img src={product.imageUrl || FALLBACK_IMG} alt={product.title} />
+        <div className="pd-photo-wrap">
+          <div className="pd-photo" ref={photoRef} onPointerMove={tilt} onPointerLeave={untilt}>
+            <img src={product.imageUrl || FALLBACK_IMG} alt={product.title} />
+          </div>
         </div>
 
         <div className="pd-main">
@@ -110,15 +181,15 @@ export default function App({ product }) {
                 <Icon name="play-circle" /> Watch video
               </a>
             )}
-            <button type="button" className="pd-btn pd-btn-ghost" onClick={share}>
-              <Icon name="share-alt" /> Share
+            <button type="button" className={`pd-btn pd-btn-ghost pd-btn-share${copied ? ' pd-btn-done' : ''}`} onClick={share}>
+              <Icon name={copied ? 'check' : 'share-alt'} /> {copied ? 'Copied' : 'Share'}
             </button>
           </div>
         </div>
       </section>
 
       {embed && (
-        <section className="pd-section" ref={videoRef}>
+        <Reveal className="pd-section" innerRef={videoRef}>
           <h2 className="pd-h2">Video</h2>
           <div className="pd-video">
             <iframe
@@ -129,11 +200,11 @@ export default function App({ product }) {
               allowFullScreen
             />
           </div>
-        </section>
+        </Reveal>
       )}
 
       {specs.rows.length > 0 && (
-        <section className="pd-section">
+        <Reveal className="pd-section" delay={60}>
           <h2 className="pd-h2">Specifications</h2>
           <div className="pd-specs">
             {specs.asTable ? (
@@ -161,18 +232,18 @@ export default function App({ product }) {
               </ul>
             )}
           </div>
-        </section>
+        </Reveal>
       )}
 
-      <section className="pd-cta">
+      <Reveal className="pd-cta" delay={80}>
         <div>
           <h2 className="pd-cta-title">Want to win it?</h2>
           <p className="pd-cta-text">Pick it on the DragInWin board - five picks, one chance every round.</p>
         </div>
-        <a className="pd-btn pd-btn-primary" href="/">
+        <a className="pd-btn pd-btn-primary pd-btn-pulse" href="/">
           <Icon name="gamepad" /> Play now
         </a>
-      </section>
+      </Reveal>
 
       {toast && (
         <div className="pd-toast" role="status">
