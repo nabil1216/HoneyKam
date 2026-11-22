@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Net;
 using System.Net.Mail;
@@ -47,6 +48,63 @@ namespace DRAGINWIN.WEB.Controllers
             SignIn(user);
 
             return Json("success");
+        }
+
+        // Client: "when we try to join through the pop-up, after pressing submit it redirects us to
+        // another page". The pop-up's Join tab was never wired up - its button was a plain link to
+        // the full Registration page, throwing away what had been typed. This is the pop-up's own
+        // sign-up: it answers JSON (a message per field, so the pop-up can show each next to its
+        // box) and, on success, signs the new player in so the page can simply refresh in place.
+        // Same account creation as the full Registration page, with the same rules plus a minimum
+        // password length.
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public JsonResult JoinJson(string email, string userName, string password, string retypePassword)
+        {
+            email = (email ?? "").Trim();
+            userName = (userName ?? "").Trim();
+            var errors = new Dictionary<string, string>();
+
+            if (string.IsNullOrEmpty(email) || !new EmailAddressAttribute().IsValid(email))
+                errors["email"] = "Enter a valid email address.";
+            else if (_userManager.GetUserByEmail(email) != null)
+                errors["email"] = "That email is already registered - use Enter to log in.";
+
+            if (string.IsNullOrEmpty(userName))
+                errors["userName"] = "Choose a username.";
+            else if (userName.Length < 3 || userName.Length > 30)
+                errors["userName"] = "Use 3 to 30 characters.";
+            else if (_userManager.IsUsernameTaken(userName))
+                errors["userName"] = "That username is already taken.";
+
+            if (string.IsNullOrEmpty(password))
+                errors["password"] = "Choose a password.";
+            else if (password.Length < 6)
+                errors["password"] = "Use at least 6 characters.";
+
+            if (!errors.ContainsKey("password") && password != retypePassword)
+                errors["retypePassword"] = "The passwords don't match.";
+
+            if (errors.Count > 0)
+                return Json(new { ok = false, errors });
+
+            try
+            {
+                var created = _userManager.Register(new User
+                {
+                    UserName = userName,
+                    Email = email,
+                    Password = password,
+                    CreateDate = DateTime.Now
+                });
+                SignIn(created);
+                return Json(new { ok = true, userName = created.UserName });
+            }
+            catch (ArgumentException)
+            {
+                // someone took the email between the check above and now
+                return Json(new { ok = false, errors = new Dictionary<string, string> { ["email"] = "That email is already registered - use Enter to log in." } });
+            }
         }
 
         public IActionResult Logout()
