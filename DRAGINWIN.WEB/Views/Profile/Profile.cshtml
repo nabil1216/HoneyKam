@@ -1,5 +1,6 @@
 ﻿@model User
 @using DRAGINWIN.ENTITIES
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment hostEnv
 @{
     ViewData["Title"] = Model.UserName;
     ViewData["BodyClass"] = "compact-page"; // slim header/footer: one screen, no wasted space
@@ -17,7 +18,7 @@
         userId = Model.UserId,
         userName = Model.UserName,
         wins = (int)ViewBag.Wins,
-        avatarUrl = Url.Content($"~/img/ProfileImage/{Model.UserId}.jpg"),
+        avatarUrl = Url.Content($"~/img/ProfileImage/{Model.UserId}.jpg") + "?v=" + (System.IO.File.Exists(System.IO.Path.Combine(hostEnv.WebRootPath, "img", "ProfileImage", Model.UserId + ".jpg")) ? System.IO.File.GetLastWriteTimeUtc(System.IO.Path.Combine(hostEnv.WebRootPath, "img", "ProfileImage", Model.UserId + ".jpg")).Ticks : 0),
         user = isOwnProfile
             ? new
             {
@@ -56,7 +57,7 @@
                 giftStatus = ((GiftStatus)w.GiftStatus).ToString(),
                 title = w.Item != null ? (string)w.Item.Title : null,
             }),
-        ads = ((IEnumerable<Advertisement>)ViewBag.Ads).Select(a => new { id = a.Id, title = a.Title, price = a.Price.ToString("0.00"), clicks = isOwnProfile ? (int?)a.ClickCount : null }),
+        ads = ((IEnumerable<Advertisement>)ViewBag.Ads).OrderByDescending(a => a.Id).Select(a => new { id = a.Id, title = a.Title, imageUrl = string.IsNullOrEmpty(a.ImageFile) ? null : "/Uploads/Advertisement/" + a.ImageFile, price = a.Price.ToString("0.00"), clicks = isOwnProfile ? (int?)a.ClickCount : null }),
     };
 }
 <link rel="stylesheet" href="~/profile-page/main.css" asp-append-version="true">

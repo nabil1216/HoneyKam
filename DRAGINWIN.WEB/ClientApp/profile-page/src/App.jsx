@@ -459,6 +459,67 @@ function PublicStage({ profile, channels, catName }) {
   )
 }
 
+function Pager({ page, pages, onPage }) {
+  if (pages <= 1) return null
+  return (
+    <div className="pp-pager">
+      <button type="button" className="pp-icon" disabled={page === 0} onClick={() => onPage(page - 1)} aria-label="Previous page"><i className="fas fa-chevron-left" /></button>
+      <span>Page {page + 1} of {pages}</span>
+      <button type="button" className="pp-icon" disabled={page >= pages - 1} onClick={() => onPage(page + 1)} aria-label="Next page"><i className="fas fa-chevron-right" /></button>
+    </div>
+  )
+}
+
+const ADS_PER_PAGE = 10
+
+// Advertisements list: newest first (the server sends them that way), searchable, 10 per page
+function AdsPanel({ ads }) {
+  const [q, setQ] = useState('')
+  const [page, setPage] = useState(0)
+  const term = q.trim().toLowerCase()
+  const shown = term ? ads.filter((a) => (a.title || '').toLowerCase().includes(term)) : ads
+  const pages = Math.max(1, Math.ceil(shown.length / ADS_PER_PAGE))
+  const cur = Math.min(page, pages - 1)
+  const rows = shown.slice(cur * ADS_PER_PAGE, (cur + 1) * ADS_PER_PAGE)
+
+  return (
+    <section className="pp-panel" style={{ '--i': 2 }}>
+      <div className="pp-panel-head">
+        <h2>Advertisements <span className="pp-count">{ads.length}</span></h2>
+      </div>
+      {ads.length > 0 && (
+        <div className="pp-search">
+          <i className="fas fa-search" />
+          <input type="search" value={q} placeholder="Search advertisements" aria-label="Search advertisements"
+            onChange={(e) => { setQ(e.target.value); setPage(0) }} />
+        </div>
+      )}
+      <ul className="pp-list">
+        {rows.map((a) => (
+          <li key={a.id} className="pp-row">
+            <span className="pp-ad-thumb">
+              {a.imageUrl ? <img src={a.imageUrl} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} /> : <i className="fas fa-image" />}
+            </span>
+            <div className="pp-row-main">
+              <span className="pp-row-title">{a.title}</span>
+              <span className="pp-tags"><span className="pp-tag pp-tag-price">${a.price}</span></span>
+            </div>
+            {a.clicks != null && (
+              <span className="pp-clicks" title="Times visitors opened this ad">
+                <i className="fas fa-mouse-pointer" /> <b>{a.clicks}</b> {a.clicks === 1 ? 'click' : 'clicks'}
+              </span>
+            )}
+            <a className="pp-mini pp-view" href={`/Blog/ProductTitle/${a.id}`} target="_blank" rel="noreferrer">View <i className="fas fa-arrow-right" /></a>
+          </li>
+        ))}
+        {ads.length === 0 && <li className="pp-empty"><p>No advertisements yet.</p></li>}
+        {ads.length > 0 && shown.length === 0 && <li className="pp-empty"><p>No advertisements match "{q}".</p></li>}
+      </ul>
+      <Pager page={cur} pages={pages} onPage={setPage} />
+    </section>
+  )
+}
+
 export default function App({ profile }) {
   const { isOwn, categories } = profile
   // the owner manages by default; "Public view" shows them what a visitor sees (see ProfileController)
@@ -528,6 +589,17 @@ export default function App({ profile }) {
   }
 
   const itemsWon = profile.itemsWon || []
+  const [chQ, setChQ] = useState('')
+  const [chPage, setChPage] = useState(0)
+  const chTerm = chQ.trim().toLowerCase()
+  const chShown = chTerm ? channels.filter((c) => (c.title || '').toLowerCase().includes(chTerm)) : channels
+  const chPages = Math.max(1, Math.ceil(chShown.length / ADS_PER_PAGE))
+  const chCur = Math.min(chPage, chPages - 1)
+  const chRows = chShown.slice(chCur * ADS_PER_PAGE, (chCur + 1) * ADS_PER_PAGE)
+  const [wonPage, setWonPage] = useState(0)
+  const wonPages = Math.max(1, Math.ceil(itemsWon.length / ADS_PER_PAGE))
+  const wonCur = Math.min(wonPage, wonPages - 1)
+  const wonRows = itemsWon.slice(wonCur * ADS_PER_PAGE, (wonCur + 1) * ADS_PER_PAGE)
   const ads = profile.ads || []
 
   return (
@@ -571,8 +643,15 @@ export default function App({ profile }) {
           <div className="pp-panel-head">
             <h2>Channels <span className="pp-count">{channels.length}</span></h2>
           </div>
+          {channels.length > 0 && (
+            <div className="pp-search">
+              <i className="fas fa-search" />
+              <input type="search" value={chQ} placeholder="Search channels" aria-label="Search channels"
+                onChange={(e) => { setChQ(e.target.value); setChPage(0) }} />
+            </div>
+          )}
           <ul className="pp-list">
-            {channels.map((c, i) => (
+            {chRows.map((c) => { const i = channels.indexOf(c); return (
               <li key={c.id} className="pp-row">
                 <div className="pp-row-main">
                   <span className="pp-row-title">
@@ -623,7 +702,8 @@ export default function App({ profile }) {
                     </div>
                   ))}
               </li>
-            ))}
+            )})}
+            {channels.length > 0 && chShown.length === 0 && <li className="pp-empty"><p>No channels match "{chQ}".</p></li>}
             {channels.length === 0 && (
               <li className="pp-empty">
                 {isOwn ? (
@@ -637,6 +717,7 @@ export default function App({ profile }) {
               </li>
             )}
           </ul>
+          <Pager page={chCur} pages={chPages} onPage={setChPage} />
         </section>
 
         {isOwn && (
@@ -645,7 +726,7 @@ export default function App({ profile }) {
               <h2>Items won <span className="pp-count">{itemsWon.length}</span></h2>
             </div>
             <ul className="pp-list">
-              {itemsWon.map((w) => (
+              {wonRows.map((w) => (
                 <li key={w.playId} className="pp-row">
                   <div className="pp-row-main">
                     <span className="pp-row-title">{w.title || <em className="pp-muted">(item unavailable)</em>}</span>
@@ -660,39 +741,11 @@ export default function App({ profile }) {
               ))}
               {itemsWon.length === 0 && <li className="pp-empty"><p>No prizes won yet.</p></li>}
             </ul>
+            <Pager page={wonCur} pages={wonPages} onPage={setWonPage} />
           </section>
         )}
 
-        <section className="pp-panel" style={{ '--i': 2 }}>
-          <div className="pp-panel-head">
-            <h2>Advertisements <span className="pp-count">{ads.length}</span></h2>
-          </div>
-          <ul className="pp-list">
-            {ads.map((a) => (
-              <li key={a.id} className="pp-row">
-                <div className="pp-row-main">
-                  <span className="pp-row-title">{a.title}</span>
-                  <span className="pp-tags"><span className="pp-tag pp-tag-price">${a.price}</span></span>
-                </div>
-                {a.clicks != null && (
-                  <span className="pp-clicks" title="Times visitors opened this ad">
-                    <i className="fas fa-mouse-pointer" /> <b>{a.clicks}</b> {a.clicks === 1 ? 'click' : 'clicks'}
-                  </span>
-                )}
-                <a className="pp-mini pp-view" href={`/Blog/ProductTitle/${a.id}`} target="_blank" rel="noreferrer">View <i className="fas fa-arrow-right" /></a>
-              </li>
-            ))}
-            {ads.length === 0 && <li className="pp-empty"><p>No advertisements yet.</p></li>}
-          </ul>
-        </section>
-
-        {/* your own profile's chat room: read it and answer the people you invited with Share */}
-        <section className="pp-panel pp-panel-chat streamView" style={{ '--i': 3 }}>
-          <div className="pp-panel-head"><h2><i className="fas fa-comments" /> Your chat</h2></div>
-          <div className="container-fluid pp-chat-wrap">
-            <ChatSlot room={profile.roomUserId} />
-          </div>
-        </section>
+        <AdsPanel ads={ads} />
       </div>
       )}
 

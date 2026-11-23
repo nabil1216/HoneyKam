@@ -12,7 +12,7 @@
   --pp-bg: #f6f4f8;
   /* site header + footer + the little page padding around this app */
   --pp-chrome: 84px;
-  max-width: 1560px;
+  max-width: none;
   margin: 0 auto;
   font-family: 'Poppins', sans-serif;
   color: var(--pp-ink);
@@ -125,10 +125,10 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
-.pp-own .pp-panels { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); }
+.pp-own .pp-panels { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); }
 .pp-panel-chat { background: #1D1D1D; border: none; border-radius: 15px; box-shadow: 2px 3px 4px #E4A101, 0 5px 3px -1px #E4A101; margin-bottom: 6px; }
 .pp-panel-chat .pp-panel-head { background: #151515; }
-@media (max-width: 1300px) { .pp-own .pp-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1000px) { .pp-own .pp-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .pp-panel {
   display: flex;
@@ -444,3 +444,16 @@
 .pp-clicks { display: inline-flex; align-items: center; gap: 5px; margin: 0 10px; padding: 3px 10px; border-radius: 999px; background: #fff3d6; color: #1C1421; font-size: 12px; white-space: nowrap; transition: transform .15s, box-shadow .15s; }
 .pp-clicks:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,.2); }
 .pp-clicks i { color: #f5a623; }
+
+/* ---------- advertisements: thumbnail, search, pager ---------- */
+.pp-ad-thumb { flex: none; width: 52px; height: 52px; border-radius: 10px; overflow: hidden; background: var(--pp-bg); display: grid; place-items: center; color: var(--pp-muted); margin-right: 10px; }
+.pp-ad-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .25s; }
+.pp-row:hover .pp-ad-thumb img { transform: scale(1.08); }
+.pp-search { display: flex; align-items: center; gap: 8px; margin: 10px 14px 0; padding: 0 12px; border: 1px solid #cfc8d6; border-radius: 999px; background: #fff; transition: border-color .15s, box-shadow .15s; }
+.pp-search:hover, .pp-search:focus-within { border-color: var(--pp-yellow); box-shadow: 0 0 0 3px rgba(255, 192, 0, .25); }
+.pp-search i { font-size: 12px; color: var(--pp-muted); }
+.pp-search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; padding: 8px 0; font: 500 13px 'Poppins', sans-serif; color: var(--pp-ink); }
+.pp-pager { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px; font-size: 12px; font-weight: 600; color: var(--pp-ink); }
+
+.pp-ad-thumb + .pp-row-main { min-width: 110px; }
+.pp-ad-thumb + .pp-row-main .pp-tags { flex-wrap: nowrap; }

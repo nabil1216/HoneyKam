@@ -13,10 +13,9 @@
   inset: 0;
   background: rgba(0, 0, 0, 0.5);
   display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1060;
+  z-index: 3000; /* above the site header (2000) so the dim covers the whole page */
   padding: 12px;
+  overflow-y: auto; /* a short window scrolls the modal instead of cutting it off */
 }
 
 .cp-modal {
@@ -25,6 +24,7 @@
   padding: 20px;
   max-width: 340px;
   width: 100%;
+  margin: auto; /* centred when it fits, top-aligned and scrollable when it doesn't */
   text-align: center;
   font-family: 'Poppins', sans-serif;
 }
@@ -103,4 +103,9 @@
   color: #dc3545;
   font-size: 12px;
   margin: 0 0 10px;
+}
+
+@media (max-height: 560px) {
+  .cp-preview { width: 120px; height: 120px; }
+  .cp-actions-top { margin-bottom: 8px; }
 }

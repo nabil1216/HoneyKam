@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import './App.css'
 
 // Nico's notes (Doc #2 pg 7): "Choose File" and "Selfie" buttons above the
@@ -13,6 +14,7 @@ export default function App({ currentImage }) {
   const [fileBlob, setFileBlob] = useState(null)
   const [cameraError, setCameraError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+  const [uploadError, setUploadError] = useState(null)
 
   const fileInputRef = useRef(null)
   const videoRef = useRef(null)
@@ -33,6 +35,7 @@ export default function App({ currentImage }) {
     setPreviewUrl(null)
     setFileBlob(null)
     setCameraError(null)
+    setUploadError(null)
     setMode('idle')
   }
 
@@ -106,6 +109,7 @@ export default function App({ currentImage }) {
   async function handleAdd() {
     if (!fileBlob || submitting) return
     setSubmitting(true)
+    setUploadError(null)
     try {
       const formData = new FormData()
       formData.append('file', fileBlob, fileBlob.name || 'selfie.jpg')
@@ -114,17 +118,19 @@ export default function App({ currentImage }) {
         window.location.reload()
         return
       }
+      const msg = await res.text()
+      setUploadError(res.status === 400 && msg && msg.length < 200 ? msg : 'Could not save the picture. Please try again.')
     } catch {
-      // fall through to re-enable the button below
+      setUploadError('Could not reach the server. Check your connection and try again.')
     }
     setSubmitting(false)
   }
 
   return (
     <>
-      <button type="button" className="cp-open-btn" onClick={openModal}>Change My Picture</button>
+      <button type="button" className="pp-btn pp-btn-ghost cp-open-btn" onClick={openModal}>Change My Picture</button>
 
-      {open && (
+      {open && createPortal(
         <div className="cp-backdrop" onClick={closeModal}>
           <div className="cp-modal" onClick={(e) => e.stopPropagation()}>
             <h5>Change My Picture</h5>
@@ -142,6 +148,7 @@ export default function App({ currentImage }) {
             </div>
 
             {cameraError && <p className="cp-error">{cameraError}</p>}
+            {uploadError && <p className="cp-error">{uploadError}</p>}
 
             <div className="cp-preview">
               {mode === 'camera' ? (
@@ -170,7 +177,8 @@ export default function App({ currentImage }) {
               <button type="button" className="cp-btn cp-btn-close" onClick={closeModal}>Close</button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   )
