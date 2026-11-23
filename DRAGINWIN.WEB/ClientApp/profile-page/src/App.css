@@ -457,3 +457,6 @@
 
 .pp-ad-thumb + .pp-row-main { min-width: 110px; }
 .pp-ad-thumb + .pp-row-main .pp-tags { flex-wrap: nowrap; }
+
+.pp-won-link { color: inherit; text-decoration: none; }
+.pp-won-link:hover { text-decoration: underline; }

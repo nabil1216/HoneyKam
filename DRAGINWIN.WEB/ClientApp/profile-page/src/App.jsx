@@ -447,8 +447,14 @@ function PublicStage({ profile, channels, catName }) {
                 {b.imageUrl ? <img className="pp-thumb" src={b.imageUrl} alt="" /> : <span className="pp-thumb pp-thumb-none"><i className="fas fa-gift" /></span>}
                 <div className="pp-row-main">
                   <span className="pp-row-title">{b.title}</span>
-                  <span className="pp-tags"><span className="pp-tag pp-tag-barter">For barter</span></span>
+                  <span className="pp-tags">
+                    {b.price && <span className="pp-tag pp-tag-price">${b.price}</span>}
+                    <span className="pp-tag pp-tag-barter">For barter</span>
+                  </span>
                 </div>
+                {b.adId && (
+                  <a className="pp-mini pp-view" href={`/Blog/ProductTitle/${b.adId}`} target="_blank" rel="noreferrer">View <i className="fas fa-arrow-right" /></a>
+                )}
               </li>
             ))}
             {barter.length === 0 && <li className="pp-empty"><p>Nothing up for barter right now.</p></li>}
@@ -728,8 +734,19 @@ export default function App({ profile }) {
             <ul className="pp-list">
               {wonRows.map((w) => (
                 <li key={w.playId} className="pp-row">
+                  <span className="pp-ad-thumb">
+                    {w.imageUrl ? <img src={w.imageUrl} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} /> : <i className="fas fa-gift" />}
+                  </span>
                   <div className="pp-row-main">
-                    <span className="pp-row-title">{w.title || <em className="pp-muted">(item unavailable)</em>}</span>
+                    <span className="pp-row-title">
+                      {w.title
+                        ? (w.adId ? <a className="pp-won-link" href={`/Blog/ProductTitle/${w.adId}`} target="_blank" rel="noreferrer">{w.title}</a> : w.title)
+                        : <em className="pp-muted">Prize{w.prizeAmount ? ` $${w.prizeAmount}` : ''} (product no longer available)</em>}
+                    </span>
+                    <span className="pp-tags">
+                      {(w.price || w.prizeAmount) && <span className="pp-tag pp-tag-price">${w.price || w.prizeAmount}</span>}
+                      {w.won && <span className="pp-tag pp-tag-cat">Won {w.won}</span>}
+                    </span>
                   </div>
                   <select className="pp-select" aria-label={`Status of ${w.title || 'item'}`} value={gifts[w.playId]} onChange={(e) => changeGift(w.playId, e.target.value)}>
                     <option value="Unclaimed">Unclaimed</option>

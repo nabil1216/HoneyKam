@@ -191,13 +191,19 @@ namespace DRAGINWIN.WEB.Controllers
             ViewBag.Video = videos;
             // Items this person has put up for barter (prizes they marked "Barter") - what visitors see.
             ViewBag.Barter = wins.Where(p => p.GiftStatus == GiftStatus.Barter)
-                .Select(p => ads.FirstOrDefault(a => a.Id == p.AwardedAdvertisementId))
-                .Where(a => a != null)
-                .Select(a => new
+                .Select(p =>
                 {
-                    id = a.Id,
-                    title = a.Title,
-                    imageUrl = string.IsNullOrEmpty(a.ImageFile) ? null : $"/Uploads/Advertisement/{a.ImageFile}",
+                    // The product can be gone (the ad was deleted) or the win can pre-date the
+                    // link to it: still list the barter item, as "Prize $amount".
+                    var a = ads.FirstOrDefault(x => x.Id == p.AwardedAdvertisementId);
+                    return new
+                    {
+                        id = p.PlayId,
+                        adId = a != null ? (int?)a.Id : null,
+                        title = a != null ? a.Title : (p.PrizeAmount != null ? $"Prize ${p.PrizeAmount.Value:0.00}" : "Prize"),
+                        imageUrl = a == null || string.IsNullOrEmpty(a.ImageFile) ? null : $"/Uploads/Advertisement/{a.ImageFile}",
+                        price = a != null ? a.Price.ToString("0.00") : (p.PrizeAmount != null ? p.PrizeAmount.Value.ToString("0.00") : null),
+                    };
                 })
                 .ToList();
             ViewBag.Ads = ads.Where(x => x.UserId == target.UserId).ToList();
@@ -209,6 +215,8 @@ namespace DRAGINWIN.WEB.Controllers
                 {
                     p.PlayId,
                     p.GiftStatus,
+                    p.PrizeAmount,
+                    p.CreateDate,
                     Item = ads.FirstOrDefault(a => a.Id == p.AwardedAdvertisementId),
                 }).ToList()
                 : null;

@@ -56,6 +56,11 @@
                 playId = (int)w.PlayId,
                 giftStatus = ((GiftStatus)w.GiftStatus).ToString(),
                 title = w.Item != null ? (string)w.Item.Title : null,
+                adId = w.Item != null ? (int?)w.Item.Id : null,
+                imageUrl = w.Item != null && !string.IsNullOrEmpty((string)w.Item.ImageFile) ? "/Uploads/Advertisement/" + (string)w.Item.ImageFile : null,
+                price = w.Item != null ? ((decimal)w.Item.Price).ToString("0.00") : null,
+                prizeAmount = w.PrizeAmount != null ? ((decimal)w.PrizeAmount).ToString("0.00") : null,
+                won = ((System.DateTime)w.CreateDate).ToString("MMM d, yyyy"),
             }),
         ads = ((IEnumerable<Advertisement>)ViewBag.Ads).OrderByDescending(a => a.Id).Select(a => new { id = a.Id, title = a.Title, imageUrl = string.IsNullOrEmpty(a.ImageFile) ? null : "/Uploads/Advertisement/" + a.ImageFile, price = a.Price.ToString("0.00"), clicks = isOwnProfile ? (int?)a.ClickCount : null }),
     };
