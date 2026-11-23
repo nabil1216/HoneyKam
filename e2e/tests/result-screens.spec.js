@@ -92,7 +92,7 @@ test('"Play now" skips the wait and resets at once; close (x) does too', async (
     await page.waitForTimeout(120)
   }
   await expect(page.locator('[data-state=lose]')).toBeVisible()
-  await page.getByTitle('Close').click()
+  await page.locator('.pb-result-close').click()
   await expect(page.locator('[data-state=lose]')).toHaveCount(0)
 })
 
@@ -144,7 +144,7 @@ async function guestWinLoginBox(page) {
 test('guest wins: closing the login box (x) starts a fresh round', async ({ page }) => {
   const stats = await guestWinLoginBox(page)
   const before = stats.boardLoads
-  await page.locator('#loginModal .close').first().click()
+  await page.locator('#loginModal .am-x').first().click()
   await freshRound(page, stats, before)
 })
 

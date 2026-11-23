@@ -25,10 +25,12 @@ namespace DRAGINWIN.WEB.Controllers
         private readonly PlayManager _playManager;
         private readonly DraginwinDbContext _dbContext;
         private readonly DRAGINWIN.WEB.Services.LiveCheckService _live;
+        private readonly ChannelCategoryManager _categoryManager;
 
         public HomeController(ILogger<HomeController> logger, ChatManager chatManager, UserManager userManager,
             VideoManager videoManager, AdvertisementManager advertisementManager, PlayManager playManager,
-            DraginwinDbContext dbContext, DRAGINWIN.WEB.Services.LiveCheckService live)
+            DraginwinDbContext dbContext, DRAGINWIN.WEB.Services.LiveCheckService live,
+            ChannelCategoryManager categoryManager)
         {
             _logger = logger;
             _chatManager = chatManager;
@@ -38,6 +40,56 @@ namespace DRAGINWIN.WEB.Controllers
             _playManager = playManager;
             _dbContext = dbContext;
             _live = live;
+            _categoryManager = categoryManager;
+        }
+
+        // Header search box (every page): one query across products, public channels
+        // (by title or category) and people. Small capped lists - it is a quick-jump
+        // dropdown, not a results page.
+        [HttpGet]
+        public JsonResult Search(string q)
+        {
+            q = (q ?? "").Trim();
+            if (q.Length < 2) return Json(new { products = new object[0], channels = new object[0], people = new object[0] });
+            if (q.Length > 60) q = q.Substring(0, 60);
+            const int Max = 5;
+
+            var products = _advertisementManager.GetAll()
+                .Where(a => (a.Title ?? "").Contains(q, StringComparison.OrdinalIgnoreCase)
+                         || (a.ProductInfo ?? "").Contains(q, StringComparison.OrdinalIgnoreCase))
+                .Take(Max)
+                .Select(a => new
+                {
+                    id = a.Id,
+                    title = a.Title,
+                    imageUrl = string.IsNullOrEmpty(a.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : $"/Uploads/Advertisement/{a.ImageFile}",
+                    url = $"/Blog/ProductTitle/{a.Id}",
+                }).ToList();
+
+            var categories = _categoryManager.GetAll().Where(c => c.IsActive).ToDictionary(c => c.Id, c => c.Name);
+            var channels = _videoManager.GetAll()
+                .Where(v => v.PrivacyStatus == 0 && v.Link != "Admin" && v.UserId > 0)
+                .Where(v => (v.Title ?? "").Contains(q, StringComparison.OrdinalIgnoreCase)
+                         || (categories.TryGetValue(v.CategoryId, out var cat) && cat.Contains(q, StringComparison.OrdinalIgnoreCase)))
+                .Take(Max)
+                .Select(v => new { v, owner = _userManager.GetUserById(v.UserId)?.UserName })
+                .Where(x => !string.IsNullOrEmpty(x.owner))
+                .Select(x => new
+                {
+                    id = x.v.Id,
+                    title = string.IsNullOrWhiteSpace(x.v.Title) ? x.owner : x.v.Title,
+                    category = categories.TryGetValue(x.v.CategoryId, out var c2) ? c2 : null,
+                    owner = x.owner,
+                    url = $"/Profile/{Uri.EscapeDataString(x.owner)}",
+                }).ToList();
+
+            var people = _userManager.GetAll()
+                .Where(u => !string.IsNullOrEmpty(u.UserName) && u.UserName.Contains(q, StringComparison.OrdinalIgnoreCase))
+                .Take(Max)
+                .Select(u => new { userName = u.UserName, url = $"/Profile/{Uri.EscapeDataString(u.UserName)}" })
+                .ToList();
+
+            return Json(new { products, channels, people });
         }
 
         public IActionResult Index()
