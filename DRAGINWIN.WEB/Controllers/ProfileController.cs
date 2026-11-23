@@ -104,6 +104,20 @@ namespace DRAGINWIN.WEB.Controllers
             return Json(new { slides, offline = list.Any(v => v.PrimaryStatus == 1 && v.Ended) });
         }
 
+        // Chat history menu page: the signed-in user's own chat room (what used to be the
+        // "Your chat" panel on their profile)
+        [HttpGet("Chat")]
+        public IActionResult Chat()
+        {
+            var sessionUser = HttpContext.Session.GetLoginUser();
+            if (sessionUser == null)
+            {
+                return Redirect("/");
+            }
+            ViewBag.Room = sessionUser.UserId;
+            return View();
+        }
+
         [HttpGet("")]
         [HttpGet("{username}")]
         public async System.Threading.Tasks.Task<IActionResult> Profile(string username, string invite = null, string view = null)
@@ -177,13 +191,19 @@ namespace DRAGINWIN.WEB.Controllers
             ViewBag.Video = videos;
             // Items this person has put up for barter (prizes they marked "Barter") - what visitors see.
             ViewBag.Barter = wins.Where(p => p.GiftStatus == GiftStatus.Barter)
-                .Select(p => ads.FirstOrDefault(a => a.Id == p.AwardedAdvertisementId))
-                .Where(a => a != null)
-                .Select(a => new
+                .Select(p =>
                 {
-                    id = a.Id,
-                    title = a.Title,
-                    imageUrl = string.IsNullOrEmpty(a.ImageFile) ? null : $"/Uploads/Advertisement/{a.ImageFile}",
+                    // The product can be gone (the ad was deleted) or the win can pre-date the
+                    // link to it: still list the barter item, as "Prize $amount".
+                    var a = ads.FirstOrDefault(x => x.Id == p.AwardedAdvertisementId);
+                    return new
+                    {
+                        id = p.PlayId,
+                        adId = a != null ? (int?)a.Id : null,
+                        title = a != null ? a.Title : (p.PrizeAmount != null ? $"Prize ${p.PrizeAmount.Value:0.00}" : "Prize"),
+                        imageUrl = a == null || string.IsNullOrEmpty(a.ImageFile) ? null : $"/Uploads/Advertisement/{a.ImageFile}",
+                        price = a != null ? a.Price.ToString("0.00") : (p.PrizeAmount != null ? p.PrizeAmount.Value.ToString("0.00") : null),
+                    };
                 })
                 .ToList();
             ViewBag.Ads = ads.Where(x => x.UserId == target.UserId).ToList();
@@ -195,6 +215,8 @@ namespace DRAGINWIN.WEB.Controllers
                 {
                     p.PlayId,
                     p.GiftStatus,
+                    p.PrizeAmount,
+                    p.CreateDate,
                     Item = ads.FirstOrDefault(a => a.Id == p.AwardedAdvertisementId),
                 }).ToList()
                 : null;
@@ -243,19 +265,30 @@ namespace DRAGINWIN.WEB.Controllers
         {
             var sessionUser = HttpContext.Session.GetLoginUser();
 
-            if (file != null)
+            if (file == null || file.Length == 0)
             {
-                var uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "img", "ProfileImage");
-                Directory.CreateDirectory(uploadsFolder);
-                var path = Path.Combine(uploadsFolder, sessionUser.UserId + ".jpg");
+                return BadRequest("Choose a picture first.");
+            }
 
+            var uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "img", "ProfileImage");
+            Directory.CreateDirectory(uploadsFolder);
+            var path = Path.Combine(uploadsFolder, sessionUser.UserId + ".jpg");
+
+            try
+            {
                 using var image = Image.Load(file.OpenReadStream());
+                // phone photos carry an EXIF rotation: apply it so the picture isn't saved sideways
+                image.Mutate(x => x.AutoOrient());
                 if (image.Width > 500 || image.Height > 500)
                 {
                     image.Mutate(x => x.Resize(new ResizeOptions { Size = new Size(500, 500), Mode = ResizeMode.Max }));
                 }
 
                 image.Save(path, new JpegEncoder());
+            }
+            catch (System.Exception)
+            {
+                return BadRequest("That file isn't a picture we can read. Try a JPG or PNG.");
             }
 
             return Redirect("/Profile");
