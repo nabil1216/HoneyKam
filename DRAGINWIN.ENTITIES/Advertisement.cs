@@ -18,6 +18,8 @@ namespace DRAGINWIN.ENTITIES
         // "Full Specs" link: the advertiser's affiliate / blog page, opens in a new tab
         public string FullSpecsLink { get; set; }
         public decimal Price { get; set; }
+        // How many times a visitor (not the advertiser) opened this ad's page
+        public int ClickCount { get; set; }
 
         [NotMapped]
         public IFormFile ImageLogFile { get; set; }

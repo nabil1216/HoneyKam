@@ -1,6 +1,10 @@
-using System.Linq;
+﻿using System.Linq;
 using DRAGINWIN.MANAGERS;
+using DRAGINWIN.GATEWAY;
+using DRAGINWIN.WEB;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace DRAGINWIN.WEB.Controllers
 {
@@ -8,9 +12,12 @@ namespace DRAGINWIN.WEB.Controllers
     {
         private readonly AdvertisementManager _advertisementManager;
 
-        public BlogController(AdvertisementManager advertisementManager)
+        private readonly DraginwinDbContext _db;
+
+        public BlogController(AdvertisementManager advertisementManager, DraginwinDbContext db)
         {
             _advertisementManager = advertisementManager;
+            _db = db;
         }
 
         public IActionResult ProductTitle(int id)
@@ -19,6 +26,14 @@ namespace DRAGINWIN.WEB.Controllers
             if (advertisement == null)
             {
                 return NotFound();
+            }
+
+            // Profile "Clicks" column: count each visitor opening the ad - not the advertiser looking at their
+            // own ad, and not HEAD/prefetch calls. One atomic UPDATE so simultaneous visitors never lose a click.
+            var viewerId = HttpContext.Session.GetLoginUser()?.UserId;
+            if (HttpMethods.IsGet(Request.Method) && viewerId != advertisement.UserId)
+            {
+                _db.Database.ExecuteSqlInterpolated($"UPDATE Advertisements SET ClickCount = ClickCount + 1 WHERE Id = {id}");
             }
 
             // Client: "the product page looks ugly" - it is a React page now (ClientApp/product-detail).

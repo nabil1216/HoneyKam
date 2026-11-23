@@ -440,3 +440,7 @@
 .pp-hint-note { color: var(--pp-muted); }
 .pp-toast-bad { background: #7a1c14; max-width: min(90vw, 520px); }
 .pp-toast-bad i { color: #ffb4ab; }
+
+.pp-clicks { display: inline-flex; align-items: center; gap: 5px; margin: 0 10px; padding: 3px 10px; border-radius: 999px; background: #fff3d6; color: #1C1421; font-size: 12px; white-space: nowrap; transition: transform .15s, box-shadow .15s; }
+.pp-clicks:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,.2); }
+.pp-clicks i { color: #f5a623; }
