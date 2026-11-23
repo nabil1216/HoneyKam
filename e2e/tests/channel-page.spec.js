@@ -22,6 +22,12 @@ test.afterEach(async ({ page }, info) => {
   }
 })
 
+// a channel now needs a category before "Add channel" unlocks - pick the first one
+const addChannel = async (page) => {
+  await page.locator('.cm-add .cm-chip').first().click()
+  await page.getByRole('button', { name: 'Add channel' }).click()
+}
+
 const row = (page, title) => page.locator('tbody tr', { hasText: title })
 
 test('first look: one box, plain words, no type dropdown, no "embedded link" riddle', async ({ page }) => {
@@ -44,7 +50,7 @@ test('paste a YouTube share link: detected, previewed, titled, added - no other 
   await expect(page.locator('.cm-preview iframe')).toHaveAttribute('src', new RegExp(`youtube\\.com/embed/${ID}`))
   // title is filled in for you when YouTube can be reached; either way we set our own so the test is repeatable
   await page.fill('#cm-add-title', title)
-  await page.getByRole('button', { name: 'Add channel' }).click()
+  await addChannel(page)
   // the row is the real proof (the toast only shows for 1.8s, which a busy server can outlast)
   const r = row(page, title)
   await expect(r).toBeVisible({ timeout: 15000 })
@@ -69,7 +75,7 @@ test('paste a whole <iframe> embed code (what "Share > Embed" gives you)', async
   await page.fill('#cm-add-input', `<iframe width="560" height="315" src="https://www.youtube.com/embed/${ID}?si=x" title="YouTube video player" allowfullscreen></iframe>`)
   await expect(page.locator('.cm-status-ok')).toContainText('YouTube video')
   await page.fill('#cm-add-title', title)
-  await page.getByRole('button', { name: 'Add channel' }).click()
+  await addChannel(page)
   await expect(row(page, title).locator('.cm-channel-link')).toHaveText(`https://www.youtube.com/embed/${ID}`)
 })
 
@@ -78,7 +84,7 @@ test('Twitch: name, link or embed code all become a Twitch channel', async ({ pa
   await page.fill('#cm-add-input', 'https://www.twitch.tv/shroud')
   await expect(page.locator('.cm-status-ok')).toContainText('Twitch')
   await page.fill('#cm-add-title', title)
-  await page.getByRole('button', { name: 'Add channel' }).click()
+  await addChannel(page)
   const r = row(page, title)
   await expect(r).toBeVisible({ timeout: 15000 }) // a busy server can take a while to answer the add
   await expect(r.locator('.cm-badge-twitch')).toHaveText('Twitch')
@@ -104,7 +110,7 @@ test('edit: change a channel by pasting any link; Save only when it is valid', a
   await page.fill('#cm-add-input', `https://youtu.be/${ID}`)
   await expect(page.locator('.cm-status-ok')).toBeVisible()
   await page.fill('#cm-add-title', title)
-  await page.getByRole('button', { name: 'Add channel' }).click()
+  await addChannel(page)
   const r = row(page, title)
   await expect(r).toBeVisible()
   await r.getByRole('button', { name: 'Edit' }).click()
@@ -123,7 +129,7 @@ test('delete asks first, and the table says what each column and button does', a
   const title = tag(info)
   await page.fill('#cm-add-input', 'twitch.tv/shroud')
   await page.fill('#cm-add-title', title)
-  await page.getByRole('button', { name: 'Add channel' }).click()
+  await addChannel(page)
   const r = row(page, title)
   await expect(r).toBeVisible()
   await expect(page.locator('th', { hasText: 'Actions' })).toBeVisible()
@@ -199,10 +205,10 @@ test('Main channel: one at a time, clearly marked, easy to change', async ({ pag
   const rowB = page.locator('tbody tr', { hasText: t[1] })
   await expect(rowB.locator('.cm-main-badge')).toHaveText(/Main/)
   await expect(rowB).toHaveClass(/cm-row-main/)
-  // moving the main row keeps it main; picking another moves the badge (never two)
+  // only a live stream can be main: C is a recorded video, so it is refused and B stays main (never two)
   await page.getByRole('button', { name: `Make ${t[2]} your main channel` }).click()
-  await expect(page.locator('tbody tr', { hasText: t[2] }).locator('.cm-main-badge')).toBeVisible()
-  await expect(rowB.locator('.cm-main-badge')).toHaveCount(0)
-  await expect(rowB.getByRole('button', { name: /Make .* your main channel/ })).toBeVisible()
+  await expect(page.getByText(/recorded video\. Only a live stream can be your main channel/)).toBeVisible()
+  await expect(page.locator('tbody tr', { hasText: t[2] }).locator('.cm-main-badge')).toHaveCount(0)
+  await expect(rowB.locator('.cm-main-badge')).toHaveText(/Main/)
   expect(await page.locator('.cm-main-badge').count(), 'only one main channel').toBe(1)
 })
