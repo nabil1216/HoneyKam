@@ -674,6 +674,11 @@ export default function App({ profile }) {
                   <span className="pp-row-title">{a.title}</span>
                   <span className="pp-tags"><span className="pp-tag pp-tag-price">${a.price}</span></span>
                 </div>
+                {a.clicks != null && (
+                  <span className="pp-clicks" title="Times visitors opened this ad">
+                    <i className="fas fa-mouse-pointer" /> <b>{a.clicks}</b> {a.clicks === 1 ? 'click' : 'clicks'}
+                  </span>
+                )}
                 <a className="pp-mini pp-view" href={`/Blog/ProductTitle/${a.id}`} target="_blank" rel="noreferrer">View <i className="fas fa-arrow-right" /></a>
               </li>
             ))}

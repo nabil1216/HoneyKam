@@ -30,6 +30,9 @@ namespace DRAGINWIN.GATEWAY.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("ClickCount")
+                        .HasColumnType("int");
+
                     b.Property<string>("FullSpecification")
                         .HasColumnType("nvarchar(max)");
 

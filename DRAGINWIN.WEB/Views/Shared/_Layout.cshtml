@@ -115,14 +115,16 @@
       visibility: visible;
       transition: opacity .2s ease, visibility 0s linear 0s;
       pointer-events: auto;
-      animation: dropdown-swing-in .35s cubic-bezier(.2,.8,.2,1);
+      animation: dropdown-swing-in .18s ease-out;
     }
-    /* The swing starts ~90px past the right edge; clip (unlike hidden, it
+    /* Client: "menu click needs 2/3 times" - the old 90px sideways swing meant a quick click on an item
+       landed on empty space (closing the menu). Now it only drops in 8px, so an item is under the cursor
+       from the first instant. Clip (unlike hidden, it
        creates no scroll container) so that never flashes a horizontal
        scrollbar or widens the page mid-animation. */
     html, body { overflow-x: clip; }
     @@keyframes dropdown-swing-in {
-      from { translate: 90px 0; opacity: 0; }
+      from { translate: 0 -8px; opacity: 0; }
       to   { translate: 0 0;    opacity: 1; }
     }
     @@media (prefers-reduced-motion: reduce) {
