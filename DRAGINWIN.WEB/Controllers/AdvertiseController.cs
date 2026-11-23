@@ -13,6 +13,8 @@ using AutoMapper;
 using Microsoft.AspNetCore.Hosting;
 using DRAGINWIN.WEB.Middlewares;
 using DRAGINWIN.WEB;
+using SixLabors.ImageSharp.Processing;
+using SixLabors.ImageSharp.Formats.Jpeg;
 
 namespace DRAGINWIN.WEB.Controllers
 {
@@ -31,19 +33,45 @@ namespace DRAGINWIN.WEB.Controllers
             _webHostEnvironment = webHostEnvironment;
             _advertisementManager = advertisementManager;
         }
+        // Ad entry (client spec): 1 title, 2 picture (4:3), 3 designated website, 4 video (link or
+        // upload), 5 description, 6 "Full Specs" link. Limits live in AdvertisementVM.
         [LoginRequired]
         [HttpPost]
+        [RequestSizeLimit(AdvertisementVM.VideoMaxBytes + 10 * 1024 * 1024)]
+        [RequestFormLimits(MultipartBodyLengthLimit = AdvertisementVM.VideoMaxBytes + 10 * 1024 * 1024)]
         public IActionResult Index(AdvertisementVM model)
         {
             var userId = HttpContext.Session.GetLoginUser()?.UserId ?? 0;
 
             if (model.Id == 0 && model.ImageLoFile == null)
             {
-                ModelState.AddModelError(nameof(model.ImageLoFile), "The Image File field is required.");
+                ModelState.AddModelError(nameof(model.ImageLoFile), "Choose a product picture.");
+            }
+            if (model.ImageLoFile != null)
+            {
+                var imageError = CheckImage(model.ImageLoFile);
+                if (imageError != null) ModelState.AddModelError(nameof(model.ImageLoFile), imageError);
+            }
+
+            model.ProductLink = NormalizeUrl(model.ProductLink);
+            model.FullSpecsLink = NormalizeUrl(model.FullSpecsLink);
+            model.VideoLink = string.IsNullOrWhiteSpace(model.VideoLink) ? null : NormalizeUrl(model.VideoLink);
+            if (model.ProductLink == null) ModelState.AddModelError(nameof(model.ProductLink), "Enter a valid website, e.g. casio.com/camera810.");
+            if (model.FullSpecsLink == null) ModelState.AddModelError(nameof(model.FullSpecsLink), "Enter a valid Full Specs link.");
+            if (!string.IsNullOrWhiteSpace(Request.Form["VideoLink"]) && model.VideoLink == null)
+                ModelState.AddModelError(nameof(model.VideoLink), "Enter a valid video link.");
+
+            if (model.VideoUpload != null)
+            {
+                if (model.VideoUpload.Length > AdvertisementVM.VideoMaxBytes)
+                    ModelState.AddModelError(nameof(model.VideoUpload), "Video must be 50 MB or smaller.");
+                else if (!(model.VideoUpload.ContentType ?? "").StartsWith("video/"))
+                    ModelState.AddModelError(nameof(model.VideoUpload), "Upload a video file (MP4, WebM...).");
             }
 
             if (!ModelState.IsValid)
             {
+                ViewBag.MyAds = _advertisementManager.GetAll().Where(x => x.UserId == userId).ToList();
                 return View(model);
             }
 
@@ -53,7 +81,8 @@ namespace DRAGINWIN.WEB.Controllers
             ENTITIES.SweetAlert.SweetAlert msg;
             if (advertisement.Id == 0)
             {
-                advertisement.ImageFile = UploadedFile(model.ImageLoFile);
+                advertisement.ImageFile = SaveAdImage(model.ImageLoFile);
+                advertisement.VideoFile = model.VideoUpload != null ? UploadedFile(model.VideoUpload) : null;
 
                 int response = _advertisementManager.save(advertisement);// Save
                 msg = response == -1 ? sweetAlert.Existing() : response == 1 ? sweetAlert.Save() : sweetAlert.Error();
@@ -76,8 +105,11 @@ namespace DRAGINWIN.WEB.Controllers
                 // unless a new one was uploaded this request - keep the
                 // existing file in that case instead of overwriting it with null.
                 advertisement.ImageFile = model.ImageLoFile != null
-                    ? UploadedFile(model.ImageLoFile)
+                    ? SaveAdImage(model.ImageLoFile)
                     : existing.ImageFile;
+                advertisement.VideoFile = model.VideoUpload != null
+                    ? UploadedFile(model.VideoUpload)
+                    : (model.VideoLink != null ? null : existing.VideoFile);
 
                 int response = _advertisementManager.updateAdvertisement(advertisement);// update
                 msg = response == -1 ? sweetAlert.Existing() : response == 1 ? sweetAlert.Update() : sweetAlert.Error();
@@ -133,6 +165,51 @@ namespace DRAGINWIN.WEB.Controllers
         }
 
 
+
+        // Picture rule: any real image up to 15 MB is accepted - it is cropped to 4:3 and compressed on save
+        // (SaveAdImage), so the advertiser never has to resize anything.
+        private static string CheckImage(IFormFile file)
+        {
+            if (file.Length > AdvertisementVM.ImageMaxBytes) return "Picture is too large (15 MB max).";
+            try
+            {
+                using var stream = file.OpenReadStream();
+                return SixLabors.ImageSharp.Image.Identify(stream) == null ? "That file is not a picture." : null;
+            }
+            catch (Exception)
+            {
+                return "That file is not a readable picture (use JPG, PNG or WebP).";
+            }
+        }
+
+        // Centre-crop to 4:3, shrink to at most 1200x900 and save as a compressed JPEG.
+        private string SaveAdImage(IFormFile file)
+        {
+            string uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "Uploads/Advertisement");
+            Directory.CreateDirectory(uploadsFolder);
+            string name = Guid.NewGuid().ToString() + ".jpg";
+            using var image = SixLabors.ImageSharp.Image.Load(file.OpenReadStream());
+            image.Mutate(x => x.AutoOrient().Resize(new SixLabors.ImageSharp.Processing.ResizeOptions
+            {
+                Size = new SixLabors.ImageSharp.Size(1200, 900),
+                Mode = SixLabors.ImageSharp.Processing.ResizeMode.Crop,
+                Position = SixLabors.ImageSharp.Processing.AnchorPositionMode.Center
+            }));
+            SixLabors.ImageSharp.ImageExtensions.SaveAsJpeg(image, Path.Combine(uploadsFolder, name), new JpegEncoder { Quality = 82 });
+            return name;
+        }
+
+        // Advertisers type "casio.com/camera810" or paste a full address: store a clean http(s) URL, or null.
+        private static string NormalizeUrl(string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return null;
+            raw = raw.Trim();
+            if (!raw.Contains("://")) raw = "https://" + raw;
+            if (!Uri.TryCreate(raw, UriKind.Absolute, out var uri)) return null;
+            if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) return null;
+            if (!uri.Host.Contains('.')) return null;
+            return uri.ToString();
+        }
 
         // File Upload
         private string UploadedFile(IFormFile file)

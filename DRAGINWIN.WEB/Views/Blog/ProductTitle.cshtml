@@ -1,4 +1,4 @@
-@model DRAGINWIN.ENTITIES.Advertisement
+﻿@model DRAGINWIN.ENTITIES.Advertisement
 @{
     ViewData["Title"] = Model.Title;
     ViewData["BodyClass"] = "compact-page"; // slim header/footer, like the home page: one screen, no wasted space
@@ -13,6 +13,8 @@
         productLink = Model.ProductLink,
         videoLink = Model.VideoLink,
         videoEmbedUrl = ViewBag.VideoEmbedUrl as string,
+        videoFileUrl = string.IsNullOrEmpty(Model.VideoFile) ? null : $"/Uploads/Advertisement/{Model.VideoFile}",
+        fullSpecsLink = Model.FullSpecsLink,
         productInfo = Model.ProductInfo,
         fullSpecification = Model.FullSpecification,
     };

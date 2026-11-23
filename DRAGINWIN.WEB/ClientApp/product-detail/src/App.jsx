@@ -93,6 +93,8 @@ export default function App({ product }) {
   const store = safeUrl(product.productLink)
   const video = safeUrl(product.videoLink)
   const embed = safeUrl(product.videoEmbedUrl)
+  const uploaded = product.videoFileUrl || null
+  const fullSpecs = safeUrl(product.fullSpecsLink)
   const specs = parseSpecs(product.fullSpecification)
   const longInfo = (product.productInfo || '').length > 150
 
@@ -142,7 +144,7 @@ export default function App({ product }) {
   }
 
   function watchVideo(e) {
-    if (!embed) return
+    if (!embed && !uploaded) return
     e.preventDefault()
     videoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
@@ -152,7 +154,7 @@ export default function App({ product }) {
   // description, buttons, the video (sized to the room that is left) and specs on the right.
   // A long spec list scrolls inside its own box, never the page.
   return (
-    <article className={`pd-root${embed ? '' : ' pd-novideo'}`}>
+    <article className={`pd-root${embed || uploaded ? '' : ' pd-novideo'}`}>
       <div className="pd-top">
         <a className="pd-back" href="/">
           <Icon name="arrow-left" /> Back to the game
@@ -206,8 +208,13 @@ export default function App({ product }) {
                 <Icon name="shopping-bag" /> View in store
               </a>
             )}
-            {video && (
-              <a className="pd-btn pd-btn-ghost" href={video} target="_blank" rel="noopener noreferrer" onClick={watchVideo}>
+            {fullSpecs && (
+              <a className="pd-btn pd-btn-ghost" href={fullSpecs} target="_blank" rel="noopener noreferrer" style={{ color: '#0645ad', textDecoration: 'underline' }}>
+                Full Specs
+              </a>
+            )}
+            {(video || uploaded) && (
+              <a className="pd-btn pd-btn-ghost" href={video || '#'} target="_blank" rel="noopener noreferrer" onClick={watchVideo}>
                 <Icon name="play-circle" /> Watch video
               </a>
             )}
@@ -216,6 +223,14 @@ export default function App({ product }) {
             </button>
           </div>
         </div>
+
+        {uploaded && !embed && (
+          <Reveal className="pd-videoslot" innerRef={videoRef} delay={60}>
+            <div className="pd-video">
+              <video src={uploaded} controls preload="metadata" style={{ width: '100%', height: '100%', background: '#000' }} />
+            </div>
+          </Reveal>
+        )}
 
         {embed && (
           <Reveal className="pd-videoslot" innerRef={videoRef} delay={60}>
