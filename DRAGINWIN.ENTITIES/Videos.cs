@@ -41,6 +41,15 @@ namespace DRAGINWIN.ENTITIES
         public int Status { get; set; }
 
 
+        /// <summary>
+        /// ChannelCategory.Id this channel is filed under; 0 = not set (shown as "Other").
+        /// </summary>
+        public int CategoryId { get; set; }
+
+        /// <summary>Not a column: set on a MAIN channel whose live stream has finished (it is no longer live, so it stops being the default).</summary>
+        [NotMapped]
+        public bool Ended { get; set; }
+
         public int AutoMute { get; set; }
         public int AutoPlay { get; set; }
     }

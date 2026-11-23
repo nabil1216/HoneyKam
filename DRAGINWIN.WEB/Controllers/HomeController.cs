@@ -24,10 +24,11 @@ namespace DRAGINWIN.WEB.Controllers
         private readonly AdvertisementManager _advertisementManager;
         private readonly PlayManager _playManager;
         private readonly DraginwinDbContext _dbContext;
+        private readonly DRAGINWIN.WEB.Services.LiveCheckService _live;
 
         public HomeController(ILogger<HomeController> logger, ChatManager chatManager, UserManager userManager,
             VideoManager videoManager, AdvertisementManager advertisementManager, PlayManager playManager,
-            DraginwinDbContext dbContext)
+            DraginwinDbContext dbContext, DRAGINWIN.WEB.Services.LiveCheckService live)
         {
             _logger = logger;
             _chatManager = chatManager;
@@ -36,6 +37,7 @@ namespace DRAGINWIN.WEB.Controllers
             _advertisementManager = advertisementManager;
             _playManager = playManager;
             _dbContext = dbContext;
+            _live = live;
         }
 
         public IActionResult Index()
@@ -43,7 +45,7 @@ namespace DRAGINWIN.WEB.Controllers
             return View();
         }
 
-        public JsonResult GetVideoSlides()
+        public async System.Threading.Tasks.Task<JsonResult> GetVideoSlides()
         {
             var curated = _videoManager.GetAll()
                 .Where(x => x.PrivacyStatus == 0)
@@ -61,6 +63,9 @@ namespace DRAGINWIN.WEB.Controllers
                 ? _videoManager.GetFirstOrDefault(x => x.UserId == sessionUser.UserId && x.PrimaryStatus == 1)
                 : null;
 
+            // the main channel is the default, so it only goes first while it is live
+            if (ownPrimary != null && (await _live.MainEndedAsync(new[] { ownPrimary })).Contains(ownPrimary.Id)) ownPrimary = null;
+
             var slides = new List<Videos>();
             if (ownPrimary != null)
             {
@@ -68,7 +73,13 @@ namespace DRAGINWIN.WEB.Controllers
             }
             slides.AddRange(curated.Where(v => ownPrimary == null || v.Id != ownPrimary.Id));
 
-            var result = slides.Take(6).Select(p => new { status = p.Status, link = p.Link }).ToList();
+            // userName = whose channel it is. Admin-curated slides have no real owner, so none.
+            var result = slides.Take(6).Select(p => new
+            {
+                status = p.Status,
+                link = p.Link,
+                userName = p.Link == "Admin" ? null : _userManager.GetUserById(p.UserId)?.UserName,
+            }).ToList();
 
             // Nico: "Always playing (something)" - if no admin-curated
             // channel and no logged-in user's own primary channel exist yet,
@@ -82,7 +93,7 @@ namespace DRAGINWIN.WEB.Controllers
             // reason. https://www.youtube.com/watch?v=6MfOUVMAcWU
             if (result.Count == 0)
             {
-                result.Add(new { status = 1, link = "https://www.youtube.com/embed/6MfOUVMAcWU" });
+                result.Add(new { status = 1, link = "https://www.youtube.com/embed/6MfOUVMAcWU", userName = (string)null });
             }
 
             return Json(new { slides = result });
@@ -147,7 +158,7 @@ namespace DRAGINWIN.WEB.Controllers
 
         public JsonResult GetAllChatSubmit()
         {
-            var chats = _chatManager.GetAll();
+            var chats = _chatManager.GetAll().Where(c => c.RoomUserId == 0).ToList(); // profile rooms have their own chat
             var users = _userManager.GetAll();
             var chatList = (from user in users
                             join chat in chats

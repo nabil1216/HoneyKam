@@ -3,8 +3,12 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 
-createRoot(document.getElementById('video-root')).render(
+const rootEl = document.getElementById('video-root')
+
+// Home page: no data attribute, plays the curated slides. A public profile points it at that
+// person's own channels with data-slides-url.
+createRoot(rootEl).render(
   <StrictMode>
-    <App />
+    <App slidesUrl={rootEl.dataset.slidesUrl} />
   </StrictMode>,
 )

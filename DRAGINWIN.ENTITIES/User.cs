@@ -31,6 +31,12 @@ namespace DRAGINWIN.ENTITIES
         public DateTime CreateDate { get; set; }
         public string DOB { get; set; }
 
+        /// <summary>
+        /// Private code in this user's shared profile link (?invite=CODE). Whoever opens that link
+        /// while signed in is invited to chat on this user's profile. Created on first need.
+        /// </summary>
+        public string ChatInviteCode { get; set; }
+
         [NotMapped] public string file { get; set; }
 
 

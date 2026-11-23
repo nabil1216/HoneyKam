@@ -36,9 +36,12 @@ function embedUrl(s) {
 
 const FRAME_ALLOW = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
 
-export default function App() {
+export default function App({ slidesUrl }) {
   const [slides, setSlides] = useState([])
   const [index, setIndex] = useState(0)
+  // A profile whose main (default) channel is no longer live says so instead of playing a recording;
+  // picking any channel (dots, arrows, the page's list) starts that one.
+  const [offline, setOffline] = useState(false)
   // 'inline' = in the page at the live spot; 'float' = in-page window
   // (draggable/resizable); 'pip' = OS-level always-on-top window.
   const [mode, setMode] = useState('inline')
@@ -116,11 +119,33 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    fetch('/Home/GetVideoSlides')
+    fetch(slidesUrl || '/Home/GetVideoSlides')
       .then((r) => r.json())
-      .then((data) => setSlides(data.slides || []))
+      .then((data) => {
+        setSlides(data.slides || [])
+        setOffline(!!data.offline)
+      })
       .catch(() => {})
+  }, [slidesUrl])
+
+  function goTo(i) {
+    setOffline(false)
+    setIndex(i)
+  }
+
+  // Lets the page around the player (a profile's channel list) pick a channel, and tells it which
+  // one is playing: window events, so the two separate apps need no shared code.
+  useEffect(() => {
+    const onSelect = (e) => goTo(Number(e.detail && e.detail.index) || 0)
+    window.addEventListener('draginwin:select-channel', onSelect)
+    return () => window.removeEventListener('draginwin:select-channel', onSelect)
   }, [])
+
+  useEffect(() => {
+    if (slides.length === 0) return
+    const i = offline ? -1 : ((index % slides.length) + slides.length) % slides.length
+    window.dispatchEvent(new CustomEvent('draginwin:channel-changed', { detail: { index: i } }))
+  }, [index, slides.length, offline])
 
   useEffect(() => {
     const closePopup = () => pipRef.current?.close()
@@ -298,6 +323,18 @@ export default function App() {
   return (
     <>
       <div className="slideshow-container">
+        {offline ? (
+          <div className="player-offline" role="status">
+            <i className="fas fa-broadcast-tower" aria-hidden="true" />
+            <p className="player-offline-title">Nothing is live in this channel right now</p>
+            <p className="player-offline-sub">Check back later{slides.length > 0 ? ', or watch a recorded video.' : '.'}</p>
+            {slides.length > 0 && (
+              <button type="button" className="player-offline-btn" onClick={() => goTo(0)}>
+                <i className="fas fa-play" aria-hidden="true" /> Watch a recording
+              </button>
+            )}
+          </div>
+        ) : (
         <div className="mySlides" style={{ display: 'block' }}>
           <div className="embed-responsive embed-responsive-16by9" style={{ borderRadius: 10 }}>
             {mode !== 'inline' && (
@@ -357,10 +394,10 @@ export default function App() {
                   <>
                     <div className="chan-hotspot chan-hotspot-prev" onPointerEnter={showChanArrows} onPointerMove={showChanArrows} onPointerDown={showChanArrows} />
                     <div className="chan-hotspot chan-hotspot-next" onPointerEnter={showChanArrows} onPointerMove={showChanArrows} onPointerDown={showChanArrows} />
-                    <button className={`chan-overlay-btn chan-overlay-prev${chanArrowsVisible ? ' chan-overlay-visible' : ''}`} onClick={() => setIndex(safeIndex - 1)} onPointerEnter={showChanArrows} onPointerDown={showChanArrows} title="Previous channel">
+                    <button className={`chan-overlay-btn chan-overlay-prev${chanArrowsVisible ? ' chan-overlay-visible' : ''}`} onClick={() => goTo(safeIndex - 1)} onPointerEnter={showChanArrows} onPointerDown={showChanArrows} title="Previous channel">
                       <i className="fas fa-chevron-left" aria-hidden="true" />
                     </button>
-                    <button className={`chan-overlay-btn chan-overlay-next${chanArrowsVisible ? ' chan-overlay-visible' : ''}`} onClick={() => setIndex(safeIndex + 1)} onPointerEnter={showChanArrows} onPointerDown={showChanArrows} title="Next channel">
+                    <button className={`chan-overlay-btn chan-overlay-next${chanArrowsVisible ? ' chan-overlay-visible' : ''}`} onClick={() => goTo(safeIndex + 1)} onPointerEnter={showChanArrows} onPointerDown={showChanArrows} title="Next channel">
                       <i className="fas fa-chevron-right" aria-hidden="true" />
                     </button>
                   </>
@@ -385,6 +422,7 @@ export default function App() {
             <i className="fas fa-external-link-alt" aria-hidden="true" />
           </button>
         </div>
+        )}
       </div>
       {/* Nico: one row between the video and the chat with everything that
           used to be two separate rows (social icons + channel switcher).
@@ -397,12 +435,20 @@ export default function App() {
           <button
             type="button"
             className="channel-prevnext-btn channel-prevnext-left"
-            onClick={() => setIndex(safeIndex - 1)}
+            onClick={() => goTo(safeIndex - 1)}
           >
             <i className="fas fa-chevron-left" aria-hidden="true" />
             <span className="channel-prevnext-label">Prev Channel</span>
           </button>
         )}
+        {/* whose channel is playing */}
+        <div className="channel-now">
+          {slide.userName && (
+            <span className="channel-now-owner">
+              <i className="fas fa-user" aria-hidden="true" /> {slide.userName}
+            </span>
+          )}
+        </div>
         {slides.length > 1 && (
           // Nico: client's reference layout (old mockup) - Prev Channel
           // grouped with the social icons on the left, dots in the
@@ -423,11 +469,11 @@ export default function App() {
                 <button
                   key={i}
                   type="button"
-                  className={`channel-dot${i === safeIndex ? ' channel-dot-active' : ''}`}
-                  onClick={() => setIndex(i)}
+                  className={`channel-dot${i === safeIndex && !offline ? ' channel-dot-active' : ''}`}
+                  onClick={() => goTo(i)}
                 >
                   <span className={`channel-dot-bubble${nearRightEdge ? ' channel-dot-bubble-right' : ''}`}>
-                    {s.title || `Channel ${i + 1}`}
+                    {s.userName ? `${s.userName}'s channel` : `Channel ${i + 1}`}
                   </span>
                 </button>
               )
@@ -438,7 +484,7 @@ export default function App() {
           <button
             type="button"
             className="channel-prevnext-btn channel-prevnext-right"
-            onClick={() => setIndex(safeIndex + 1)}
+            onClick={() => goTo(safeIndex + 1)}
           >
             <span className="channel-prevnext-label">Next Channel</span>
             <i className="fas fa-chevron-right" aria-hidden="true" />
