@@ -5,6 +5,7 @@
 
 @{
         ViewData["Title"] = "Advertise Page";
+    ViewData["BodyClass"] = "compact-page"; // slim header/footer, same as the home page
         User LoginCred = null;
         var getSession = ViewContext.HttpContext.Session.GetString("LoginCred");
         if (getSession != null)
