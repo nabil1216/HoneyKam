@@ -24,10 +24,11 @@ namespace DRAGINWIN.WEB.Controllers
         private readonly AdvertisementManager _advertisementManager;
         private readonly PlayManager _playManager;
         private readonly DraginwinDbContext _dbContext;
+        private readonly DRAGINWIN.WEB.Services.LiveCheckService _live;
 
         public HomeController(ILogger<HomeController> logger, ChatManager chatManager, UserManager userManager,
             VideoManager videoManager, AdvertisementManager advertisementManager, PlayManager playManager,
-            DraginwinDbContext dbContext)
+            DraginwinDbContext dbContext, DRAGINWIN.WEB.Services.LiveCheckService live)
         {
             _logger = logger;
             _chatManager = chatManager;
@@ -36,6 +37,7 @@ namespace DRAGINWIN.WEB.Controllers
             _advertisementManager = advertisementManager;
             _playManager = playManager;
             _dbContext = dbContext;
+            _live = live;
         }
 
         public IActionResult Index()
@@ -43,7 +45,7 @@ namespace DRAGINWIN.WEB.Controllers
             return View();
         }
 
-        public JsonResult GetVideoSlides()
+        public async System.Threading.Tasks.Task<JsonResult> GetVideoSlides()
         {
             var curated = _videoManager.GetAll()
                 .Where(x => x.PrivacyStatus == 0)
@@ -60,6 +62,9 @@ namespace DRAGINWIN.WEB.Controllers
             var ownPrimary = sessionUser != null
                 ? _videoManager.GetFirstOrDefault(x => x.UserId == sessionUser.UserId && x.PrimaryStatus == 1)
                 : null;
+
+            // the main channel is the default, so it only goes first while it is live
+            if (ownPrimary != null && (await _live.MainEndedAsync(new[] { ownPrimary })).Contains(ownPrimary.Id)) ownPrimary = null;
 
             var slides = new List<Videos>();
             if (ownPrimary != null)
@@ -153,7 +158,7 @@ namespace DRAGINWIN.WEB.Controllers
 
         public JsonResult GetAllChatSubmit()
         {
-            var chats = _chatManager.GetAll();
+            var chats = _chatManager.GetAll().Where(c => c.RoomUserId == 0).ToList(); // profile rooms have their own chat
             var users = _userManager.GetAll();
             var chatList = (from user in users
                             join chat in chats

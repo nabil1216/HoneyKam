@@ -149,12 +149,40 @@ namespace DRAGINWIN.GATEWAY.Migrations
                     b.Property<string>("Message")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("RoomUserId")
+                        .HasColumnType("int");
+
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
                     b.HasKey("ChatId");
 
                     b.ToTable("Chats");
+                });
+
+            modelBuilder.Entity("DRAGINWIN.ENTITIES.ChatInvite", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("InvitedUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OwnerUserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerUserId", "InvitedUserId")
+                        .IsUnique();
+
+                    b.ToTable("ChatInvites");
                 });
 
             modelBuilder.Entity("DRAGINWIN.ENTITIES.GameCounter", b =>
@@ -212,6 +240,10 @@ namespace DRAGINWIN.GATEWAY.Migrations
 
                     b.Property<int>("Active")
                         .HasColumnType("int");
+
+                    b.Property<string>("ChatInviteCode")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
 
                     b.Property<string>("City")
                         .HasColumnType("nvarchar(max)");

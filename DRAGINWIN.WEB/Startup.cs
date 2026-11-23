@@ -49,6 +49,9 @@ namespace DRAGINWIN.WEB
             services.AddScoped<ChatManager>();
             services.AddScoped<VideoManager>();
             services.AddScoped<ChannelCategoryManager>();
+            services.AddScoped<ChatInviteManager>();
+            services.AddMemoryCache();
+            services.AddSingleton<DRAGINWIN.WEB.Services.LiveCheckService>();
             services.AddScoped<PlayManager>();
             services.AddScoped<AdvertisementManager>();
 

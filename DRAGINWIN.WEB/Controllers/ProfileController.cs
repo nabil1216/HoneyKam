@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using DRAGINWIN.ENTITIES;
@@ -20,24 +21,92 @@ namespace DRAGINWIN.WEB.Controllers
         private readonly UserManager _userManager;
         private readonly VideoManager _videoManager;
         private readonly ChannelCategoryManager _categoryManager;
+        private readonly ChatManager _chatManager;
+        private readonly ChatInviteManager _inviteManager;
+        private readonly DRAGINWIN.WEB.Services.LiveCheckService _live;
         private readonly AdvertisementManager _advertisementManager;
         private readonly PlayManager _playManager;
         private readonly IWebHostEnvironment _webHostEnvironment;
 
         public ProfileController(UserManager userManager, VideoManager videoManager, AdvertisementManager advertisementManager,
-            PlayManager playManager, IWebHostEnvironment webHostEnvironment, ChannelCategoryManager categoryManager)
+            PlayManager playManager, IWebHostEnvironment webHostEnvironment, ChannelCategoryManager categoryManager, ChatManager chatManager, ChatInviteManager inviteManager, DRAGINWIN.WEB.Services.LiveCheckService live)
         {
             _userManager = userManager;
             _videoManager = videoManager;
             _categoryManager = categoryManager;
+            _chatManager = chatManager;
+            _inviteManager = inviteManager;
+            _live = live;
             _advertisementManager = advertisementManager;
             _playManager = playManager;
             _webHostEnvironment = webHostEnvironment;
         }
 
+        // What visitors see: the owner's public channels, their main channel first - but only while that
+        // main channel is still live (a main whose stream ended, or a recording, drops back into the
+        // normal order and is marked Ended for its owner). The list and the player's slides share this.
+        private async System.Threading.Tasks.Task<List<Videos>> PublicChannelsAsync(int userId)
+        {
+            var list = _videoManager.GetAll()
+                .Where(x => x.Link != "Admin" && x.UserId == userId && x.PrivacyStatus == 0)
+                .ToList();
+            var ended = await _live.MainEndedAsync(list);
+            list.ForEach(v => v.Ended = ended.Contains(v.Id));
+            return list.OrderByDescending(v => v.PrimaryStatus == 1 && !v.Ended).ThenBy(v => v.Rank).ThenBy(v => v.Id).ToList();
+        }
+
+        private IEnumerable<Videos> OwnerChannels(int userId, bool includePrivate)
+        {
+            return _videoManager.GetAll()
+                .Where(x => x.Link != "Admin" && x.UserId == userId && (includePrivate || x.PrivacyStatus == 0))
+                .OrderBy(x => x.Rank).ThenBy(x => x.Id);
+        }
+
+        private void ApplyInvite(User owner, User viewer, string code)
+        {
+            var key = ChatInviteManager.SessionKey(owner.UserId);
+            // only a correct code is remembered (a wrong one must not overwrite a good one)
+            if (!string.IsNullOrEmpty(code) && !string.IsNullOrEmpty(owner.ChatInviteCode) && code == owner.ChatInviteCode)
+            {
+                HttpContext.Session.SetString(key, code);
+            }
+
+            // Opening the link signed out only unlocks the page for this browser; once they register
+            // or sign in, the invite is recorded so they can chat (and open it again later).
+            var remembered = HttpContext.Session.GetString(key);
+            if (viewer != null && !string.IsNullOrEmpty(remembered) && remembered == owner.ChatInviteCode
+                && viewer.UserId != owner.UserId
+                && _inviteManager.GetFirstOrDefault(i => i.OwnerUserId == owner.UserId && i.InvitedUserId == viewer.UserId) == null)
+            {
+                _inviteManager.Add(new ChatInvite { OwnerUserId = owner.UserId, InvitedUserId = viewer.UserId, CreateDate = System.DateTime.Now });
+            }
+        }
+
+        private bool CanViewProfile(User owner)
+        {
+            return _inviteManager.CanView(owner, HttpContext.Session.GetLoginUser()?.UserId,
+                HttpContext.Session.GetString(ChatInviteManager.SessionKey(owner.UserId)));
+        }
+
+        // What the player on someone's public profile plays: their public channels, main one first.
+        [HttpGet("Slides")]
+        public async System.Threading.Tasks.Task<JsonResult> Slides(string username)
+        {
+            var target = _userManager.GetUserByUserName(username);
+            if (target == null || !CanViewProfile(target))
+            {
+                return Json(new { slides = new object[0] });
+            }
+            var list = await PublicChannelsAsync(target.UserId);
+            var slides = list.Take(12)
+                .Select(v => new { status = v.Status, link = v.Link, userName = target.UserName }).ToList();
+            // their main (default) channel is set but no longer live: the player says nothing is live
+            return Json(new { slides, offline = list.Any(v => v.PrimaryStatus == 1 && v.Ended) });
+        }
+
         [HttpGet("")]
         [HttpGet("{username}")]
-        public IActionResult Profile(string username)
+        public async System.Threading.Tasks.Task<IActionResult> Profile(string username, string invite = null, string view = null)
         {
             var sessionUser = HttpContext.Session.GetLoginUser();
             User target;
@@ -62,10 +131,37 @@ namespace DRAGINWIN.WEB.Controllers
 
             var isOwnProfile = sessionUser != null && sessionUser.UserId == target.UserId;
 
-            var videos = _videoManager.GetAll()
-                .Where(x => x.Link != "Admin" && x.UserId == target.UserId && (isOwnProfile || x.PrivacyStatus == 0))
-                .OrderBy(x => x.Rank).ThenBy(x => x.Id)
-                .ToList();
+            // The owner's shared link carries their private code: whoever opens it can chat on this
+            // profile. A signed-out visitor's code is kept in the session until they sign in.
+            ApplyInvite(target, sessionUser, invite);
+
+            // Private by default: only the owner and people holding their shared link get in.
+            if (!isOwnProfile && !CanViewProfile(target))
+            {
+                return View("ProfileLocked");
+            }
+
+            if (isOwnProfile && string.IsNullOrEmpty(target.ChatInviteCode))
+            {
+                target.ChatInviteCode = System.Guid.NewGuid().ToString("N");
+                _userManager.Update(target);
+            }
+
+            // The owner normally manages (all their channels, prizes, edit buttons). "?view=public"
+            // shows them exactly what a visitor with their link sees: player, chat, public lists.
+            var publicMode = !isOwnProfile || view == "public";
+            List<Videos> videos;
+            if (publicMode)
+            {
+                videos = await PublicChannelsAsync(target.UserId);
+            }
+            else
+            {
+                // the owner sees every channel; a main channel whose stream ended is marked
+                videos = OwnerChannels(target.UserId, true).ToList();
+                var ended = await _live.MainEndedAsync(videos);
+                videos.ForEach(v => v.Ended = ended.Contains(v.Id));
+            }
 
             var ads = _advertisementManager.GetAll().ToList();
             var wins = _playManager.GetAll()
@@ -74,9 +170,22 @@ namespace DRAGINWIN.WEB.Controllers
                 .ToList();
 
             ViewBag.IsOwnProfile = isOwnProfile;
+            ViewBag.PublicMode = publicMode;
+            ViewBag.Offline = publicMode && videos.Any(v => v.PrimaryStatus == 1 && v.Ended);
             ViewBag.Categories = _categoryManager.GetAll().Where(x => x.IsActive).OrderBy(x => x.Rank).ThenBy(x => x.Id)
                 .Select(x => new { id = x.Id, name = x.Name }).ToList();
             ViewBag.Video = videos;
+            // Items this person has put up for barter (prizes they marked "Barter") - what visitors see.
+            ViewBag.Barter = wins.Where(p => p.GiftStatus == GiftStatus.Barter)
+                .Select(p => ads.FirstOrDefault(a => a.Id == p.AwardedAdvertisementId))
+                .Where(a => a != null)
+                .Select(a => new
+                {
+                    id = a.Id,
+                    title = a.Title,
+                    imageUrl = string.IsNullOrEmpty(a.ImageFile) ? null : $"/Uploads/Advertisement/{a.ImageFile}",
+                })
+                .ToList();
             ViewBag.Ads = ads.Where(x => x.UserId == target.UserId).ToList();
             ViewBag.Wins = wins.Count;
             // Item Won table - only shown on your own profile, matches the
@@ -215,11 +324,27 @@ namespace DRAGINWIN.WEB.Controllers
         public async System.Threading.Tasks.Task<JsonResult> ResolveChannel(string input)
         {
             var r = ChannelLinkParser.Parse(input);
+            // Any link can be added; only the MAIN channel has to be live. Tell the person which this is,
+            // so they know whether it can be their main channel.
+            var canBeMain = true;
             if (r.Ok && r.Kind == "youtube-video")
             {
+                var state = await _live.YouTubeAsync(r.VideoId);
+                switch (state)
+                {
+                    case DRAGINWIN.WEB.Services.LiveState.Live: r.Detected = "YouTube live stream"; break;
+                    case DRAGINWIN.WEB.Services.LiveState.Upcoming: r.Detected = "Scheduled YouTube live stream"; break;
+                    case DRAGINWIN.WEB.Services.LiveState.Ended: r.Detected = "Recorded YouTube video (its live stream ended)"; canBeMain = false; break;
+                    case DRAGINWIN.WEB.Services.LiveState.Recorded: r.Detected = "Recorded YouTube video"; canBeMain = false; break;
+                }
                 r.SuggestedTitle = await FetchYouTubeTitle(r.VideoId);
             }
-            return Json(new { ok = r.Ok, status = r.Status, kind = r.Kind, link = r.Link, detected = r.Detected, message = r.Message, suggestedTitle = r.SuggestedTitle });
+            else if (r.Ok && r.Kind == "youtube-playlist")
+            {
+                r.Detected += " (recorded)";
+                canBeMain = false;
+            }
+            return Json(new { ok = r.Ok, status = r.Status, kind = r.Kind, link = r.Link, detected = r.Detected, message = r.Message, suggestedTitle = r.SuggestedTitle, canBeMain });
         }
 
         private async System.Threading.Tasks.Task<string> FetchYouTubeTitle(string videoId)
@@ -243,6 +368,28 @@ namespace DRAGINWIN.WEB.Controllers
 
         // Categories a channel can be filed under (Sports, Entertainment, ...), in the
         // admin's display order. Hidden ones are left out of the picker.
+        // The latest messages of one profile's chat room (oldest first) and whether the viewer can post.
+        [HttpGet("RoomChat")]
+        public JsonResult RoomChat(int roomUserId)
+        {
+            var roomOwner = _userManager.GetUserById(roomUserId);
+            if (roomOwner == null || !CanViewProfile(roomOwner))
+            {
+                return Json(new { messages = new object[0], loggedIn = HttpContext.Session.GetLoginUser() != null, canPost = false });
+            }
+
+            var users = _userManager.GetAll().ToDictionary(u => u.UserId, u => u.UserName);
+            var messages = _chatManager.GetAll()
+                .Where(c => c.RoomUserId == roomUserId && users.ContainsKey(c.UserId))
+                .OrderByDescending(c => c.ChatId)
+                .Take(40)
+                .Select(c => new { chatId = c.ChatId, userId = c.UserId, userName = users[c.UserId], message = c.Message })
+                .Reverse()
+                .ToList();
+            var viewer = HttpContext.Session.GetLoginUser();
+            return Json(new { messages, loggedIn = viewer != null, canPost = viewer != null && _inviteManager.CanChat(roomUserId, viewer.UserId) });
+        }
+
         [HttpGet("GetChannelCategories")]
         public JsonResult GetChannelCategories()
         {
@@ -283,10 +430,13 @@ namespace DRAGINWIN.WEB.Controllers
 
         [HttpGet("GetAllChannels")]
         [LoginRequired]
-        public JsonResult GetAllChannels()
+        public async System.Threading.Tasks.Task<JsonResult> GetAllChannels()
         {
             var sessionUser = HttpContext.Session.GetLoginUser();
-            return Json(_videoManager.GetAll().Where(x => x.UserId == sessionUser.UserId).OrderBy(x => x.Rank).ThenBy(x => x.Id).ToList());
+            var list = _videoManager.GetAll().Where(x => x.UserId == sessionUser.UserId).OrderBy(x => x.Rank).ThenBy(x => x.Id).ToList();
+            var ended = await _live.MainEndedAsync(list);
+            list.ForEach(v => v.Ended = ended.Contains(v.Id));
+            return Json(list);
         }
 
         [HttpGet("GetAllChannelsProfile")]
@@ -492,7 +642,7 @@ namespace DRAGINWIN.WEB.Controllers
 
         [HttpPost("Primarychannels")]
         [LoginRequired]
-        public JsonResult Primarychannels(int channelId)
+        public async System.Threading.Tasks.Task<IActionResult> Primarychannels(int channelId)
         {
             var sessionUser = HttpContext.Session.GetLoginUser();
             var videos = _videoManager.GetAll().Where(x => x.UserId == sessionUser.UserId).ToList();
@@ -500,6 +650,18 @@ namespace DRAGINWIN.WEB.Controllers
             if (target == null)
             {
                 return Json(false);
+            }
+
+            // the main channel is the default everyone sees first, so it has to be live
+            var state = await _live.StateOfAsync(target);
+            if (state == DRAGINWIN.WEB.Services.LiveState.Recorded || state == DRAGINWIN.WEB.Services.LiveState.Ended)
+            {
+                return BadRequest(new
+                {
+                    message = state == DRAGINWIN.WEB.Services.LiveState.Ended
+                        ? "That live stream has ended. Only a live stream can be your main channel."
+                        : "That's a recorded video. Only a live stream can be your main channel."
+                });
             }
 
             var currentPrimary = videos.FirstOrDefault(x => x.PrimaryStatus == 1);

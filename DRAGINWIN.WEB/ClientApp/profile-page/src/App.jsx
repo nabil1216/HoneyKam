@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef, useState } from 'react'
+import QRCode from 'qrcode'
 import './App.css'
 
 function postForm(url, data) {
@@ -53,7 +54,14 @@ function previewSrc(r) {
 
 function LinkStatus({ r }) {
   if (r.phase === 'checking') return <p className="pp-hint pp-hint-wait"><i className="fas fa-circle-notch fa-spin" /> Checking…</p>
-  if (r.phase === 'ok') return <p className="pp-hint pp-hint-ok"><i className="fas fa-check-circle" /> {r.detected} - looks good.</p>
+  if (r.phase === 'ok') {
+    return (
+      <p className="pp-hint pp-hint-ok">
+        <i className="fas fa-check-circle" /> {r.detected} - looks good.
+        {r.canBeMain === false && <span className="pp-hint-note"> It can be added, but only a live stream can be your main channel.</span>}
+      </p>
+    )
+  }
   if (r.phase === 'bad') return <p className="pp-hint pp-hint-bad"><i className="fas fa-exclamation-circle" /> {r.message}</p>
   return null
 }
@@ -141,16 +149,25 @@ function ChannelDrawer({ categories, channel, onClose, onSaved }) {
     try {
       const body = { title: title.trim(), name: input.trim(), status: resolved.status, categoryId: category }
       const res = await postForm(editing ? '/Profile/Updatechannels' : '/Profile/Submitchannels', editing ? { ...body, channelId: channel.id } : body)
-      if (!res.ok) throw new Error('bad status')
+      if (!res.ok) {
+        // the server says why (e.g. "That's a recorded video. Only live streams can be added.")
+        let why = ''
+        try {
+          why = (await res.json()).message || ''
+        } catch {
+          // no readable reason: the generic message below
+        }
+        throw new Error(why)
+      }
       await onSaved(editing ? 'Channel updated!' : 'Channel added!')
-    } catch {
-      setError(editing ? 'Could not save the channel. Try again.' : 'Could not add the channel. Try again.')
+    } catch (err) {
+      setError(err && err.message ? err.message : editing ? 'Could not save the channel. Try again.' : 'Could not add the channel. Try again.')
       setSaving(false)
     }
   }
 
   return (
-    <Drawer title={editing ? 'Edit channel' : 'Add channel'} subtitle="Paste a YouTube or Twitch link, or the embed code. We work out the rest." onClose={onClose}>
+    <Drawer title={editing ? 'Edit channel' : 'Add channel'} subtitle="Paste a YouTube or Twitch link, or the embed code. Your main channel must be a live stream; your other channels can be recordings." onClose={onClose}>
       <form className="pp-form" onSubmit={submit}>
         <div className="pp-form-body">
           <label className="pp-label" htmlFor="pp-ch-link">Channel link</label>
@@ -261,6 +278,87 @@ function ProfileDrawer({ profile, onClose }) {
   )
 }
 
+// ---- invite: the owner's private link + QR code -------------------------------------------------
+// Whoever opens the link (or scans the code) can view the profile; to chat they register or sign in.
+function InviteDrawer({ profile, onClose }) {
+  const base = `${window.location.origin}/Profile/${profile.userName}`
+  // Nico's spec: display/share text capitalizes D, I, W in "DragInWin.com".
+  const link = (profile.inviteCode ? `${base}?invite=${profile.inviteCode}` : base).replace(/draginwin\.com/i, 'DragInWin.com')
+  const [qr, setQr] = useState(null)
+  const [copied, setCopied] = useState(false)
+  const message = `Join me on DragInWin: open my profile and chat with me. ${link}`
+
+  useEffect(() => {
+    let cancelled = false
+    QRCode.toDataURL(link, { width: 640, margin: 2, errorCorrectionLevel: 'M', color: { dark: '#1C1421', light: '#ffffff' } })
+      .then((url) => {
+        if (!cancelled) setQr(url)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [link])
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link)
+    } catch {
+      // clipboard blocked: select the text so Ctrl+C works
+      document.getElementById('pp-invite-link')?.select()
+    }
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1800)
+  }
+
+  function download() {
+    if (!qr) return
+    const a = document.createElement('a')
+    a.href = qr
+    a.download = `draginwin-invite-${profile.userName}.png`
+    a.click()
+  }
+
+  async function nativeShare() {
+    try {
+      await navigator.share({ title: 'DragInWin invitation', text: 'Join me on DragInWin', url: link })
+    } catch {
+      // cancelled, or not supported: nothing to do
+    }
+  }
+
+  return (
+    <Drawer title="Invite people" subtitle="Anyone who opens this link or scans the code can view your profile. To chat with you they register or sign in." onClose={onClose}>
+      <div className="pp-form">
+        <div className="pp-form-body pp-invite">
+          <div className="pp-qr">
+            {qr ? <img src={qr} alt="QR code for your invite link" /> : <i className="fas fa-circle-notch fa-spin" />}
+          </div>
+          <button type="button" className="pp-btn pp-btn-ghost pp-block" onClick={download} disabled={!qr}><i className="fas fa-download" /> Download QR code</button>
+
+          <label className="pp-label" htmlFor="pp-invite-link">Invite link</label>
+          <div className="pp-copy-row">
+            <input id="pp-invite-link" className="pp-input" value={link} readOnly onFocus={(e) => e.target.select()} />
+            <button type="button" className={`pp-btn pp-btn-primary${copied ? ' pp-copied' : ''}`} onClick={copy}>
+              <i className={copied ? 'fas fa-check' : 'fas fa-copy'} /> {copied ? 'Copied' : 'Copy'}
+            </button>
+          </div>
+
+          <span className="pp-label">Send it</span>
+          <div className="pp-send-row">
+            <a className="pp-btn pp-btn-ghost" href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer"><i className="fab fa-whatsapp" /> WhatsApp</a>
+            <a className="pp-btn pp-btn-ghost" href={`mailto:?subject=${encodeURIComponent('Join me on DragInWin')}&body=${encodeURIComponent(message)}`}><i className="fas fa-envelope" /> Email</a>
+            {typeof navigator !== 'undefined' && navigator.share && (
+              <button type="button" className="pp-btn pp-btn-ghost" onClick={nativeShare}><i className="fas fa-share-alt" /> More…</button>
+            )}
+          </div>
+          <p className="pp-hint pp-hint-wait">Keep this link to the people you want to invite: anyone who has it can open your profile.</p>
+        </div>
+      </div>
+    </Drawer>
+  )
+}
+
 // The change-picture app (a separate micro-frontend) mounts itself into this div when its
 // script runs. It never re-renders, so React leaves what that app puts inside alone.
 const PictureSlot = memo(function PictureSlot({ currentImage }) {
@@ -281,12 +379,99 @@ function Avatar({ profile }) {
   )
 }
 
+// ---- public profile: same player + chat as the home page, pointed at this person ----
+// The home page's video player (ClientApp/video) and chat (ClientApp/chat) mount into these two
+// divs (their scripts run after this one). The player is told whose channels to play with
+// data-slides-url, the chat which room with data-room. They never re-render from here.
+const PlayerSlot = memo(function PlayerSlot({ slidesUrl }) {
+  return <div id="video-root" data-slides-url={slidesUrl} />
+})
+const ChatSlot = memo(function ChatSlot({ room }) {
+  return <div id="chat-root" data-room={room} />
+})
+
+function PublicStage({ profile, channels, catName }) {
+  // -1: nothing is playing (the main channel isn't live, so the player shows that instead)
+  const [activeIdx, setActiveIdx] = useState(profile.offline ? -1 : 0)
+  const barter = profile.barter || []
+
+  // the player says which channel is playing (its own dots / arrows / auto-advance included)
+  useEffect(() => {
+    const onChanged = (e) => setActiveIdx(e.detail.index)
+    window.addEventListener('draginwin:channel-changed', onChanged)
+    return () => window.removeEventListener('draginwin:channel-changed', onChanged)
+  }, [])
+
+  const play = (i) => window.dispatchEvent(new CustomEvent('draginwin:select-channel', { detail: { index: i } }))
+
+  return (
+    <div className="pp-stage">
+      <div className="pp-stage-main streamView">
+        {channels.length > 0 ? (
+          <PlayerSlot slidesUrl={`/Profile/Slides?username=${encodeURIComponent(profile.userName)}`} />
+        ) : (
+          <div className="pp-player-empty"><i className="fas fa-tv" /><p>{profile.userName} has no channels yet.</p></div>
+        )}
+        <div className="container-fluid pp-chat-wrap">
+          <ChatSlot room={profile.roomUserId} />
+        </div>
+      </div>
+
+      <div className="pp-stage-side">
+        <section className="pp-panel" style={{ '--i': 0 }}>
+          <div className="pp-panel-head"><h2>Channels <span className="pp-count">{channels.length}</span></h2></div>
+          <ul className="pp-list">
+            {channels.map((c, i) => (
+              <li key={c.id}>
+                <button type="button" className={`pp-pick${i === activeIdx ? ' pp-pick-on' : ''}`} onClick={() => play(i)} aria-pressed={i === activeIdx}>
+                  <span className="pp-pick-icon">{i === activeIdx ? <i className="fas fa-volume-up" /> : <i className="fas fa-play" />}</span>
+                  <span className="pp-row-main">
+                    <span className="pp-row-title">{c.primaryStatus === 1 && !c.ended && <i className="fas fa-star pp-star" title="Main channel" />}{c.title}</span>
+                    <span className="pp-tags">
+                      <span className="pp-tag pp-tag-cat">{catName(c.categoryId)}</span>
+                      <span className={`pp-tag ${c.status === 0 ? 'pp-tag-twitch' : 'pp-tag-youtube'}`}>{c.status === 0 ? 'Twitch' : 'YouTube'}</span>
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+            {channels.length === 0 && <li className="pp-empty"><p>No channels yet.</p></li>}
+          </ul>
+        </section>
+
+        <section className="pp-panel" style={{ '--i': 1 }}>
+          <div className="pp-panel-head"><h2>Barter <span className="pp-count">{barter.length}</span></h2></div>
+          <ul className="pp-list">
+            {barter.map((b) => (
+              <li key={b.id} className="pp-row">
+                {b.imageUrl ? <img className="pp-thumb" src={b.imageUrl} alt="" /> : <span className="pp-thumb pp-thumb-none"><i className="fas fa-gift" /></span>}
+                <div className="pp-row-main">
+                  <span className="pp-row-title">{b.title}</span>
+                  <span className="pp-tags"><span className="pp-tag pp-tag-barter">For barter</span></span>
+                </div>
+              </li>
+            ))}
+            {barter.length === 0 && <li className="pp-empty"><p>Nothing up for barter right now.</p></li>}
+          </ul>
+        </section>
+      </div>
+    </div>
+  )
+}
+
 export default function App({ profile }) {
   const { isOwn, categories } = profile
+  // the owner manages by default; "Public view" shows them what a visitor sees (see ProfileController)
+  const manage = isOwn && profile.mode !== 'public'
   const [channels, setChannels] = useState(profile.channels || [])
   const [drawer, setDrawer] = useState(null) // null | { type: 'add' } | { type: 'edit', channel } | { type: 'profile' }
   const [confirmId, setConfirmId] = useState(null)
   const [toast, setToast] = useState(null)
+  const [toastBad, setToastBad] = useState(false)
+  const notify = (text, bad = false) => {
+    setToastBad(bad)
+    setToast(text)
+  }
   const [gifts, setGifts] = useState(() => Object.fromEntries((profile.itemsWon || []).map((w) => [w.playId, w.giftStatus])))
 
   useEffect(() => {
@@ -314,40 +499,39 @@ export default function App({ profile }) {
 
   // reorder / main channel / private: same endpoints the old channel page used
   async function channelAction(url, data, message) {
-    await postForm(url, data)
-    await reloadChannels(message)
-  }
-
-  async function share() {
-    const url = `${window.location.origin}/Profile/${profile.userName}`
-    // Nico's spec: display/share text capitalizes D, I, W in "DragInWin.com".
-    const text = url.replace(/draginwin\.com/i, 'DragInWin.com')
-    try {
-      await navigator.clipboard.writeText(text)
-    } catch {
-      // clipboard blocked: the toast still confirms the intent
+    const res = await postForm(url, data)
+    if (!res.ok) {
+      // e.g. "That's a recorded video. Only a live stream can be your main channel."
+      let why = 'Something went wrong. Try again.'
+      try {
+        why = (await res.json()).message || why
+      } catch {
+        // keep the generic message
+      }
+      notify(why, true)
+      return
     }
-    setToast('Link copied!')
+    await reloadChannels(message)
   }
 
   async function removeChannel(id) {
     setConfirmId(null)
     await postForm('/Profile/DeleteChannels', { channelId: id })
     setChannels((list) => list.filter((c) => c.id !== id))
-    setToast('Channel deleted!')
+    notify('Channel deleted!')
   }
 
   async function changeGift(playId, status) {
     setGifts((g) => ({ ...g, [playId]: status }))
     await postForm('/Profile/UpdateGiftStatus', { playId, status })
-    setToast('Saved!')
+    notify('Saved!')
   }
 
   const itemsWon = profile.itemsWon || []
   const ads = profile.ads || []
 
   return (
-    <div className={`pp-root${isOwn ? ' pp-own' : ''}`}>
+    <div className={`pp-root${manage ? ' pp-own' : ''}`}>
       <header className="pp-head">
         <Avatar profile={profile} />
         <div className="pp-who">
@@ -361,10 +545,16 @@ export default function App({ profile }) {
           <li><a href="#" aria-label="YouTube"><i className="fab fa-youtube" /></a></li>
           <li><a href="#" aria-label="Twitch"><i className="fab fa-twitch" /></a></li>
         </ul>
+        {isOwn && (
+          <nav className="pp-tabs" aria-label="Profile view">
+            <a className={`pp-tab${manage ? ' pp-tab-on' : ''}`} href="/Profile" aria-current={manage ? 'page' : undefined}><i className="fas fa-sliders-h" /> Manage</a>
+            <a className={`pp-tab${!manage ? ' pp-tab-on' : ''}`} href="/Profile?view=public" aria-current={!manage ? 'page' : undefined}><i className="fas fa-eye" /> Public view</a>
+          </nav>
+        )}
         <div className="pp-head-actions">
-          {isOwn && <PictureSlot currentImage={profile.avatarUrl} />}
-          <button type="button" className="pp-btn pp-btn-ghost" onClick={share} title="Copy the link to this profile"><i className="fas fa-share-alt" /> Share</button>
-          {isOwn && (
+          {manage && <PictureSlot currentImage={profile.avatarUrl} />}
+          {isOwn && <button type="button" className="pp-btn pp-btn-ghost" onClick={() => setDrawer({ type: 'invite' })} title="Invite people with a link or QR code"><i className="fas fa-user-plus" /> Invite</button>}
+          {manage && (
             <>
               <button type="button" className="pp-btn pp-btn-ghost" onClick={() => setDrawer({ type: 'profile' })}><i className="fas fa-user-edit" /> Edit profile</button>
               <button type="button" className="pp-btn pp-btn-primary pp-pulse" onClick={() => setDrawer({ type: 'add' })}><i className="fas fa-plus" /> Add channel</button>
@@ -373,6 +563,9 @@ export default function App({ profile }) {
         </div>
       </header>
 
+      {!manage && <PublicStage profile={profile} channels={channels} catName={catName} />}
+
+      {manage && (
       <div className="pp-panels">
         <section className="pp-panel" style={{ '--i': 0 }}>
           <div className="pp-panel-head">
@@ -383,13 +576,14 @@ export default function App({ profile }) {
               <li key={c.id} className="pp-row">
                 <div className="pp-row-main">
                   <span className="pp-row-title">
-                    {c.primaryStatus === 1 && <i className="fas fa-star pp-star" title="Main channel" />}
+                    {c.primaryStatus === 1 && !c.ended && <i className="fas fa-star pp-star" title="Main channel" />}
                     {c.title}
                   </span>
                   <span className="pp-tags">
                     <span className="pp-tag pp-tag-cat">{catName(c.categoryId)}</span>
                     <span className={`pp-tag ${c.status === 0 ? 'pp-tag-twitch' : 'pp-tag-youtube'}`}>{c.status === 0 ? 'Twitch' : 'YouTube'}</span>
                     {c.privacyStatus === 1 && <span className="pp-tag pp-tag-private"><i className="fas fa-lock" /> Private</span>}
+                    {c.ended && <span className="pp-tag pp-tag-ended" title="Your main channel is no longer live, so it isn't the default any more. Pick a live channel as your main.">Main ended</span>}
                   </span>
                 </div>
                 {isOwn &&
@@ -405,14 +599,14 @@ export default function App({ profile }) {
                       <button type="button" className="pp-icon" title="Move down" aria-label={`Move ${c.title} down`} disabled={i === channels.length - 1} onClick={() => channelAction('/Profile/MoveChannel', { channelId: c.id, direction: 'down' })}><i className="fas fa-chevron-down" /></button>
                       <button
                         type="button"
-                        className={`pp-icon${c.primaryStatus === 1 ? ' pp-icon-on' : ''}`}
-                        title={c.primaryStatus === 1 ? 'Your main channel: plays first on the player' : 'Make this your main channel'}
-                        aria-label={c.primaryStatus === 1 ? `${c.title} is your main channel` : `Make ${c.title} your main channel`}
-                        aria-pressed={c.primaryStatus === 1}
-                        disabled={c.primaryStatus === 1}
+                        className={`pp-icon${c.primaryStatus === 1 && !c.ended ? ' pp-icon-on' : ''}`}
+                        title={c.primaryStatus === 1 && !c.ended ? 'Your main channel: plays first on the player' : 'Make this your main channel (it has to be a live stream)'}
+                        aria-label={c.primaryStatus === 1 && !c.ended ? `${c.title} is your main channel` : `Make ${c.title} your main channel`}
+                        aria-pressed={c.primaryStatus === 1 && !c.ended}
+                        disabled={c.primaryStatus === 1 && !c.ended}
                         onClick={() => channelAction('/Profile/Primarychannels', { channelId: c.id }, 'Main channel updated!')}
                       >
-                        <i className={c.primaryStatus === 1 ? 'fas fa-star' : 'far fa-star'} />
+                        <i className={c.primaryStatus === 1 && !c.ended ? 'fas fa-star' : 'far fa-star'} />
                       </button>
                       <button
                         type="button"
@@ -486,15 +680,25 @@ export default function App({ profile }) {
             {ads.length === 0 && <li className="pp-empty"><p>No advertisements yet.</p></li>}
           </ul>
         </section>
+
+        {/* your own profile's chat room: read it and answer the people you invited with Share */}
+        <section className="pp-panel pp-panel-chat streamView" style={{ '--i': 3 }}>
+          <div className="pp-panel-head"><h2><i className="fas fa-comments" /> Your chat</h2></div>
+          <div className="container-fluid pp-chat-wrap">
+            <ChatSlot room={profile.roomUserId} />
+          </div>
+        </section>
       </div>
+      )}
 
       {drawer && drawer.type === 'add' && <ChannelDrawer categories={categories} channel={null} onClose={() => setDrawer(null)} onSaved={reloadChannels} />}
       {drawer && drawer.type === 'edit' && <ChannelDrawer categories={categories} channel={drawer.channel} onClose={() => setDrawer(null)} onSaved={reloadChannels} />}
+      {drawer && drawer.type === 'invite' && <InviteDrawer profile={profile} onClose={() => setDrawer(null)} />}
       {drawer && drawer.type === 'profile' && <ProfileDrawer profile={profile} onClose={() => setDrawer(null)} />}
 
       {toast && (
-        <div className="pp-toast" role="status">
-          <i className="fas fa-check-circle" /> {toast}
+        <div className={`pp-toast${toastBad ? ' pp-toast-bad' : ''}`} role="status">
+          <i className={toastBad ? 'fas fa-exclamation-circle' : 'fas fa-check-circle'} /> {toast}
         </div>
       )}
     </div>

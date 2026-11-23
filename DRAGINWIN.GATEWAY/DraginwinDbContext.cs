@@ -16,6 +16,7 @@ namespace DRAGINWIN.GATEWAY
         public DbSet<Advertisement> Advertisements { get; set; }
         public DbSet<GameCounter> GameCounters { get; set; }
         public DbSet<ChannelCategory> ChannelCategories { get; set; }
+        public DbSet<ChatInvite> ChatInvites { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -28,6 +29,9 @@ namespace DRAGINWIN.GATEWAY
             modelBuilder.Entity<Play>().Property(p => p.PrizeAmount).HasPrecision(18, 2);
             modelBuilder.Entity<GameCounter>().HasKey(g => g.Id);
             modelBuilder.Entity<GameCounter>().Property(g => g.Id).ValueGeneratedNever();
+            modelBuilder.Entity<ChatInvite>().HasKey(i => i.Id);
+            modelBuilder.Entity<ChatInvite>().HasIndex(i => new { i.OwnerUserId, i.InvitedUserId }).IsUnique();
+            modelBuilder.Entity<User>().Property(u => u.ChatInviteCode).HasMaxLength(64);
             modelBuilder.Entity<ChannelCategory>().HasKey(c => c.Id);
             modelBuilder.Entity<ChannelCategory>().Property(c => c.Name).HasMaxLength(60).IsRequired();
             modelBuilder.Entity<ChannelCategory>().HasData(

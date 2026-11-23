@@ -23,9 +23,11 @@ function avatarUrl(userId) {
   return `${window.location.origin}/img/ProfileImage/${userId}.jpg?${Date.now()}`
 }
 
-export default function App() {
+export default function App({ room = 0 }) {
   const [messages, setMessages] = useState([])
   const [loggedIn, setLoggedIn] = useState(false)
+  // A profile's room is invite-only for posting (the owner shares their link); the home chat is open.
+  const [canPost, setCanPost] = useState(true)
   const [text, setText] = useState('')
   const [showEmoji, setShowEmoji] = useState(false)
   const listRef = useRef(null)
@@ -87,12 +89,13 @@ export default function App() {
     let cancelled = false
 
     function connect() {
-      fetch('/Home/GetAllChatSubmit')
+      fetch(room ? `/Profile/RoomChat?roomUserId=${room}` : '/Home/GetAllChatSubmit')
         .then((r) => r.json())
         .then((data) => {
           if (cancelled) return
           setMessages(data.messages || [])
           setLoggedIn(!!data.loggedIn)
+          setCanPost(room ? !!data.canPost : true)
         })
         .catch(() => {})
 
@@ -102,11 +105,22 @@ export default function App() {
       const connection = new signalR.HubConnectionBuilder().withUrl('/chatHub').build()
       connectionRef.current = connection
 
-      connection.on('ReceiveMessage', (msgUserId, userName, message) => {
-        setMessages((prev) => [...prev, { chatId: `live-${Date.now()}`, userId: Number(msgUserId), userName, message }])
-      })
+      if (room) {
+        // a profile's own room: only that room's live messages (the hub's JoinRoom group)
+        connection.on('ReceiveRoomMessage', (roomId, msgUserId, userName, message) => {
+          if (Number(roomId) !== room) return
+          setMessages((prev) => [...prev, { chatId: `live-${Date.now()}-${Math.random()}`, userId: Number(msgUserId), userName, message }])
+        })
+      } else {
+        connection.on('ReceiveMessage', (msgUserId, userName, message) => {
+          setMessages((prev) => [...prev, { chatId: `live-${Date.now()}`, userId: Number(msgUserId), userName, message }])
+        })
+      }
 
-      connection.start().catch((err) => console.error(err))
+      connection
+        .start()
+        .then(() => (room && !cancelled ? connection.invoke('JoinRoom', room) : null))
+        .catch((err) => console.error(err))
     }
 
     function handleVisibilityChange() {
@@ -123,7 +137,7 @@ export default function App() {
       document.removeEventListener('visibilitychange', handleVisibilityChange)
       connectionRef.current?.stop()
     }
-  }, [])
+  }, [room])
 
   function sendMessage() {
     if (!loggedIn) {
@@ -131,8 +145,9 @@ export default function App() {
       return
     }
     const trimmed = text.trim()
-    if (!trimmed || !connectionRef.current) return
-    connectionRef.current.invoke('SendMessage', trimmed).catch((err) => console.error(err))
+    if (!trimmed || !connectionRef.current || !canPost) return
+    const sent = room ? connectionRef.current.invoke('SendRoomMessage', room, trimmed) : connectionRef.current.invoke('SendMessage', trimmed)
+    sent.catch((err) => console.error(err))
     setText('')
     setFlying(true)
     clearTimeout(flyTimer.current)
@@ -176,7 +191,7 @@ export default function App() {
     <div className="comments" id="allchat" style={{ marginTop: 6 }}>
       <ul className="scroll" id="newmessage" ref={listRef} onScroll={onListScroll}>
         {messages.map((m) => (
-          <li key={m.chatId}>
+          <li key={m.chatId} className={room !== 0 && m.userId === room ? 'chat-msg-owner' : undefined}>
             <a href={`/Profile/${encodeURIComponent(m.userName)}`} target="_blank" rel="noreferrer" title={`Open ${m.userName}'s channel`}>
               <img
                 style={{ height: 30, width: 30, objectFit: 'contain' }}
@@ -186,6 +201,10 @@ export default function App() {
               />
             </a>
             <p style={{ margin: 0, padding: 0, fontSize: 12 }}>
+              {room !== 0 && m.userId === room && (
+                // the owner of this profile's room is talking
+                <i className="fas fa-crown chat-owner-badge" title="Channel owner" aria-label="Channel owner" />
+              )}
               <span
                 className="badge chat-username"
                 style={{ fontSize: 13, color: AVATAR_COLORS[m.userId % AVATAR_COLORS.length] }}
@@ -215,7 +234,8 @@ export default function App() {
           <input
             ref={inputRef}
             type="text"
-            placeholder="Say something"
+            placeholder={loggedIn && !canPost ? 'Only invited people can chat here' : 'Say something'}
+            disabled={loggedIn && !canPost}
             className="massege-input chat-input-with-emoji"
             value={text}
             maxLength={MAX_MESSAGE_LENGTH}

@@ -4,12 +4,16 @@
     ViewData["Title"] = Model.UserName;
     ViewData["BodyClass"] = "compact-page"; // slim header/footer: one screen, no wasted space
     bool isOwnProfile = ViewBag.IsOwnProfile;
+    bool publicMode = ViewBag.PublicMode; // visitors always; the owner when they pick "Public view"
+    bool manageMode = isOwnProfile && !publicMode;
 
     // Everything the React page (ClientApp/profile-page) needs, handed over in the page itself so it
     // paints at once with no second request. Private details (address, prizes) only go to the owner.
     var profile = new
     {
         isOwn = isOwnProfile,
+        mode = publicMode ? "public" : "manage",
+        offline = (bool)ViewBag.Offline, // the main channel is set but not live: the player says nothing is live,
         userId = Model.UserId,
         userName = Model.UserName,
         wins = (int)ViewBag.Wins,
@@ -38,7 +42,11 @@
             categoryId = v.CategoryId,
             privacyStatus = v.PrivacyStatus,
             primaryStatus = v.PrimaryStatus,
+            ended = v.Ended,
         }),
+        roomUserId = Model.UserId, // this profile's own chat room
+        inviteCode = isOwnProfile ? Model.ChatInviteCode : null, // only the owner's Share link carries it
+        barter = ViewBag.Barter,
         categories = ViewBag.Categories,
         itemsWon = ViewBag.ItemsWon == null
             ? null
@@ -52,9 +60,16 @@
     };
 }
 <link rel="stylesheet" href="~/profile-page/main.css" asp-append-version="true">
-@if (isOwnProfile)
+@* the home page's own chat (everyone: a visitor chats here, the owner reads their own room) *@
+<link rel="stylesheet" href="~/chat/main.css" asp-append-version="true">
+@if (manageMode)
 {
     <link rel="stylesheet" href="~/change-picture/main.css" asp-append-version="true">
+}
+else
+{
+    @* the public view (a visitor, or the owner previewing) also gets the home page's player *@
+    <link rel="stylesheet" href="~/video-player/main.css" asp-append-version="true">
 }
 
 <div class="container-fluid" style="padding: 8px 3% 0">
@@ -77,9 +92,15 @@
 @section Scripts
 {
     <script type="module" src="~/profile-page/main.js" asp-append-version="true"></script>
-    @if (isOwnProfile)
+    @if (manageMode)
     {
         @* Must come after profile-page: that script renders the #change-picture-root div this one mounts into. *@
         <script type="module" src="~/change-picture/main.js" asp-append-version="true"></script>
     }
+    else
+    {
+        @* Same: these look for #video-root / #chat-root, which profile-page renders. *@
+        <script type="module" src="~/video-player/main.js" asp-append-version="true"></script>
+    }
+    <script type="module" src="~/chat/main.js" asp-append-version="true"></script>
 }

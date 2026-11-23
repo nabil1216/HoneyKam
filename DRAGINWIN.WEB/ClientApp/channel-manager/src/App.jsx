@@ -208,7 +208,18 @@ export default function App({ username }) {
   }
 
   async function makeMain(channelId) {
-    await postForm('/Profile/Primarychannels', { channelId })
+    const res = await postForm('/Profile/Primarychannels', { channelId })
+    if (!res.ok) {
+      // only a live stream can be the main channel
+      let why = 'Could not change your main channel.'
+      try {
+        why = (await res.json()).message || why
+      } catch {
+        // keep the generic message
+      }
+      showToast(why)
+      return
+    }
     loadChannels()
     showToast('Main channel updated!')
   }
@@ -239,7 +250,7 @@ export default function App({ username }) {
 
       <form className="cm-add" onSubmit={handleAdd}>
         <label className="cm-add-label" htmlFor="cm-add-input">Add a channel</label>
-        <p className="cm-add-help">Paste a YouTube or Twitch link, or the embed code. We work out the rest.</p>
+        <p className="cm-add-help">Paste a YouTube or Twitch link, or the embed code. Your main channel must be a live stream; the others can be recordings.</p>
         <input
           id="cm-add-input"
           className={`cm-add-input${resolved.phase === 'bad' ? ' cm-add-input-bad' : ''}${resolved.phase === 'ok' ? ' cm-add-input-ok' : ''}`}

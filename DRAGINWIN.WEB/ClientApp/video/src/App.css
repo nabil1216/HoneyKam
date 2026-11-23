@@ -516,19 +516,62 @@
   transition: transform 0.15s, box-shadow 0.15s;
 }
 
-.channel-now-owner:hover {
-  color: #1C1421;
-  text-decoration: none;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 10px rgba(255, 192, 0, 0.45);
-}
-
-.channel-now-owner:active {
-  transform: scale(0.94);
-}
-
 @media (max-width: 520px) {
   .channel-now-owner {
     display: none;
   }
+}
+
+/* The default channel is not live (or its stream expired): say so instead of playing a recording. */
+.player-offline {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px;
+  text-align: center;
+  color: #fff;
+  background: radial-gradient(circle at 50% 35%, #3a3042 0%, #15111a 75%);
+}
+
+.player-offline > i {
+  font-size: 34px;
+  color: #FFC000;
+  opacity: 0.85;
+  animation: player-offline-ping 2.4s ease-in-out infinite;
+}
+
+.player-offline p { margin: 0; }
+.player-offline-title { font-size: 16px; font-weight: 700; }
+.player-offline-sub { font-size: 13px; color: #c9c2d0; }
+
+.player-offline-btn {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  border-radius: 50px;
+  padding: 6px 18px;
+  background: #FFC000;
+  color: #1C1421;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.player-offline-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(255, 192, 0, 0.45); }
+.player-offline-btn:active { transform: scale(0.94); }
+
+@keyframes player-offline-ping {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.12); opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-offline > i { animation: none; }
 }
