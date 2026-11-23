@@ -321,7 +321,12 @@ export default function App() {
   function finish(info) {
     setDone(info)
     // refresh in place: the page picks up the signed-in state (and the game starts a fresh round)
-    setTimeout(() => window.location.reload(), 1100)
+    // from the Advertise page the player lands on their profile instead
+    const toProfile = /^\/advertise/i.test(window.location.pathname)
+    setTimeout(() => {
+      if (toProfile) window.location.href = '/Profile'
+      else window.location.reload()
+    }, 1100)
   }
 
   function onTabKey(e) {

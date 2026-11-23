@@ -13,6 +13,10 @@ namespace DRAGINWIN.ENTITIES
         public string ProductInfo { get; set; }
         public string FullSpecification { get; set; }
         public string ImageFile { get; set; }
+        // Uploaded commercial (alternative to VideoLink) - file name under /Uploads/Advertisement/
+        public string VideoFile { get; set; }
+        // "Full Specs" link: the advertiser's affiliate / blog page, opens in a new tab
+        public string FullSpecsLink { get; set; }
         public decimal Price { get; set; }
 
         [NotMapped]

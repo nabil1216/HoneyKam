@@ -12,13 +12,58 @@
             LoginCred = JsonConvert.DeserializeObject<User>(getSession);
         }
 }
-<div class="container-fluid pt-2">
+<div class="container-fluid pt-1">
         <div class="text-center">
             <div class="gamePanel">
-                <div class="card-header" style="display:flex;align-items:center;justify-content:center;gap:12px">
-                    <img src="~/img/logo/big-mike.png" asp-append-version="true" alt="" style="height:56px;width:auto;border-radius:8px">
-                    <h3 class="keep-playing" style="margin:0">Advertise Here!</h3>
+                <div style="display:flex;align-items:center;justify-content:center;gap:10px;padding:2px 0">
+                    <img src="~/img/logo/big-mike.png" asp-append-version="true" alt="" style="height:40px;width:auto;border-radius:6px">
+                    <h3 class="keep-playing" style="margin:0;font-size:1.25rem">Advertise Here!</h3>
                 </div>
+                <style>
+                    .ad-guide{display:flex;gap:18px;align-items:flex-start;text-align:left;margin:4px 8px;padding:8px 12px;border:1px solid #e5d9c8;border-radius:10px;background:#fffaf0}
+                    .ad-guide-map{flex:0 0 230px;display:grid;grid-template-columns:1fr 1.6fr;grid-template-rows:auto 60px 36px 26px 24px;gap:6px;padding:8px;background:#d9cbe6;border-radius:6px}
+                    .ad-guide-map div{position:relative;background:#fff;border:2px solid #f5a623;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;transition:transform .15s,box-shadow .15s,background .15s;cursor:default}
+                    .ad-guide-map div.on,.ad-guide-map div:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.25);background:#fff3d6}
+                    .ad-guide-map .g1{grid-column:1/3}.ad-guide-map .g2{grid-column:1;grid-row:2}.ad-guide-map .g3{grid-column:1;grid-row:3}.ad-guide-map .g4{grid-column:2;grid-row:2/4}.ad-guide-map .g5{grid-column:1/3}
+                    .ad-guide ol{margin:0;padding:0;list-style:none;flex:1;font-size:13px;line-height:1.35}
+                    .ad-guide li{padding:4px 6px;border-radius:6px;transition:background .15s,transform .15s;cursor:default}
+                    .ad-guide li:hover,.ad-guide li.on{background:#fff3d6;transform:translateX(3px)}
+                    .ad-guide li b{display:inline-block;min-width:18px;text-align:center;margin-right:4px;background:#1C1421;color:#fff;border-radius:50%;font-size:11px}
+                    .ad-guide li small{display:block;color:#6b5d4f}
+                    @@media(max-width:768px){.ad-guide{flex-direction:column}.ad-guide-map{flex-basis:auto;width:100%}}
+                </style>
+                <div class="ad-guide" id="adGuide">
+                    <div class="ad-guide-map" aria-hidden="true">
+                        <div class="g1" data-n="1">1</div>
+                        <div class="g2" data-n="2">2</div>
+                        <div class="g4" data-n="4">4</div>
+                        <div class="g3" data-n="3">3</div>
+                        <div class="g5" data-n="5">5<span style="font-weight:400;margin-left:6px">Product Information</span></div>
+                        <div class="g6" data-n="6" style="grid-column:1/3;min-height:20px;justify-content:flex-start;padding-left:8px;color:#0645ad;text-decoration:underline;font-weight:400">6 Full Specs</div>
+                    </div>
+                    <ol>
+                        <li data-n="1"><b>1</b>Product Title<small>Max number of characters applies.</small></li>
+                        <li data-n="2"><b>2</b>Logo picture or picture of product<small>Pre-set ratio size.</small></li>
+                        <li data-n="3"><b>3</b>Designated (DIW) website<small>Full link text without www (e.g. <u style="color:#0645ad">casio.com</u>), underlined, blue text. Opens in a new tab to <u style="color:#0645ad">www.casio.com/camera810</u>.</small></li>
+                        <li data-n="4"><b>4</b>Commercial / company / product video<small>Max upload size applies. Embedding a video from another site may be possible.</small></li>
+                        <li data-n="5"><b>5</b>Description text<small>Max number of characters applies.</small></li>
+                        <li data-n="6"><b>6</b>Full Specs with affiliate DIW link (blog)<small>Link text &ldquo;<u style="color:#0645ad">Full Specs</u>&rdquo; with capital F and S, underlined, blue text. Links to the website like #3, in a new tab.</small></li>
+                    </ol>
+                </div>
+                <script>
+                    (function () {
+                        var g = document.getElementById('adGuide');
+                        g.querySelectorAll('[data-n]').forEach(function (el) {
+                            el.addEventListener('mouseenter', function () {
+                                var n = el.getAttribute('data-n');
+                                g.querySelectorAll('[data-n="' + n + '"]').forEach(function (m) { m.classList.add('on'); });
+                            });
+                            el.addEventListener('mouseleave', function () {
+                                g.querySelectorAll('.on').forEach(function (m) { m.classList.remove('on'); });
+                            });
+                        });
+                    })();
+                </script>
                 @if (LoginCred != null)
                 {
                     <p class="text-right pr-3 mb-0"><a href="/Advertise/Payment">Payment (preview) &raquo;</a></p>
@@ -26,143 +71,134 @@
                 @if (ViewBag.AlertMessage != null)
                 {
                     var alertClass = ViewBag.AlertCategory == "success" ? "alert-success" : ViewBag.AlertCategory == "warning" ? "alert-warning" : "alert-danger";
-                    <div class="alert @alertClass" role="alert">@ViewBag.AlertMessage</div>
+                    <div class="alert @alertClass m-2" role="alert">@ViewBag.AlertMessage</div>
                 }
                 @if (LoginCred == null)
                 {
-                    <div class="card-body">
+                    <div class="adv-login">
                         <p>Please login to create an advertisement.</p>
-                        @* The header's split into separate Enter/Join click targets
-                           (see _Layout.cshtml) removed the generic
-                           ".login-button.login" handler this used to reuse - it's
-                           unrelated to the header, so it needs its own trigger. *@
                         <a href="#" class="badge-pill btn-warning" onclick="event.preventDefault(); loginModalShow('enter');">Login to Continue</a>
                     </div>
                 }
                 else
                 {
-                <form enctype="multipart/form-data" method="post" action="/Advertise" id="advertiseForm">
+                <style>
+                    .adv-form{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 8px;text-align:left}
+                    .adv-card{position:relative;background:#fff;border:1px solid #eadfcf;border-radius:12px;padding:10px 12px 8px;box-shadow:0 1px 3px rgba(28,20,33,.08);transition:transform .15s,box-shadow .15s,border-color .15s}
+                    .adv-card:hover,.adv-card:focus-within{transform:translateY(-2px);box-shadow:0 6px 16px rgba(28,20,33,.16);border-color:#f5a623}
+                    .adv-card label.adv-l{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px;margin:0 0 4px;color:#1C1421}
+                    .adv-card label.adv-l b{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#1C1421;color:#fff;font-size:11px}
+                    .adv-card .form-control{border-radius:8px;font-size:14px}
+                    .adv-card .form-control:focus{border-color:#f5a623;box-shadow:0 0 0 3px rgba(245,166,35,.25)}
+                    .adv-hint{font-size:11.5px;color:#7a6c5d;margin-top:3px;display:flex;justify-content:space-between;gap:8px}
+                    .adv-count.over{color:#c0392b;font-weight:700}
+                    .adv-card .text-danger{font-size:12px;display:block}
+                    .adv-span2{grid-column:span 2}
+                    .adv-preview{height:70px;width:93px;object-fit:cover;border-radius:6px;border:2px solid #f5a623;display:none;margin-top:6px}
+                    .adv-actions{grid-column:1/-1;display:flex;justify-content:center;gap:10px;padding:2px 0 4px}
+                    .adv-actions .badge-pill{padding:10px 34px;font-size:15px;font-weight:700;border:0;cursor:pointer;transition:transform .12s,box-shadow .12s}
+                    .adv-actions .badge-pill:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+                    .adv-actions .badge-pill:active{transform:scale(.96)}
+                    .adv-mine{margin:4px 8px 10px;text-align:left}
+                    .adv-mine h5{font-size:15px;margin:6px 2px}
+                    .adv-ad{display:flex;align-items:center;gap:10px;padding:6px 10px;margin-bottom:6px;background:#fff;border:1px solid #eadfcf;border-radius:10px;transition:transform .15s,box-shadow .15s}
+                    .adv-ad:hover{transform:translateX(3px);box-shadow:0 4px 12px rgba(28,20,33,.15)}
+                    .adv-ad img{height:42px;width:56px;object-fit:cover;border-radius:6px}
+                    .adv-ad .t{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+                    .adv-ad a{font-size:12px}
+                    .adv-login{padding:18px 0}
+                    @@media(max-width:900px){.adv-form{grid-template-columns:1fr 1fr}}
+                    @@media(max-width:600px){.adv-form{grid-template-columns:1fr}.adv-span2{grid-column:auto}}
+                </style>
+                <form enctype="multipart/form-data" method="post" action="/Advertise" id="advertiseForm" novalidate>
                 <input type="hidden" name="Id" id="AdId" value="@(Model?.Id ?? 0)" />
-                <img id="image_upload_preview" style="height:80px;display:none" src="" alt="Product Image.." />
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="adv-form">
+                    <div class="adv-card">
+                        <label asp-for="Title" class="adv-l"><b>1</b>Product Title</label>
+                        <input asp-for="Title" class="form-control" maxlength="60" placeholder="e.g. Casio Exilim Zoom EX-Z150" data-count="60" />
+                        <div class="adv-hint"><span>Name of the product.</span><span class="adv-count"></span></div>
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+                    <div class="adv-card">
+                        <label asp-for="ProductLink" class="adv-l"><b>3</b>Designated Website</label>
+                        <input asp-for="ProductLink" class="form-control" placeholder="casio.com/camera810" />
+                        <div class="adv-hint"><span>Shown as <u style="color:#0645ad">casio.com</u>, opens in a new tab.</span></div>
+                        <span asp-validation-for="ProductLink" class="text-danger"></span>
+                    </div>
+                    <div class="adv-card">
+                        <label asp-for="Price" class="adv-l"><b>$</b>Price (USD)</label>
+                        <input asp-for="Price" class="form-control" type="number" step="0.01" min="0.01" placeholder="e.g. 49.99" />
+                        <div class="adv-hint"><span>Retail price, matched to a game win amount.</span></div>
+                        <span asp-validation-for="Price" class="text-danger"></span>
+                    </div>
 
-                <div class="card-body">
-                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-                        <div class="container contact-form text-left">
-                            <div class="row">
-                                <div class="form-group col-sm-6 row">
-                                    <label asp-for="Title" class="col-sm-4 col-form-label"></label>
-                                    <div class="col-sm-8">
-                                        <input asp-for="Title" class="form-control" placeholder="e.g. Asus ZenBook Pro Duo" />
-                                        <small class="form-text text-muted">Name of the product being advertised.</small>
-                                        <span asp-validation-for="Title" class="text-danger"></span>
-                                    </div>
-                                </div>
-                                <div class="form-group col-sm-6 row">
-                                    <label asp-for="ImageLoFile" class="col-sm-4 col-form-label"></label>
-                                    <div class="col-sm-8">
-                                         <input asp-for="ImageLoFile" class="form-control" type="file" accept="image/*" />
-                                         <small class="form-text text-muted">Product photo (JPG/PNG). Shown as the ad thumbnail.</small>
-                                         <span asp-validation-for="ImageLoFile" class="text-danger"></span>
-                                    </div>
-                                </div>
-                                <div class="form-group col-sm-6 row">
-                                    <label asp-for="VideoLink" class="col-sm-4 col-form-label"></label>
-
-                                    <div class="col-sm-8">
-                                    <input asp-for="VideoLink" class="form-control" placeholder="https://www.youtube.com/watch?v=..." />
-                                    <small class="form-text text-muted">Paste a YouTube link (watch or youtu.be) - it plays inline in the ad popup.</small>
-                                    <span asp-validation-for="VideoLink" class="text-danger"></span>
-
-                                    </div>
-                                </div>
-                                <div class="form-group col-sm-6 row">
-                                    <label asp-for="ProductLink" class="col-sm-4 col-form-label"></label>
-                                    <div class="col-sm-8">
-                                    <input asp-for="ProductLink" class="form-control" placeholder="https://your-store.com/product" />
-                                    <small class="form-text text-muted">Where "Buy" / the product image click takes visitors.</small>
-                                         <span asp-validation-for="ProductLink" class="text-danger"></span>
-
-                                    </div>
-                                </div>
-                                <div class="form-group col-sm-6 row">
-                                    <label asp-for="Price" class="col-sm-4 col-form-label"></label>
-                                    <div class="col-sm-8">
-                                    <input asp-for="Price" class="form-control" type="number" step="0.01" min="0.01" placeholder="e.g. 49.99" />
-                                    <small class="form-text text-muted">Retail price - used to match this prize to a game win amount.</small>
-                                         <span asp-validation-for="Price" class="text-danger"></span>
-
-                                    </div>
-                                </div>
-                             </div>
-
-
-                                <div class="form-group row">
-                                <label asp-for="ProductInfo" class="col-sm-2 col-form-label"></label>
-                                <div class="col-sm-10">
-                            <input asp-for="ProductInfo" class="form-control" placeholder="Short one-line summary, e.g. 4K OLED dual-screen laptop" />
-                            <small class="form-text text-muted">Short summary shown under the video in the ad popup.</small>
-                            <span asp-validation-for="ProductInfo" class="text-danger"></span>
-                                </div>
+                    <div class="adv-card">
+                        <label asp-for="ImageLoFile" class="adv-l"><b>2</b>Product Picture</label>
+                        <input asp-for="ImageLoFile" class="form-control" type="file" accept="image/*" />
+                        <div class="adv-hint"><span>Any photo - we crop it to 4:3 and compress it for you.</span></div>
+                        <img id="image_upload_preview" class="adv-preview" src="" alt="Picture preview" />
+                        <span asp-validation-for="ImageLoFile" class="text-danger"></span>
+                    </div>
+                    <div class="adv-card adv-span2">
+                        <label asp-for="VideoLink" class="adv-l"><b>4</b>Commercial Video</label>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <input asp-for="VideoLink" class="form-control" placeholder="Paste a YouTube link..." />
+                                <div class="adv-hint"><span>Embedded from another site, or</span></div>
+                                <span asp-validation-for="VideoLink" class="text-danger"></span>
                             </div>
-                            <div class="form-group row">
-                                <label asp-for="FullSpecification" class="col-sm-2 col-form-label"></label>
-                                <div class="col-sm-10">
-                                 <input asp-for="FullSpecification" class="form-control" placeholder="Longer description / full specs" />
-                                 <small class="form-text text-muted">Full details, shown right after the summary in the popup.</small>
-                              <span asp-validation-for="FullSpecification" class="text-danger"></span>
+                            <div class="col-sm-6">
+                                <input asp-for="VideoUpload" class="form-control" type="file" accept="video/*" />
+                                <div class="adv-hint"><span>upload a file, up to 50 MB.</span></div>
+                                <span asp-validation-for="VideoUpload" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
 
-                                                </div>
-                                            </div>
+                    <div class="adv-card adv-span2">
+                        <label asp-for="ProductInfo" class="adv-l"><b>5</b>Description</label>
+                        <textarea asp-for="ProductInfo" class="form-control" rows="2" maxlength="500" placeholder="What makes this product worth a look?" data-count="500"></textarea>
+                        <div class="adv-hint"><span>Shown under the video in the ad popup.</span><span class="adv-count"></span></div>
+                        <span asp-validation-for="ProductInfo" class="text-danger"></span>
+                    </div>
+                    <div class="adv-card">
+                        <label asp-for="FullSpecsLink" class="adv-l"><b>6</b>Full Specs Link</label>
+                        <input asp-for="FullSpecsLink" class="form-control" placeholder="https://your-blog.com/full-specs" />
+                        <div class="adv-hint"><span>Shown as <u style="color:#0645ad">Full Specs</u>, opens in a new tab.</span></div>
+                        <span asp-validation-for="FullSpecsLink" class="text-danger"></span>
+                    </div>
+                    <div class="adv-card adv-span2" style="grid-column:1/-1">
+                        <label asp-for="FullSpecification" class="adv-l"><b>+</b>Extra Specifications (optional)</label>
+                        <textarea asp-for="FullSpecification" class="form-control" rows="1" placeholder="One per line, e.g. Display: 15.3-inch"></textarea>
+                    </div>
 
-
-                          </div>
-
-                            
-                            
-                </div>
-                <div class="card-footer text-muted">
-                    <div class="form-group">
+                    <div class="adv-actions">
                         <input type="submit" id="advertiseSubmitBtn" value="@(Model?.Id > 0 ? "Update" : "Create")" class="badge-pill btn-warning" />
                         <button type="button" id="advertiseCancelEditBtn" class="badge-pill btn-danger" style="@(Model?.Id > 0 ? "" : "display:none")" onclick="resetAdvertiseForm()">Cancel Edit</button>
                     </div>
                 </div>
-                 </form>
+                </form>
 
                 @if (ViewBag.MyAds != null && ((System.Collections.Generic.List<DRAGINWIN.ENTITIES.Advertisement>)ViewBag.MyAds).Count > 0)
                 {
-                    <div class="card-body text-left">
-                        <h5 class="mb-3">My Advertisements</h5>
-                        <div class="table-responsive">
-                            <table class="table table-bordered mb-0" id="myAdsTable">
-                                <thead>
-                                    <tr style="background:#1C1421;color:#fff">
-                                        <th>Action</th>
-                                        <th>Title</th>
-                                        <th>Product Link</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var ad in (System.Collections.Generic.List<DRAGINWIN.ENTITIES.Advertisement>)ViewBag.MyAds)
-                                    {
-                                        <tr data-id="@ad.Id">
-                                            <td class="text-nowrap">
-                                                <button type="button" class="btn btn-sm btn-outline-secondary my-ad-edit-btn"
-                                                        data-id="@ad.Id" data-title="@ad.Title" data-productlink="@ad.ProductLink"
-                                                        data-videolink="@ad.VideoLink" data-productinfo="@ad.ProductInfo"
-                                                        data-fullspecification="@ad.FullSpecification" data-price="@ad.Price">
-                                                    <i class="fa fa-pencil"></i> Edit
-                                                </button>
-                                                <button type="button" class="btn btn-sm btn-outline-danger my-ad-delete-btn" data-id="@ad.Id">
-                                                    <i class="fa fa-trash"></i>
-                                                </button>
-                                            </td>
-                                            <td>@ad.Title</td>
-                                            <td><a href="@ad.ProductLink" target="_blank">@ad.ProductLink</a></td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
+                    <div class="adv-mine" id="myAdsTable">
+                        <h5>My Advertisements</h5>
+                        @foreach (var ad in (System.Collections.Generic.List<DRAGINWIN.ENTITIES.Advertisement>)ViewBag.MyAds)
+                        {
+                            <div class="adv-ad" data-id="@ad.Id">
+                                <img src="/Uploads/Advertisement/@ad.ImageFile" alt="" onerror="this.style.visibility='hidden'" />
+                                <span class="t">@ad.Title</span>
+                                <a href="@ad.ProductLink" target="_blank" rel="noopener">@ad.ProductLink</a>
+                                <button type="button" class="btn btn-sm btn-outline-secondary my-ad-edit-btn"
+                                        data-id="@ad.Id" data-title="@ad.Title" data-productlink="@ad.ProductLink"
+                                        data-videolink="@ad.VideoLink" data-productinfo="@ad.ProductInfo"
+                                        data-fullspecification="@ad.FullSpecification" data-fullspecslink="@ad.FullSpecsLink" data-price="@ad.Price">
+                                    <i class="fa fa-pencil"></i> Edit
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger my-ad-delete-btn" data-id="@ad.Id"><i class="fa fa-trash"></i></button>
+                            </div>
+                        }
                     </div>
                 }
                 }
@@ -190,9 +226,22 @@
         readURL(this);
     });
 
+    function updateCounts() {
+        document.querySelectorAll('[data-count]').forEach(function (el) {
+            var max = +el.getAttribute('data-count');
+            var c = el.closest('.adv-card').querySelector('.adv-count');
+            if (!c) return;
+            c.textContent = el.value.length + ' / ' + max;
+            c.classList.toggle('over', el.value.length >= max);
+        });
+    }
+    document.querySelectorAll('[data-count]').forEach(function (el) { el.addEventListener('input', updateCounts); });
+    updateCounts();
+
     function resetAdvertiseForm() {
         var form = document.getElementById('advertiseForm');
         form.reset();
+        updateCounts();
         document.getElementById('AdId').value = 0;
         document.getElementById('advertiseSubmitBtn').value = 'Create';
         document.getElementById('advertiseCancelEditBtn').style.display = 'none';
@@ -208,6 +257,8 @@
             document.getElementById('VideoLink').value = btn.getAttribute('data-videolink');
             document.getElementById('ProductInfo').value = btn.getAttribute('data-productinfo');
             document.getElementById('FullSpecification').value = btn.getAttribute('data-fullspecification');
+            document.getElementById('FullSpecsLink').value = btn.getAttribute('data-fullspecslink');
+            updateCounts();
             document.getElementById('Price').value = btn.getAttribute('data-price');
             document.getElementById('advertiseSubmitBtn').value = 'Update';
             document.getElementById('advertiseCancelEditBtn').style.display = '';
@@ -227,7 +278,7 @@
                 .then(function (r) { return r.json(); })
                 .then(function (ok) {
                     if (ok) {
-                        btn.closest('tr').remove();
+                        btn.closest('.adv-ad').remove();
                         if (document.getElementById('AdId').value == id) resetAdvertiseForm();
                     } else {
                         alert('Could not remove that advertisement.');

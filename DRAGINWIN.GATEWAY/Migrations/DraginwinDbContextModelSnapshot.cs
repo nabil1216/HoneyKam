@@ -33,6 +33,9 @@ namespace DRAGINWIN.GATEWAY.Migrations
                     b.Property<string>("FullSpecification")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("FullSpecsLink")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ImageFile")
                         .HasColumnType("nvarchar(max)");
 
@@ -51,6 +54,9 @@ namespace DRAGINWIN.GATEWAY.Migrations
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
+
+                    b.Property<string>("VideoFile")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("VideoLink")
                         .HasColumnType("nvarchar(max)");
