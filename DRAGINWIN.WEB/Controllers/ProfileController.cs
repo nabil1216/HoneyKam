@@ -201,7 +201,7 @@ namespace DRAGINWIN.WEB.Controllers
                         id = p.PlayId,
                         adId = a != null ? (int?)a.Id : null,
                         title = a != null ? a.Title : (p.PrizeAmount != null ? $"Prize ${p.PrizeAmount.Value:0.00}" : "Prize"),
-                        imageUrl = a == null || string.IsNullOrEmpty(a.ImageFile) ? null : $"/Uploads/Advertisement/{a.ImageFile}",
+                        imageUrl = a == null || string.IsNullOrEmpty(a.ImageFile) ? null : DRAGINWIN.WEB.Extensions.AdImage.Url(a.ImageFile),
                         price = a != null ? a.Price.ToString("0.00") : (p.PrizeAmount != null ? p.PrizeAmount.Value.ToString("0.00") : null),
                     };
                 })

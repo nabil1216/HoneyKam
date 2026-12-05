@@ -402,114 +402,75 @@ const ChatSlot = memo(function ChatSlot({ room }) {
   return <div id="chat-root" data-room={room} />
 })
 
-function PublicStage({ profile, channels, catName }) {
-  // -1: nothing is playing (the main channel isn't live, so the player shows that instead)
-  const [activeIdx, setActiveIdx] = useState(profile.offline ? -1 : 0)
-  const barter = profile.barter || []
-
-  // the player says which channel is playing (its own dots / arrows / auto-advance included)
-  useEffect(() => {
-    const onChanged = (e) => setActiveIdx(e.detail.index)
-    window.addEventListener('draginwin:channel-changed', onChanged)
-    return () => window.removeEventListener('draginwin:channel-changed', onChanged)
-  }, [])
-
-  const play = (i) => window.dispatchEvent(new CustomEvent('draginwin:select-channel', { detail: { index: i } }))
-
+// Empty list text, the same line in every section.
+function NothingYet() {
   return (
-    <div className="pp-stage">
-      <div className="pp-stage-main streamView">
-        {channels.length > 0 ? (
-          <PlayerSlot slidesUrl={`/Profile/Slides?username=${encodeURIComponent(profile.userName)}`} />
-        ) : (
-          <div className="pp-player-empty"><i className="fas fa-tv" /><p>{profile.userName} has no channels yet.</p></div>
-        )}
-        <div className="container-fluid pp-chat-wrap">
-          <ChatSlot room={profile.roomUserId} />
-        </div>
-      </div>
-
-      <div className="pp-stage-side">
-        <section className="pp-panel" style={{ '--i': 0 }}>
-          <div className="pp-panel-head"><h2>Channels <span className="pp-count">{channels.length}</span></h2></div>
-          <ul className="pp-list">
-            {channels.map((c, i) => (
-              <li key={c.id}>
-                <button type="button" className={`pp-pick${i === activeIdx ? ' pp-pick-on' : ''}`} onClick={() => play(i)} aria-pressed={i === activeIdx}>
-                  <span className="pp-pick-icon">{i === activeIdx ? <i className="fas fa-volume-up" /> : <i className="fas fa-play" />}</span>
-                  <span className="pp-row-main">
-                    <span className="pp-row-title">{c.primaryStatus === 1 && !c.ended && <i className="fas fa-star pp-star" title="Main channel" />}{c.title}</span>
-                    <span className="pp-tags">
-                      <span className="pp-tag pp-tag-cat">{catName(c.categoryId)}</span>
-                      <span className={`pp-tag ${c.status === 0 ? 'pp-tag-twitch' : 'pp-tag-youtube'}`}>{c.status === 0 ? 'Twitch' : 'YouTube'}</span>
-                    </span>
-                  </span>
-                </button>
-              </li>
-            ))}
-            {channels.length === 0 && <li className="pp-empty"><p>No channels yet.</p></li>}
-          </ul>
-        </section>
-
-        <section className="pp-panel" style={{ '--i': 1 }}>
-          <div className="pp-panel-head"><h2>Barter <span className="pp-count">{barter.length}</span></h2></div>
-          <ul className="pp-list">
-            {barter.map((b) => (
-              <li key={b.id} className="pp-row">
-                {b.imageUrl ? <img className="pp-thumb" src={b.imageUrl} alt="" /> : <span className="pp-thumb pp-thumb-none"><i className="fas fa-gift" /></span>}
-                <div className="pp-row-main">
-                  <span className="pp-row-title">{b.title}</span>
-                  <span className="pp-tags">
-                    {b.price && <span className="pp-tag pp-tag-price">${b.price}</span>}
-                    <span className="pp-tag pp-tag-barter">For barter</span>
-                  </span>
-                </div>
-                {b.adId && (
-                  <a className="pp-mini pp-view" href={`/Blog/ProductTitle/${b.adId}`} target="_blank" rel="noreferrer">View <i className="fas fa-arrow-right" /></a>
-                )}
-              </li>
-            ))}
-            {barter.length === 0 && <li className="pp-empty"><p>Nothing up for barter right now.</p></li>}
-          </ul>
-        </section>
-      </div>
-    </div>
+    <li className="pp-empty">
+      <p>Nothing yet???...</p>
+    </li>
   )
 }
 
-function Pager({ page, pages, onPage }) {
-  if (pages <= 1) return null
+// "+ Add ..." at the end of a section that already has items.
+function AddEnd({ label, onClick, href }) {
   return (
-    <div className="pp-pager">
-      <button type="button" className="pp-icon" disabled={page === 0} onClick={() => onPage(page - 1)} aria-label="Previous page"><i className="fas fa-chevron-left" /></button>
-      <span>Page {page + 1} of {pages}</span>
-      <button type="button" className="pp-icon" disabled={page >= pages - 1} onClick={() => onPage(page + 1)} aria-label="Next page"><i className="fas fa-chevron-right" /></button>
-    </div>
+    <li className="pp-add-end">
+      {href
+        ? <a className="pp-btn pp-btn-primary" href={href}><i className="fas fa-plus" /> {label}</a>
+        : <button type="button" className="pp-btn pp-btn-primary" onClick={onClick}><i className="fas fa-plus" /> {label}</button>}
+    </li>
   )
 }
 
-const ADS_PER_PAGE = 10
+// A list panel in the left column. "Expand" grows it in place (the others shrink to a few rows).
+function Panel({ title, count, idx, open, onToggle, children }) {
+  const expanded = open === idx
+  return (
+    <section className={`pp-panel${expanded ? ' pp-panel-open' : ''}`} style={{ '--i': idx }}>
+      <div className="pp-panel-head">
+        <h2>{title} <span className="pp-count">{count}</span></h2>
+      </div>
+      {children}
+      <button type="button" className="pp-expand pp-expand-bottom" onClick={() => onToggle(expanded ? null : idx)} aria-expanded={expanded}>
+        <i className={`fas fa-${expanded ? 'chevron-up' : 'chevron-down'}`} /> {expanded ? 'Collapse' : 'Expand'}
+      </button>
+    </section>
+  )
+}
+
+// Right column: the home page's player + chat. The video is always shown; the chat fills the rest.
+function Stage({ profile, channels, wide, onToggle }) {
+  return (
+    <div className="pp-stage-main streamView">
+      {channels.length > 0 ? (
+        <PlayerSlot slidesUrl={`/Profile/Slides?username=${encodeURIComponent(profile.userName)}`} />
+      ) : (
+        <div className="pp-player-empty"><i className="fas fa-tv" /><p>{profile.userName} has no channels yet.</p></div>
+      )}
+      <div className="container-fluid pp-chat-wrap">
+        <ChatSlot room={profile.roomUserId} />
+      </div>
+      <button type="button" className="pp-expand pp-expand-chat" onClick={onToggle} aria-pressed={wide}>
+        <i className={`fas fa-${wide ? 'chevron-up' : 'chevron-down'}`} /> {wide ? 'Collapse' : 'Expand'}
+      </button>
+    </div>
+  )
+}
 
 // Advertisements list: newest first (the server sends them that way), searchable, 10 per page
-function AdsPanel({ ads }) {
+function AdsPanel({ ads, idx, open, onToggle }) {
   const [q, setQ] = useState('')
-  const [page, setPage] = useState(0)
   const term = q.trim().toLowerCase()
   const shown = term ? ads.filter((a) => (a.title || '').toLowerCase().includes(term)) : ads
-  const pages = Math.max(1, Math.ceil(shown.length / ADS_PER_PAGE))
-  const cur = Math.min(page, pages - 1)
-  const rows = shown.slice(cur * ADS_PER_PAGE, (cur + 1) * ADS_PER_PAGE)
+  const rows = shown
 
   return (
-    <section className="pp-panel" style={{ '--i': 2 }}>
-      <div className="pp-panel-head">
-        <h2>Advertisements <span className="pp-count">{ads.length}</span></h2>
-      </div>
+    <Panel title="Advertisements" count={ads.length} idx={idx} open={open} onToggle={onToggle}>
       {ads.length > 0 && (
         <div className="pp-search">
           <i className="fas fa-search" />
           <input type="search" value={q} placeholder="Search advertisements" aria-label="Search advertisements"
-            onChange={(e) => { setQ(e.target.value); setPage(0) }} />
+            onChange={(e) => { setQ(e.target.value) }} />
         </div>
       )}
       <ul className="pp-list">
@@ -530,11 +491,11 @@ function AdsPanel({ ads }) {
             <a className="pp-mini pp-view" href={`/Blog/ProductTitle/${a.id}`} target="_blank" rel="noreferrer">View <i className="fas fa-arrow-right" /></a>
           </li>
         ))}
-        {ads.length === 0 && <li className="pp-empty"><p>No advertisements yet.</p></li>}
+        {ads.length === 0 && <NothingYet />}
         {ads.length > 0 && shown.length === 0 && <li className="pp-empty"><p>No advertisements match "{q}".</p></li>}
+        {ads.length > 0 && <AddEnd label="Add Advertisement" href="/Advertise" />}
       </ul>
-      <Pager page={cur} pages={pages} onPage={setPage} />
-    </section>
+    </Panel>
   )
 }
 
@@ -608,20 +569,26 @@ export default function App({ profile }) {
 
   const itemsWon = profile.itemsWon || []
   const [chQ, setChQ] = useState('')
-  const [chPage, setChPage] = useState(0)
   const chTerm = chQ.trim().toLowerCase()
   const chShown = chTerm ? channels.filter((c) => (c.title || '').toLowerCase().includes(chTerm)) : channels
-  const chPages = Math.max(1, Math.ceil(chShown.length / ADS_PER_PAGE))
-  const chCur = Math.min(chPage, chPages - 1)
-  const chRows = chShown.slice(chCur * ADS_PER_PAGE, (chCur + 1) * ADS_PER_PAGE)
-  const [wonPage, setWonPage] = useState(0)
-  const wonPages = Math.max(1, Math.ceil(itemsWon.length / ADS_PER_PAGE))
-  const wonCur = Math.min(wonPage, wonPages - 1)
-  const wonRows = itemsWon.slice(wonCur * ADS_PER_PAGE, (wonCur + 1) * ADS_PER_PAGE)
+  const chRows = chShown
+  const wonRows = itemsWon
   const ads = profile.ads || []
+  const barter = profile.barter || []
+  const [tallChat, setTallChat] = useState(false) // chat made longer (the video stays)
+  const [open, setOpen] = useState(null) // which left-column panel is expanded
+  const [activeIdx, setActiveIdx] = useState(profile.offline ? -1 : 0)
+  useEffect(() => {
+    // the player says which channel is playing (its own dots / arrows / auto-advance included)
+    const onChanged = (e) => setActiveIdx(e.detail.index)
+    window.addEventListener('draginwin:channel-changed', onChanged)
+    return () => window.removeEventListener('draginwin:channel-changed', onChanged)
+  }, [])
+  const play = (i) => window.dispatchEvent(new CustomEvent('draginwin:select-channel', { detail: { index: i } }))
 
   return (
-    <div className={`pp-root${manage ? ' pp-own' : ''}`}>
+    <div className={`pp-root${manage ? ' pp-own' : ''}${tallChat ? ' pp-tall' : ''}${open != null ? ' pp-open' : ''}`}>
+      <div className="pp-left">
       <header className="pp-head">
         <Avatar profile={profile} />
         <div className="pp-who">
@@ -653,19 +620,58 @@ export default function App({ profile }) {
         </div>
       </header>
 
-      {!manage && <PublicStage profile={profile} channels={channels} catName={catName} />}
+      {!manage && (
+        <div className="pp-panels">
+          <Panel title="Channels" count={channels.length} idx={0} open={open} onToggle={setOpen}>
+            <ul className="pp-list">
+              {channels.map((c, i) => (
+                <li key={c.id}>
+                  <button type="button" className={`pp-pick${i === activeIdx ? ' pp-pick-on' : ''}`} onClick={() => play(i)} aria-pressed={i === activeIdx}>
+                    <span className="pp-pick-icon">{i === activeIdx ? <i className="fas fa-volume-up" /> : <i className="fas fa-play" />}</span>
+                    <span className="pp-row-main">
+                      <span className="pp-row-title">{c.primaryStatus === 1 && !c.ended && <i className="fas fa-star pp-star" title="Main channel" />}{c.title}</span>
+                      <span className="pp-tags">
+                        <span className="pp-tag pp-tag-cat">{catName(c.categoryId)}</span>
+                        <span className={`pp-tag ${c.status === 0 ? 'pp-tag-twitch' : 'pp-tag-youtube'}`}>{c.status === 0 ? 'Twitch' : 'YouTube'}</span>
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+              {channels.length === 0 && <li className="pp-empty"><p>No channels yet.</p></li>}
+            </ul>
+          </Panel>
+          <Panel title="Barter" count={barter.length} idx={1} open={open} onToggle={setOpen}>
+            <ul className="pp-list">
+              {barter.map((b) => (
+                <li key={b.id} className="pp-row">
+                  {b.imageUrl ? <img className="pp-thumb" src={b.imageUrl} alt="" /> : <span className="pp-thumb pp-thumb-none"><i className="fas fa-gift" /></span>}
+                  <div className="pp-row-main">
+                    <span className="pp-row-title">{b.title}</span>
+                    <span className="pp-tags">
+                      {b.price && <span className="pp-tag pp-tag-price">${b.price}</span>}
+                      <span className="pp-tag pp-tag-barter">For barter</span>
+                    </span>
+                  </div>
+                  {b.adId && (
+                    <a className="pp-mini pp-view" href={`/Blog/ProductTitle/${b.adId}`} target="_blank" rel="noreferrer">View <i className="fas fa-arrow-right" /></a>
+                  )}
+                </li>
+              ))}
+              {barter.length === 0 && <li className="pp-empty"><p>Nothing up for barter right now.</p></li>}
+            </ul>
+          </Panel>
+        </div>
+      )}
 
       {manage && (
       <div className="pp-panels">
-        <section className="pp-panel" style={{ '--i': 0 }}>
-          <div className="pp-panel-head">
-            <h2>Channels <span className="pp-count">{channels.length}</span></h2>
-          </div>
+        <Panel title="Channels" count={channels.length} idx={0} open={open} onToggle={setOpen}>
           {channels.length > 0 && (
             <div className="pp-search">
               <i className="fas fa-search" />
               <input type="search" value={chQ} placeholder="Search channels" aria-label="Search channels"
-                onChange={(e) => { setChQ(e.target.value); setChPage(0) }} />
+                onChange={(e) => { setChQ(e.target.value) }} />
             </div>
           )}
           <ul className="pp-list">
@@ -722,27 +728,13 @@ export default function App({ profile }) {
               </li>
             )})}
             {channels.length > 0 && chShown.length === 0 && <li className="pp-empty"><p>No channels match "{chQ}".</p></li>}
-            {channels.length === 0 && (
-              <li className="pp-empty">
-                {isOwn ? (
-                  <>
-                    <p>No channels yet.</p>
-                    <button type="button" className="pp-btn pp-btn-primary" onClick={() => setDrawer({ type: 'add' })}><i className="fas fa-plus" /> Add your first channel</button>
-                  </>
-                ) : (
-                  <p>No channels yet.</p>
-                )}
-              </li>
-            )}
+            {channels.length === 0 && <NothingYet />}
+            {channels.length > 0 && <AddEnd label="Add Channel" onClick={() => setDrawer({ type: 'add' })} />}
           </ul>
-          <Pager page={chCur} pages={chPages} onPage={setChPage} />
-        </section>
+        </Panel>
 
         {isOwn && (
-          <section className="pp-panel" style={{ '--i': 1 }}>
-            <div className="pp-panel-head">
-              <h2>Items won <span className="pp-count">{itemsWon.length}</span></h2>
-            </div>
+          <Panel title="Items won" count={itemsWon.length} idx={1} open={open} onToggle={setOpen}>
             <ul className="pp-list">
               {wonRows.map((w) => (
                 <li key={w.playId} className="pp-row">
@@ -768,15 +760,18 @@ export default function App({ profile }) {
                   </select>
                 </li>
               ))}
-              {itemsWon.length === 0 && <li className="pp-empty"><p>No prizes won yet.</p></li>}
+              {itemsWon.length === 0 && <NothingYet />}
+              {itemsWon.length > 0 && <AddEnd label="Add Channel" onClick={() => setDrawer({ type: 'add' })} />}
             </ul>
-            <Pager page={wonCur} pages={wonPages} onPage={setWonPage} />
-          </section>
+          </Panel>
         )}
 
-        <AdsPanel ads={ads} />
+        <AdsPanel ads={ads} idx={2} open={open} onToggle={setOpen} />
       </div>
       )}
+      </div>
+
+      <Stage profile={profile} channels={channels} wide={tallChat} onToggle={() => setTallChat((w) => !w)} />
 
       {drawer && drawer.type === 'add' && <ChannelDrawer categories={categories} channel={null} onClose={() => setDrawer(null)} onSaved={reloadChannels} />}
       {drawer && drawer.type === 'edit' && <ChannelDrawer categories={categories} channel={drawer.channel} onClose={() => setDrawer(null)} onSaved={reloadChannels} />}

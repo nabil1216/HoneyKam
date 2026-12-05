@@ -460,3 +460,78 @@
 
 .pp-won-link { color: inherit; text-decoration: none; }
 .pp-won-link:hover { text-decoration: underline; }
+
+/* ---------- redesign: left column (profile card + 3 stacked panels) | right column (player + chat) ---------- */
+.pp-root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 0.62fr);
+  gap: 12px;
+}
+.pp-left { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.pp-left .pp-panels, .pp-own .pp-panels {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* panels share the height; the expanded one takes most of it */
+.pp-left .pp-panel { flex: 1 1 0; min-height: 128px; transition: flex-grow 0.35s ease; }
+.pp-left .pp-panel-open { flex-grow: 6; }
+.pp-left .pp-panel-head { padding: 7px 14px; }
+
+.pp-expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  border-radius: 50px;
+  padding: 3px 12px;
+  background: var(--pp-yellow);
+  color: var(--pp-ink);
+  font: 600 12px 'Poppins', sans-serif;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s, color 0.15s;
+}
+.pp-expand:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(255, 192, 0, 0.45); }
+.pp-expand:active { transform: scale(0.94); }
+.pp-expand:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pp-expand i { transition: transform 0.25s; }
+.pp-expand:hover i { transform: scale(1.2); }
+
+/* right column */
+.pp-stage-main { position: relative; min-width: 0; min-height: 0; }
+
+@media (max-width: 1000px), (max-height: 520px) {
+  .pp-root { display: flex; }
+  .pp-left .pp-panels { display: flex; }
+  .pp-left .pp-panel, .pp-left .pp-panel-open { flex: none; }
+  .pp-left .pp-list { max-height: 360px; overflow-y: auto; }
+  .pp-stage-main { min-height: 520px; }
+}
+
+/* Expand is its own row at the bottom of every section (never over the list) */
+.pp-expand-bottom { flex: none; align-self: center; margin: 4px 0 8px; box-shadow: 0 2px 8px rgba(28, 20, 33, 0.25); }
+.pp-left .pp-list { padding-bottom: 4px; }
+
+/* "+ Add ..." row at the end of a list */
+.pp-add-end { display: flex; justify-content: center; padding: 8px 0 4px; list-style: none; }
+.pp-add-end .pp-btn { text-decoration: none; }
+.pp-empty .pp-btn { text-decoration: none; }
+
+/* chat Expand: a centered row under the chat */
+.pp-expand-chat { flex: none; align-self: center; margin: 4px 0 8px; }
+.pp-root.pp-tall .pp-chat-wrap { min-height: 820px; }
+@media (max-width: 1000px), (max-height: 520px) { .pp-expand-chat { display: none; } }
+
+/* collapsed: rows get the room; search and paging appear once the section is expanded */
+.pp-left .pp-panel:not(.pp-panel-open) .pp-search,
+.pp-left .pp-panel:not(.pp-panel-open) .pp-pager { display: none; }
+
+/* Expand shows every row: the section grows to fit, the page scrolls, player + chat stay in view */
+.pp-root.pp-open { height: auto; min-height: calc(100dvh - var(--pp-chrome)); }
+.pp-root.pp-open .pp-left .pp-panel-open { flex: none; }
+.pp-root.pp-open .pp-left .pp-panel-open .pp-list { overflow: visible; flex: none; }
+.pp-root.pp-open .pp-stage-main { position: sticky; top: 8px; align-self: start; height: calc(100dvh - var(--pp-chrome)); }
+.pp-root.pp-open .pp-left .pp-panel:not(.pp-panel-open) { flex: none; }
+@media (max-width: 1000px), (max-height: 520px) { .pp-root.pp-open .pp-stage-main { position: static; height: auto; } }

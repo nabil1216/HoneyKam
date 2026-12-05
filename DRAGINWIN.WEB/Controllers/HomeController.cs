@@ -62,7 +62,7 @@ namespace DRAGINWIN.WEB.Controllers
                 {
                     id = a.Id,
                     title = a.Title,
-                    imageUrl = string.IsNullOrEmpty(a.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : $"/Uploads/Advertisement/{a.ImageFile}",
+                    imageUrl = string.IsNullOrEmpty(a.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : DRAGINWIN.WEB.Extensions.AdImage.Url(a.ImageFile),
                     url = $"/Blog/ProductTitle/{a.Id}",
                 }).ToList();
 
@@ -158,7 +158,7 @@ namespace DRAGINWIN.WEB.Controllers
                 index,
                 id = ad.Id,
                 title = ad.Title,
-                imageUrl = string.IsNullOrEmpty(ad.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : $"/Uploads/Advertisement/{ad.ImageFile}",
+                imageUrl = string.IsNullOrEmpty(ad.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : DRAGINWIN.WEB.Extensions.AdImage.Url(ad.ImageFile),
                 productLink = ad.ProductLink,
                 videoEmbedUrl = YouTubeEmbedUrl(ad.VideoLink),
                 videoLink = ad.VideoLink,
@@ -381,7 +381,7 @@ namespace DRAGINWIN.WEB.Controllers
                             id = pendingAd.Id,
                             title = pendingAd.Title,
                             price = pendingAd.Price,
-                            imageUrl = string.IsNullOrEmpty(pendingAd.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : $"/Uploads/Advertisement/{pendingAd.ImageFile}",
+                            imageUrl = string.IsNullOrEmpty(pendingAd.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : DRAGINWIN.WEB.Extensions.AdImage.Url(pendingAd.ImageFile),
                         },
                     });
                 }
@@ -415,7 +415,7 @@ namespace DRAGINWIN.WEB.Controllers
                         id = closest.Id,
                         title = closest.Title,
                         price = closest.Price,
-                        imageUrl = string.IsNullOrEmpty(closest.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : $"/Uploads/Advertisement/{closest.ImageFile}",
+                        imageUrl = string.IsNullOrEmpty(closest.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : DRAGINWIN.WEB.Extensions.AdImage.Url(closest.ImageFile),
                     };
                 }
             }
