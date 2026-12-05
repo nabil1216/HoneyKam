@@ -182,6 +182,12 @@ export default function App({ slidesUrl }) {
   if (slides.length === 0) return null
 
   const safeIndex = ((index % slides.length) + slides.length) % slides.length
+  // Many channels: only a window of dots around the playing one (plus an n/total count), so the row
+  // never overflows and pushes Next Channel out of view.
+  const MAX_DOTS = 9
+  const dotStart = slides.length <= MAX_DOTS ? 0 : Math.min(Math.max(safeIndex - Math.floor(MAX_DOTS / 2), 0), slides.length - MAX_DOTS)
+  const dotEnd = Math.min(dotStart + MAX_DOTS, slides.length)
+  const dotWindow = slides.slice(dotStart, dotEnd).map((s, k) => ({ s, i: dotStart + k }))
   const slide = slides[safeIndex]
 
   // Shared by the real Picture-in-Picture window and the plain popup
@@ -455,7 +461,7 @@ export default function App({ slidesUrl }) {
           // middle, Next Channel on the far right. Back to the row below
           // the video, not overlaid on it.
           <div className="channel-dots">
-            {slides.map((s, i) => {
+            {dotWindow.map(({ s, i }) => {
               // Nico: the channel-name bubble must stay contained within
               // the video area, never extend over the Game Board - it was
               // always centered on its dot (left:50%/translateX(-50%)),
@@ -464,7 +470,7 @@ export default function App({ slidesUrl }) {
               // justify-content:flex-end). The last 2 dots get a
               // right-edge-anchored bubble instead, growing leftward into
               // the video instead of rightward out of it.
-              const nearRightEdge = i >= slides.length - 2
+              const nearRightEdge = i >= dotEnd - 2
               return (
                 <button
                   key={i}
@@ -478,6 +484,7 @@ export default function App({ slidesUrl }) {
                 </button>
               )
             })}
+            {slides.length > MAX_DOTS && <span className="channel-count" aria-live="polite">{safeIndex + 1}/{slides.length}</span>}
           </div>
         )}
         {slides.length > 1 && (

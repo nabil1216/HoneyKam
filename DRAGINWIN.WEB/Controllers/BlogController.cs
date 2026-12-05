@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using DRAGINWIN.MANAGERS;
 using DRAGINWIN.GATEWAY;
 using DRAGINWIN.WEB;
@@ -28,12 +28,10 @@ namespace DRAGINWIN.WEB.Controllers
                 return NotFound();
             }
 
-            // Profile "Clicks" column: count each visitor opening the ad - not the advertiser looking at their
-            // own ad, and not HEAD/prefetch calls. One atomic UPDATE so simultaneous visitors never lose a click.
-            var viewerId = HttpContext.Session.GetLoginUser()?.UserId;
-            if (HttpMethods.IsGet(Request.Method) && viewerId != advertisement.UserId)
+            // Profile "Clicks" column: a real visitor opening the ad (rules in AdClickCounter). Only GET, not HEAD/prefetch.
+            if (HttpMethods.IsGet(Request.Method))
             {
-                _db.Database.ExecuteSqlInterpolated($"UPDATE Advertisements SET ClickCount = ClickCount + 1 WHERE Id = {id}");
+                DRAGINWIN.WEB.Extensions.AdClickCounter.Count(HttpContext, _db, id, advertisement.UserId);
             }
 
             // Client: "the product page looks ugly" - it is a React page now (ClientApp/product-detail).
