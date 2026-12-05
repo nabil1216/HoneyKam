@@ -73,7 +73,7 @@ namespace DRAGINWIN.WEB
             id = ad.Id,
             title = ad.Title,
             price = ad.Price,
-            imageUrl = string.IsNullOrEmpty(ad.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : $"/Uploads/Advertisement/{ad.ImageFile}",
+            imageUrl = string.IsNullOrEmpty(ad.ImageFile) ? "/img/images/featured_game_thumb01.jpg" : DRAGINWIN.WEB.Extensions.AdImage.Url(ad.ImageFile),
         };
     }
 }

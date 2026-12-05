@@ -9,7 +9,7 @@
     {
         id = Model.Id,
         title = Model.Title,
-        imageUrl = string.IsNullOrEmpty(Model.ImageFile) ? null : $"/Uploads/Advertisement/{Model.ImageFile}",
+        imageUrl = string.IsNullOrEmpty(Model.ImageFile) ? null : DRAGINWIN.WEB.Extensions.AdImage.Url(Model.ImageFile),
         productLink = Model.ProductLink,
         videoLink = Model.VideoLink,
         videoEmbedUrl = ViewBag.VideoEmbedUrl as string,

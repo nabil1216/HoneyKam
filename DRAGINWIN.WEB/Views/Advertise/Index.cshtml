@@ -188,7 +188,7 @@
                         @foreach (var ad in (System.Collections.Generic.List<DRAGINWIN.ENTITIES.Advertisement>)ViewBag.MyAds)
                         {
                             <div class="adv-ad" data-id="@ad.Id">
-                                <img src="/Uploads/Advertisement/@ad.ImageFile" alt="" onerror="this.style.visibility='hidden'" />
+                                <img src="@DRAGINWIN.WEB.Extensions.AdImage.Url(ad.ImageFile)" alt="" onerror="this.style.visibility='hidden'" />
                                 <span class="t">@ad.Title</span>
                                 <a href="@ad.ProductLink" target="_blank" rel="noopener">@ad.ProductLink</a>
                                 <button type="button" class="btn btn-sm btn-outline-secondary my-ad-edit-btn"

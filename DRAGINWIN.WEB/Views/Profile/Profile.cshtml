@@ -57,12 +57,12 @@
                 giftStatus = ((GiftStatus)w.GiftStatus).ToString(),
                 title = w.Item != null ? (string)w.Item.Title : null,
                 adId = w.Item != null ? (int?)w.Item.Id : null,
-                imageUrl = w.Item != null && !string.IsNullOrEmpty((string)w.Item.ImageFile) ? "/Uploads/Advertisement/" + (string)w.Item.ImageFile : null,
+                imageUrl = w.Item != null && !string.IsNullOrEmpty((string)w.Item.ImageFile) ? DRAGINWIN.WEB.Extensions.AdImage.Url((string)w.Item.ImageFile) : null,
                 price = w.Item != null ? ((decimal)w.Item.Price).ToString("0.00") : null,
                 prizeAmount = w.PrizeAmount != null ? ((decimal)w.PrizeAmount).ToString("0.00") : null,
                 won = ((System.DateTime)w.CreateDate).ToString("MMM d, yyyy"),
             }),
-        ads = ((IEnumerable<Advertisement>)ViewBag.Ads).OrderByDescending(a => a.Id).Select(a => new { id = a.Id, title = a.Title, imageUrl = string.IsNullOrEmpty(a.ImageFile) ? null : "/Uploads/Advertisement/" + a.ImageFile, price = a.Price.ToString("0.00"), clicks = isOwnProfile ? (int?)a.ClickCount : null }),
+        ads = ((IEnumerable<Advertisement>)ViewBag.Ads).OrderByDescending(a => a.Id).Select(a => new { id = a.Id, title = a.Title, imageUrl = string.IsNullOrEmpty(a.ImageFile) ? null : DRAGINWIN.WEB.Extensions.AdImage.Url(a.ImageFile), price = a.Price.ToString("0.00"), clicks = isOwnProfile ? (int?)a.ClickCount : null }),
     };
 }
 <link rel="stylesheet" href="~/profile-page/main.css" asp-append-version="true">
@@ -72,11 +72,8 @@
 {
     <link rel="stylesheet" href="~/change-picture/main.css" asp-append-version="true">
 }
-else
-{
-    @* the public view (a visitor, or the owner previewing) also gets the home page's player *@
-    <link rel="stylesheet" href="~/video-player/main.css" asp-append-version="true">
-}
+@* both views (manage and public) show the home page's player next to the lists *@
+<link rel="stylesheet" href="~/video-player/main.css" asp-append-version="true">
 
 <div class="container-fluid" style="padding: 8px 3% 0">
     @* The text inside is the no-JavaScript / search-engine version; React replaces it when it starts. *@
@@ -103,10 +100,7 @@ else
         @* Must come after profile-page: that script renders the #change-picture-root div this one mounts into. *@
         <script type="module" src="~/change-picture/main.js" asp-append-version="true"></script>
     }
-    else
-    {
-        @* Same: these look for #video-root / #chat-root, which profile-page renders. *@
-        <script type="module" src="~/video-player/main.js" asp-append-version="true"></script>
-    }
+    @* Same: these look for #video-root / #chat-root, which profile-page renders. *@
+    <script type="module" src="~/video-player/main.js" asp-append-version="true"></script>
     <script type="module" src="~/chat/main.js" asp-append-version="true"></script>
 }
