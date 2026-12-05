@@ -301,14 +301,26 @@ function InviteDrawer({ profile, onClose }) {
   }, [link])
 
   async function copy() {
+    let ok = false
     try {
       await navigator.clipboard.writeText(link)
+      ok = true
     } catch {
-      // clipboard blocked: select the text so Ctrl+C works
-      document.getElementById('pp-invite-link')?.select()
+      // no async clipboard (plain http, blocked, old browser): select the field and use the legacy copy
+      const input = document.getElementById('pp-invite-link')
+      if (input) {
+        input.focus()
+        input.select()
+        input.setSelectionRange(0, link.length)
+        try {
+          ok = document.execCommand('copy')
+        } catch {
+          ok = false
+        }
+      }
     }
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1800)
+    setCopied(ok)
+    if (ok) setTimeout(() => setCopied(false), 1800)
   }
 
   function download() {

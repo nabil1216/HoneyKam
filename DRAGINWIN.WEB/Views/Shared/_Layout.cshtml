@@ -280,7 +280,7 @@
 
     /* Client: logout button for a signed-in player, in the same family as the
        person icon / hamburger (32px, 8px radius, 8px gaps). */
-    .header-logout-btn {
+    .header-profile-btn {
         display: inline-flex;
         align-items: center;
         gap: 7px;
@@ -299,14 +299,14 @@
         transition: background-color .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
     }
 
-    .header-logout-btn i {
+    .header-profile-btn i {
         display: inline-block;
         font-size: 14px;
         transition: transform .2s ease;
     }
 
-    .header-logout-btn:hover,
-    .header-logout-btn:focus-visible {
+    .header-profile-btn:hover,
+    .header-profile-btn:focus-visible {
         background-color: #FFC000;
         color: #1C1421;
         text-decoration: none;
@@ -314,38 +314,38 @@
         box-shadow: 0 3px 8px rgba(255, 192, 0, .45);
     }
 
-    /* the arrow leaves through the door while you hover */
-    .header-logout-btn:hover i,
-    .header-logout-btn:focus-visible i {
-        animation: header-logout-exit .7s ease-in-out infinite;
+    /* the icon nudges sideways while you hover */
+    .header-profile-btn:hover i,
+    .header-profile-btn:focus-visible i {
+        animation: header-profile-exit .7s ease-in-out infinite;
     }
 
-    .header-logout-btn:active {
+    .header-profile-btn:active {
         transform: scale(.92);
     }
 
-    @@keyframes header-logout-exit {
+    @@keyframes header-profile-exit {
         0%, 100% { transform: translateX(0); }
         50% { transform: translateX(4px); }
     }
 
     /* phones: icon only, so the row never runs into the logos */
     @@media (max-width: 575px) {
-        .header-logout-label {
+        .header-profile-label {
             display: none;
         }
 
-        .header-logout-btn {
+        .header-profile-btn {
             padding: 0 10px;
         }
     }
 
     @@media (prefers-reduced-motion: reduce) {
-        .header-logout-btn,
-        .header-logout-btn i { transition: none; }
-        .header-logout-btn:hover i,
-        .header-logout-btn:focus-visible i { animation: none; }
-        .header-logout-btn:hover { transform: none; }
+        .header-profile-btn,
+        .header-profile-btn i { transition: none; }
+        .header-profile-btn:hover i,
+        .header-profile-btn:focus-visible i { animation: none; }
+        .header-profile-btn:hover { transform: none; }
     }
 
     /* Client: "profile and admin sub menu click in hamburger not working in one
@@ -515,7 +515,8 @@
     /* Client: generic search in the header. Sits between the logos and the menu buttons, same
        32px height / 8px radius as the rest of the header row so the header does not grow.
        Phones: collapses to a magnifier button that opens the box over the logo row. */
-    .hk-search { position: relative; flex: 1 1 auto; max-width: 420px; margin: 0 12px; height: 32px; }
+    .hk-search { position: relative; flex: 1 1 auto; margin: 0 12px; height: 32px; }
+    .hk-search + .header-action { margin-left: 0 !important; }
     .hk-search-box {
         display: flex; align-items: center; gap: 8px; height: 32px; box-sizing: border-box;
         padding: 0 10px; border-radius: 8px; background: #1C1421; border: 1px solid transparent;
@@ -642,7 +643,7 @@
                                         <button type="button" class="hk-search-toggle" id="hk-search-toggle" aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i></button>
                                         <div class="hk-search-box">
                                             <i class="fas fa-search" aria-hidden="true"></i>
-                                            <input type="search" class="hk-search-input" id="hk-search-input" placeholder="Search products, channels, people" autocomplete="off" maxlength="60" aria-label="Search" />
+                                            <input type="search" class="hk-search-input" id="hk-search-input" placeholder="Search" autocomplete="off" maxlength="60" aria-label="Search" />
                                             <button type="button" class="hk-search-clear" id="hk-search-clear" aria-label="Clear search">&times;</button>
                                         </div>
                                         <div class="hk-search-panel" id="hk-search-panel"></div>
@@ -694,13 +695,11 @@ margin-right: 0;">
                                                    before; on phones it is icon-only. The profile picture button that used
                                                    to sit before it was removed for now (Profile is in the menu). *@
                                                 <div class="dropdown header-combo-btn" style="display:inline-flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;">
-                                                    <a href="/Account/Logout" class="header-logout-btn" title="Log out" aria-label="Log out"><i class="fas fa-sign-out-alt" aria-hidden="true"></i><span class="header-logout-label">Logout</span></a>
+                                                    <a href="/Profile" class="header-profile-btn" title="Profile" aria-label="Profile"><i class="fas fa-user" aria-hidden="true"></i><span class="header-profile-label">Profile</span></a>
                                                     <a data-toggle="dropdown" class="header-icon-menu" title="Menu" style="padding: 0 10px;height:100%;display:inline-flex;align-items:center;outline:none;background-color:#1C1421;border-radius:8px;">
                                                         <i class="fa fa-bars" style="color: white;"></i>
                                                     </a>
                                                     <ul class="dropdown-menu dropdown-menu-right" style="padding: 5px;background-color: #1C1421;margin-top: 5px;border-radius: 12px;">
-                                                        <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Profile"? "active":"" )"><a href="/Profile">Profile</a></li>
-                                                        <li class="drop-menu @(ViewContext.RouteData.Values["Action"].ToString() == "Chat"? "active":"" )"><a href="/Profile/Chat">Chat History</a></li>
                                                         @if (LoginCred.Role == 1)
                                                         {
                                                             <li class="drop-menu @(ViewContext.RouteData.Values["Controller"].ToString() == "Dashboard"? "active":"" )"><a target="_blank" href="/Admin/Dashboard/Dashboard">Admin</a></li>
