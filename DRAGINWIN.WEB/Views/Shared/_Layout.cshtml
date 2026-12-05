@@ -517,6 +517,13 @@
        Phones: collapses to a magnifier button that opens the box over the logo row. */
     .hk-search { position: relative; flex: 1 1 auto; margin: 0 12px; height: 32px; }
     .hk-search + .header-action { margin-left: 0 !important; }
+    /* Client: on wide screens the search ends where the 4th product box on the home page ends (the board is the
+       right 7/12 of the page in 5 columns, so that edge is 5/12 + 4/5 x 7/12 = 88.33% of the width) instead of
+       running all the way to the menu buttons. The buttons stay at the far right. */
+    @@media (min-width: 992px) {
+        .hk-search { flex: 0 1 auto; width: calc(88.33vw - 162px); }
+        .hk-search + .header-action { margin-left: auto !important; }
+    }
     .hk-search-box {
         display: flex; align-items: center; gap: 8px; height: 32px; box-sizing: border-box;
         padding: 0 10px; border-radius: 8px; background: #1C1421; border: 1px solid transparent;

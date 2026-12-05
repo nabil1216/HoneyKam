@@ -1,4 +1,4 @@
-﻿using DRAGINWIN.WEB.Models;
+using DRAGINWIN.WEB.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -126,7 +126,7 @@ namespace DRAGINWIN.WEB.Controllers
             slides.AddRange(curated.Where(v => ownPrimary == null || v.Id != ownPrimary.Id));
 
             // userName = whose channel it is. Admin-curated slides have no real owner, so none.
-            var result = slides.Take(6).Select(p => new
+            var result = slides.Select(p => new
             {
                 status = p.Status,
                 link = p.Link,
@@ -166,6 +166,17 @@ namespace DRAGINWIN.WEB.Controllers
                 fullSpecification = ad.FullSpecification,
             };
         }
+
+        // A visitor opened an ad's card on the game board: that is a "click" for the advertiser's profile.
+        [HttpPost]
+        public JsonResult AdClick([FromBody] AdClickRequest request)
+        {
+            var ad = request == null ? null : _advertisementManager.GetAll().FirstOrDefault(a => a.Id == request.Id);
+            if (ad != null) DRAGINWIN.WEB.Extensions.AdClickCounter.Count(HttpContext, _dbContext, ad.Id, ad.UserId);
+            return Json(new { ok = ad != null });
+        }
+
+        public class AdClickRequest { public int Id { get; set; } }
 
         public JsonResult GetPlayBoard()
         {

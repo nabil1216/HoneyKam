@@ -575,3 +575,6 @@
 @media (prefers-reduced-motion: reduce) {
   .player-offline > i { animation: none; }
 }
+
+/* n/total next to the dots when there are many channels */
+.channel-count { margin-left: 8px; font: 600 11px 'Poppins', sans-serif; color: #bbb; white-space: nowrap; align-self: center; }

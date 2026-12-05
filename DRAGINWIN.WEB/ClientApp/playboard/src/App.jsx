@@ -221,6 +221,13 @@ export default function App() {
 
   function openDetail(card) {
     setDetailCard(card)
+    // a visitor looking at an ad counts as a click for the advertiser (the server skips the advertiser themself
+    // and counts each visitor once per ad)
+    fetch('/Home/AdClick', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: card.id }),
+    }).catch(() => {})
   }
 
   function handleFeelingLucky() {
