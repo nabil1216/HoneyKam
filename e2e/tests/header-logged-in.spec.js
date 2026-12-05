@@ -2,22 +2,22 @@ const { test, expect } = require('@playwright/test')
 const { ensureLoggedIn } = require('./helpers/user')
 
 // Client: "logout button looks odd, icon and everything need an interactive button".
-// Signed-in header = Logout + menu, same family as the logged-out header.
+// Signed-in header = Profile + menu (Logout is in the menu), same family as the logged-out header.
 // (The profile picture button was removed for now - Profile is in the menu.)
 
 test.beforeEach(async ({ page }, info) => {
   await ensureLoggedIn(page, info.project.name)
   await page.goto('/', { waitUntil: 'networkidle' })
-  await page.locator('.header-logout-btn').waitFor()
+  await page.locator('.header-profile-btn').waitFor()
 })
 
 const box = (page, sel) => page.locator(sel).first().boundingBox()
 
-test('Logout and menu are 32px buttons in a row with an even gap, nothing overlaps the logos', async ({ page }) => {
-  const logout = await box(page, '.header-combo-btn .header-logout-btn')
+test('Profile and menu are 32px buttons in a row with an even gap, nothing overlaps the logos', async ({ page }) => {
+  const profile = await box(page, '.header-combo-btn .header-profile-btn')
   const menu = await box(page, '.header-combo-btn .header-icon-menu')
-  for (const [n, b] of [['logout', logout], ['menu', menu]]) expect(Math.round(b.height), `${n} height`).toBe(32)
-  expect(menu.x - (logout.x + logout.width), 'gap logout-menu').toBeGreaterThanOrEqual(6)
+  for (const [n, b] of [['profile', profile], ['menu', menu]]) expect(Math.round(b.height), `${n} height`).toBe(32)
+  expect(menu.x - (profile.x + profile.width), 'gap profile-menu').toBeGreaterThanOrEqual(6)
   const m = await page.evaluate(() => {
     const vw = document.documentElement.clientWidth
     const logoRight = Math.max(...[...document.querySelectorAll('.logo img, .logo a, .logo')].map((e) => e.getBoundingClientRect().right))
@@ -25,7 +25,7 @@ test('Logout and menu are 32px buttons in a row with an even gap, nothing overla
     const act = document.querySelector('.header-action').getBoundingClientRect()
     return { vw, logoRight, logoLeft, actRight: act.right, over: document.documentElement.scrollWidth - vw }
   })
-  expect(logout.x, 'clear of the logos').toBeGreaterThan(m.logoRight)
+  expect(profile.x, 'clear of the logos').toBeGreaterThan(m.logoRight)
   expect(menu.x + menu.width).toBeLessThanOrEqual(m.vw)
   expect(m.over).toBeLessThanOrEqual(0)
   expect(Math.abs(m.logoLeft - (m.vw - m.actRight)), 'same inset left and right').toBeLessThanOrEqual(2)
@@ -36,40 +36,42 @@ test('the profile picture button is gone (Profile lives in the menu)', async ({ 
   await expect(page.locator('.header-combo-btn img')).toHaveCount(0)
 })
 
-test('Logout is a real link with an icon; the word is hidden on phones (icon only)', async ({ page }) => {
-  const btn = page.locator('.header-logout-btn')
-  await expect(btn).toHaveAttribute('href', '/Account/Logout')
-  await expect(btn).toHaveAttribute('aria-label', 'Log out')
-  await expect(btn.locator('i.fa-sign-out-alt')).toBeVisible()
+test('Profile is a real link with an icon; the word is hidden on phones (icon only)', async ({ page }) => {
+  const btn = page.locator('.header-profile-btn')
+  await expect(btn).toHaveAttribute('href', '/Profile')
+  await expect(btn).toHaveAttribute('aria-label', 'Profile')
+  await expect(btn.locator('i.fa-user')).toBeVisible()
   const vw = page.viewportSize().width
-  const label = btn.locator('.header-logout-label')
+  const label = btn.locator('.header-profile-label')
   if (vw <= 575) {
     await expect(label).toBeHidden()
     expect((await btn.boundingBox()).width).toBeLessThan(48)
   } else {
-    await expect(label).toHaveText('Logout')
+    await expect(label).toHaveText('Profile')
     await expect(label).toBeVisible()
   }
 })
 
-test('clicking Logout signs you out and the header switches to the signed-out one', async ({ page }) => {
-  await page.locator('.header-logout-btn').click()
+test('Logout lives in the hamburger menu and signs you out', async ({ page }) => {
+  await page.locator('.header-icon-menu').click()
+  await page.locator('.header-combo-btn .dropdown-menu a[href="/Account/Logout"]').click()
   await page.waitForURL((u) => u.pathname === '/')
   await expect(page.locator('.header-combo-btn .login-button-anon')).toBeVisible()
-  await expect(page.locator('.header-logout-btn')).toHaveCount(0)
+  await expect(page.locator('.header-profile-btn')).toHaveCount(0)
 })
 
-test('the menu still opens, with Profile and Logout in it (and no Admin for a normal player)', async ({ page }) => {
+test('the menu still opens, with Logout in it (no Profile / Chat History) (and no Admin for a normal player)', async ({ page }) => {
   await page.locator('.header-combo-btn .header-icon-menu').click()
   const menu = page.locator('.header-combo-btn .dropdown-menu')
   await expect(menu).toBeVisible()
-  for (const t of ['Profile', 'Advertise', 'Instructions', 'Help', 'Logout', 'Privacy Policy']) await expect(menu.getByText(t, { exact: true })).toBeVisible()
+  for (const t of ['Advertise', 'Instructions', 'Help', 'Logout', 'Privacy Policy']) await expect(menu.getByText(t, { exact: true })).toBeVisible()
+  for (const t of ['Profile', 'Chat History']) await expect(menu.getByText(t, { exact: true })).toHaveCount(0)
   await expect(menu.getByText('Admin', { exact: true })).toHaveCount(0)
 })
 
-test('interactive: Logout turns yellow, lifts and the arrow moves (desktop)', async ({ page, isMobile }) => {
+test('interactive: Profile turns yellow, lifts and the icon moves (desktop)', async ({ page, isMobile }) => {
   test.skip(isMobile, 'hover is desktop only')
-  const btn = page.locator('.header-logout-btn')
+  const btn = page.locator('.header-profile-btn')
   const st = () => btn.evaluate((e) => ({ bg: getComputedStyle(e).backgroundColor, fg: getComputedStyle(e).color, tf: getComputedStyle(e).transform, anim: getComputedStyle(e.querySelector('i')).animationName }))
   const before = await st()
   expect(before.bg).toBe('rgb(28, 20, 33)')
@@ -81,13 +83,13 @@ test('interactive: Logout turns yellow, lifts and the arrow moves (desktop)', as
   expect(hov.bg).toBe('rgb(255, 192, 0)')
   expect(hov.fg).toBe('rgb(28, 20, 33)')
   expect(hov.tf).not.toBe('none')
-  expect(hov.anim).toBe('header-logout-exit')
+  expect(hov.anim).toBe('header-profile-exit')
 })
 
-test('interactive: a press shrinks the Logout button (touch too)', async ({ page }) => {
+test('interactive: a press shrinks the Profile button (touch too)', async ({ page }) => {
   const has = await page.evaluate(() => {
     const sels = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules].flatMap((r) => (r.selectorText ? [r.selectorText] : [])) } catch { return [] } })
-    return ['.header-logout-btn:active'].every((k) => sels.some((x) => x.includes(k)))
+    return ['.header-profile-btn:active'].every((k) => sels.some((x) => x.includes(k)))
   })
   expect(has).toBe(true)
 })
@@ -101,9 +103,9 @@ const openMenu = async (page) => {
 }
 
 test('menu link: one click shows it is working at once, ignores repeat clicks, and goes there once', async ({ page }) => {
-  // a slow server: the Profile page takes 1.5s to answer
+  // a slow server: the Instructions page takes 1.5s to answer
   let requests = 0
-  await page.route('**/Profile', async (route) => {
+  await page.route('**/Account/Instructions', async (route) => {
     if (route.request().resourceType() !== 'document') return route.continue()
     requests++
     await new Promise((r) => setTimeout(r, 1500))
@@ -114,7 +116,7 @@ test('menu link: one click shows it is working at once, ignores repeat clicks, a
   // answer is possible - so this proves the feedback is immediate rather than racing the slow page.
   const snap = await page.evaluate(() => {
     const menu = document.querySelector('.header-combo-btn .dropdown-menu')
-    const item = [...menu.querySelectorAll('a')].find((a) => a.textContent.trim() === 'Profile')
+    const item = [...menu.querySelectorAll('a')].find((a) => a.textContent.trim() === 'Instructions')
     const help = [...menu.querySelectorAll('a')].find((a) => a.textContent.trim() === 'Help')
     item.click()
     const afterFirst = {
@@ -137,7 +139,7 @@ test('menu link: one click shows it is working at once, ignores repeat clicks, a
   expect(snap.afterFirst.bar).toContain('run')
   expect(snap.afterFirst.otherLocked, 'other items cannot be clicked meanwhile').toBe('none')
   expect(snap.repeatsIgnored, 'repeat clicks are cancelled (preventDefault)').toBe(true)
-  await page.waitForURL('**/Profile', { timeout: 10000 })
+  await page.waitForURL('**/Account/Instructions', { timeout: 10000 })
   expect(requests, 'only one request for the page').toBe(1)
 })
 
@@ -175,7 +177,7 @@ test('the spinner never sticks: going back to the page finds a normal menu', asy
   await page.locator('.header-combo-btn .dropdown-menu a', { hasText: /^Help$/ }).click()
   await page.waitForURL('**/Account/Help')
   await page.goBack()
-  await page.locator('.header-logout-btn').waitFor()
+  await page.locator('.header-profile-btn').waitFor()
   await expect(page.locator('a.is-pending')).toHaveCount(0)
   await expect(page.locator('.dropdown-menu.menu-busy')).toHaveCount(0)
 })
