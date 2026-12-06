@@ -25,7 +25,11 @@ test('info box: the whole ad video is visible (not cropped) and fits the box at 
     const box = document.querySelector('.pb-modal-video').getBoundingClientRect()
     const f = document.querySelector('.pb-modal-video iframe').getBoundingClientRect()
     const modal = document.querySelector('.pb-modal').getBoundingClientRect()
+    const photo = document.querySelector('.pb-modal-media').getBoundingClientRect()
     return {
+      photoH: photo.height,
+      boxH: box.height,
+      sideBySide: photo.right <= box.left + 1 && Math.abs(photo.top - box.top) <= 1,
       cut: Math.max(box.left - f.left, f.right - box.right, box.top - f.top, f.bottom - box.bottom),
       ratio: f.width / f.height,
       w: f.width,
@@ -33,9 +37,11 @@ test('info box: the whole ad video is visible (not cropped) and fits the box at 
     }
   })
   expect(m.cut, 'px of the video sticking out of (cropped by) its box').toBeLessThanOrEqual(1)
-  expect(m.ratio).toBeGreaterThan(1.7)
-  expect(m.ratio).toBeLessThan(1.85)
-  expect(m.w, 'video is a usable size').toBeGreaterThanOrEqual(150)
+  // the player fills its box (the video inside it letterboxes itself, so nothing is cropped);
+  // the box is stretched to the photo card's height, so no fixed 16:9 here any more
+  expect(m.w, 'video is a usable size').toBeGreaterThanOrEqual(100)
   expect(m.modalInView).toBe(true)
-  if ((page.viewportSize().width) <= 575) expect(m.w, 'phone: video is wide, not squeezed beside the photo').toBeGreaterThanOrEqual(250)
+  // client: photo and video stay side by side at every size, and are the same height
+  expect(m.sideBySide, 'photo card and video are side by side').toBe(true)
+  expect(Math.abs(m.photoH - m.boxH), 'photo card and video are the same height').toBeLessThanOrEqual(1)
 })

@@ -945,7 +945,9 @@ a.pb-title {
 .pb-modal-video {
   position: relative;
   width: 100%;
-  align-self: center;
+  /* stretch (not center) so it is exactly as tall as the photo card next to it; the 16:9
+     ratio still sets the minimum height, the photo card stretches up to it */
+  align-self: stretch;
   aspect-ratio: 16 / 9;
   border-radius: 18px;
   overflow: hidden;
