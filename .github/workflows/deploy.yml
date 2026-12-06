@@ -44,6 +44,7 @@ jobs:
             DRAGINWIN.WEB/ClientApp/chat/package-lock.json
             DRAGINWIN.WEB/ClientApp/video/package-lock.json
             DRAGINWIN.WEB/ClientApp/session-timeout/package-lock.json
+            DRAGINWIN.WEB/ClientApp/header-search/package-lock.json
             DRAGINWIN.WEB/ClientApp/change-picture/package-lock.json
             DRAGINWIN.WEB/ClientApp/channel-manager/package-lock.json
             DRAGINWIN.WEB/ClientApp/product-detail/package-lock.json
@@ -72,7 +73,7 @@ jobs:
       # below just copies wwwroot as-is, it does not build these itself.
       - name: Build React micro-frontends
         run: |
-          for app in playboard chat video session-timeout change-picture channel-manager payment product-detail auth-modal profile-page; do
+          for app in playboard chat video session-timeout change-picture channel-manager payment product-detail auth-modal profile-page header-search; do
             echo "Building ClientApp/$app..."
             npm --prefix "DRAGINWIN.WEB/ClientApp/$app" ci
             npm --prefix "DRAGINWIN.WEB/ClientApp/$app" run build

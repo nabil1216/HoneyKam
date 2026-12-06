@@ -167,7 +167,7 @@ function ChannelDrawer({ categories, channel, onClose, onSaved }) {
   }
 
   return (
-    <Drawer title={editing ? 'Edit channel' : 'Add channel'} subtitle="Paste a YouTube or Twitch link, or the embed code. Your main channel must be a live stream; your other channels can be recordings." onClose={onClose}>
+    <Drawer title={editing ? 'Edit channel' : 'Add Channel'} subtitle="Paste a YouTube or Twitch link, or the embed code. Your main channel must be a live stream; your other channels can be recordings." onClose={onClose}>
       <form className="pp-form" onSubmit={submit}>
         <div className="pp-form-body">
           <label className="pp-label" htmlFor="pp-ch-link">Channel link</label>
@@ -212,7 +212,7 @@ function ChannelDrawer({ categories, channel, onClose, onSaved }) {
           <div className="pp-foot-row">
             <button type="button" className="pp-btn pp-btn-ghost" onClick={onClose}>Cancel</button>
             <button type="submit" className="pp-btn pp-btn-primary" disabled={!canSave}>
-              {saving ? 'Saving…' : editing ? 'Save changes' : 'Add channel'}
+              {saving ? 'Saving…' : editing ? 'Save changes' : 'Add Channel'}
             </button>
           </div>
         </footer>
@@ -614,7 +614,7 @@ export default function App({ profile }) {
           {manage && (
             <>
               <button type="button" className="pp-btn pp-btn-ghost" onClick={() => setDrawer({ type: 'profile' })}><i className="fas fa-user-edit" /> Edit profile</button>
-              <button type="button" className="pp-btn pp-btn-primary pp-pulse" onClick={() => setDrawer({ type: 'add' })}><i className="fas fa-plus" /> Add channel</button>
+              <button type="button" className="pp-btn pp-btn-primary pp-pulse" onClick={() => setDrawer({ type: 'add' })}><i className="fas fa-plus" /> Add Channel</button>
             </>
           )}
         </div>

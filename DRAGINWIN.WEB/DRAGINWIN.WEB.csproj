@@ -54,6 +54,13 @@
     <Exec Command="npm run build" WorkingDirectory="ClientApp/session-timeout" />
   </Target>
 
+  <Target Name="BuildHeaderSearch" BeforeTargets="Build"
+          Inputs="ClientApp/header-search/src/**;ClientApp/header-search/index.html;ClientApp/header-search/vite.config.js;ClientApp/header-search/package.json"
+          Outputs="wwwroot/header-search/main.js">
+    <Exec Command="npm install" WorkingDirectory="ClientApp/header-search" Condition="!Exists('ClientApp/header-search/node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="ClientApp/header-search" />
+  </Target>
+
   <Target Name="BuildChangePicture" BeforeTargets="Build"
           Inputs="ClientApp/change-picture/src/**;ClientApp/change-picture/index.html;ClientApp/change-picture/vite.config.js;ClientApp/change-picture/package.json"
           Outputs="wwwroot/change-picture/main.js">
