@@ -39,6 +39,7 @@
     <link rel="stylesheet" href="~/auth-modal/main.css" asp-append-version="true">
     <link rel="stylesheet" href="@Url.Content("~/css/video.css")">
     <link rel="stylesheet" href="~/session-timeout/main.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/header-search/main.css" asp-append-version="true">
 </head>
 <style>
     /* Login/Join modal's password-eye-toggle markup (.input-icons/.field-icon)
@@ -512,81 +513,6 @@
         .header-icon-menu:active { transform: none; }
     }
 
-    /* Client: generic search in the header. Sits between the logos and the menu buttons, same
-       32px height / 8px radius as the rest of the header row so the header does not grow.
-       Phones: collapses to a magnifier button that opens the box over the logo row. */
-    .hk-search { position: relative; flex: 1 1 auto; margin: 0 12px; height: 32px; }
-    .hk-search + .header-action { margin-left: 0 !important; }
-    /* Client: on wide screens the search ends where the 4th product box on the home page ends (the board is the
-       right 7/12 of the page in 5 columns, so that edge is 5/12 + 4/5 x 7/12 = 88.33% of the width) instead of
-       running all the way to the menu buttons. The buttons stay at the far right. */
-    @@media (min-width: 992px) {
-        .hk-search { flex: 0 1 auto; width: calc(88.33vw - 162px); }
-        .hk-search + .header-action { margin-left: auto !important; }
-    }
-    .hk-search-box {
-        display: flex; align-items: center; gap: 8px; height: 32px; box-sizing: border-box;
-        padding: 0 10px; border-radius: 8px; background: #1C1421; border: 1px solid transparent;
-        transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
-    }
-    .hk-search-box:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(255, 192, 0, .3); }
-    .hk-search-box:focus-within { border-color: #FFC000; box-shadow: 0 0 0 3px rgba(255, 192, 0, .25); }
-    .hk-search-box i { color: #FFC000; font-size: 13px; transition: transform .2s ease; }
-    .hk-search-box:focus-within i { transform: scale(1.15) rotate(-8deg); }
-    .hk-search-input {
-        flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; color: #fff;
-        font-size: 13px; font-family: 'Poppins', sans-serif; height: 100%;
-    }
-    .hk-search-input::placeholder { color: #9b94a0; }
-    .hk-search-clear {
-        display: none; border: 0; background: transparent; color: #9b94a0; padding: 0; cursor: pointer;
-        font-size: 14px; line-height: 1; transition: color .15s ease, transform .15s ease;
-    }
-    .hk-search-clear:hover { color: #FFC000; transform: scale(1.2); }
-    .hk-search.has-text .hk-search-clear { display: block; }
-    .hk-search-panel {
-        display: none; position: absolute; left: 0; right: 0; top: 38px; z-index: 1050; max-height: 70vh;
-        overflow-y: auto; background: #1C1421; border-radius: 12px; padding: 5px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
-    }
-    .hk-search.has-results .hk-search-panel { display: block; animation: hk-search-in .15s ease; }
-    @@keyframes hk-search-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-    .hk-search-group { color: #FFC000; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 6px 10px 2px; }
-    .hk-search-item {
-        display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 8px; color: #fff;
-        text-decoration: none; font-size: 13px; transition: background-color .15s ease, transform .15s ease;
-    }
-    .hk-search-item:hover, .hk-search-item.sel { background: #FEBF00; color: #000; text-decoration: none; transform: translateX(2px); }
-    .hk-search-item:active { transform: scale(.98); }
-    .hk-search-item img { width: 28px; height: 28px; object-fit: cover; border-radius: 6px; flex: 0 0 auto; }
-    .hk-search-item .ic {
-        width: 28px; height: 28px; border-radius: 6px; flex: 0 0 auto; display: inline-flex; align-items: center;
-        justify-content: center; background: rgba(255, 192, 0, .15); color: #FFC000;
-    }
-    .hk-search-item:hover .ic, .hk-search-item.sel .ic { background: rgba(0, 0, 0, .12); color: #000; }
-    .hk-search-item .t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .hk-search-item .s { font-size: 11px; opacity: .7; flex: 0 0 auto; }
-    .hk-search-empty { color: #9b94a0; font-size: 13px; padding: 10px; text-align: center; }
-    .hk-search-toggle { display: none; }
-    @@media (max-width: 575px) {
-        .hk-search { flex: 0 0 auto; width: 32px; max-width: none; margin: 0 8px 0 auto; }
-        .hk-search + .header-action { margin-left: 0 !important; }
-        .hk-search-toggle {
-            display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
-            border: 0; border-radius: 8px; background: #1C1421; color: #FFC000; padding: 0;
-            transition: transform .15s ease;
-        }
-        .hk-search-toggle:active { transform: scale(.92); }
-        .hk-search-box { display: none; }
-        /* open: the box covers the whole header row (logos + buttons) until closed */
-        .hk-search.open { position: fixed; left: 8px; right: 8px; top: 3px; width: auto; margin: 0; z-index: 1060; }
-        .hk-search.open .hk-search-box { display: flex; }
-        .hk-search.open .hk-search-toggle { display: none; }
-    }
-    @@media (prefers-reduced-motion: reduce) {
-        .hk-search-box, .hk-search-box i, .hk-search-item { transition: none; }
-        .hk-search.has-results .hk-search-panel { animation: none; }
-    }
 </style>
 <body class="@ViewData["BodyClass"]">
         @* Client: "remove the DragInWin overlay when first load page... to
@@ -646,15 +572,9 @@
                                             <img src="~/img/logo/header-wordmark.jpg" asp-append-version="true" style="height:32px;width:auto;border-radius:8px;display:block" alt="DragInWin">
                                         </a>
                                     </div>
-                                    <div class="hk-search" id="hk-search" role="search">
-                                        <button type="button" class="hk-search-toggle" id="hk-search-toggle" aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i></button>
-                                        <div class="hk-search-box">
-                                            <i class="fas fa-search" aria-hidden="true"></i>
-                                            <input type="search" class="hk-search-input" id="hk-search-input" placeholder="Search" autocomplete="off" maxlength="60" aria-label="Search" />
-                                            <button type="button" class="hk-search-clear" id="hk-search-clear" aria-label="Clear search">&times;</button>
-                                        </div>
-                                        <div class="hk-search-panel" id="hk-search-panel"></div>
-                                    </div>
+                                    @* React app: ClientApp/header-search (debounced /Home/Search dropdown, keyboard nav,
+                                       phone magnifier bar). The placeholder inside only holds the space until it mounts. *@
+                                    <div id="header-search-root"><div class="hk-search"><div class="hk-search-box"><i class="fas fa-search" aria-hidden="true"></i></div></div></div>
                                     <div class="header-action" style="margin-left: auto;
 margin-right: 0;">
                                         <ul>
@@ -970,99 +890,6 @@ letter-spacing: normal;">
                 window.dispatchEvent(new CustomEvent('diw-auth-tab', { detail: window.__diwAuthTab }));
             }
         </script>
-        <script>
-            // Header search: debounced fetch of /Home/Search, grouped dropdown, arrow keys + Enter,
-            // Esc / outside click closes. Everything is built with textContent (no innerHTML from data).
-            (function () {
-                var root = document.getElementById('hk-search');
-                if (!root) return;
-                var input = document.getElementById('hk-search-input');
-                var panel = document.getElementById('hk-search-panel');
-                var clearBtn = document.getElementById('hk-search-clear');
-                var toggle = document.getElementById('hk-search-toggle');
-                var timer = null, seq = 0;
-
-                function el(tag, cls, text) {
-                    var n = document.createElement(tag);
-                    if (cls) n.className = cls;
-                    if (text != null) n.textContent = text;
-                    return n;
-                }
-                function item(href, leading, title, sub) {
-                    var a = el('a', 'hk-search-item');
-                    a.href = href;
-                    a.appendChild(leading);
-                    a.appendChild(el('span', 't', title));
-                    if (sub) a.appendChild(el('span', 's', sub));
-                    return a;
-                }
-                function icon(cls) {
-                    var s = el('span', 'ic');
-                    s.appendChild(el('i', cls));
-                    return s;
-                }
-                function render(d) {
-                    panel.textContent = '';
-                    var n = 0;
-                    function group(label, rows) {
-                        if (!rows.length) return;
-                        panel.appendChild(el('div', 'hk-search-group', label));
-                        rows.forEach(function (r) { panel.appendChild(r); n++; });
-                    }
-                    group('Products', (d.products || []).map(function (p) {
-                        var img = el('img'); img.src = p.imageUrl; img.alt = '';
-                        return item(p.url, img, p.title);
-                    }));
-                    group('Channels', (d.channels || []).map(function (c) {
-                        return item(c.url, icon('fas fa-tv'), c.title, c.category || ('@@' + c.owner));
-                    }));
-                    group('People', (d.people || []).map(function (u) {
-                        return item(u.url, icon('fas fa-user'), u.userName);
-                    }));
-                    if (!n) panel.appendChild(el('div', 'hk-search-empty', 'Nothing found'));
-                    root.classList.add('has-results');
-                }
-                function close() { root.classList.remove('has-results'); panel.textContent = ''; }
-                function collapse() { close(); root.classList.remove('open'); }
-                function run() {
-                    var q = input.value.trim();
-                    root.classList.toggle('has-text', input.value.length > 0);
-                    if (q.length < 2) { close(); return; }
-                    var my = ++seq;
-                    fetch('/Home/Search?q=' + encodeURIComponent(q), { credentials: 'same-origin' })
-                        .then(function (r) { return r.json(); })
-                        .then(function (d) { if (my === seq) render(d); })
-                        .catch(function () { });
-                }
-                input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 220); });
-                input.addEventListener('focus', function () { if (input.value.trim().length >= 2) run(); });
-                input.addEventListener('keydown', function (e) {
-                    var rows = Array.prototype.slice.call(panel.querySelectorAll('.hk-search-item'));
-                    var cur = rows.findIndex(function (r) { return r.classList.contains('sel'); });
-                    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-                        if (!rows.length) return;
-                        e.preventDefault();
-                        if (cur >= 0) rows[cur].classList.remove('sel');
-                        cur = e.key === 'ArrowDown' ? (cur + 1) % rows.length : (cur <= 0 ? rows.length - 1 : cur - 1);
-                        rows[cur].classList.add('sel');
-                        rows[cur].scrollIntoView({ block: 'nearest' });
-                    } else if (e.key === 'Enter') {
-                        var target = cur >= 0 ? rows[cur] : rows[0];
-                        if (target) { e.preventDefault(); window.location.href = target.href; }
-                    } else if (e.key === 'Escape') {
-                        if (input.value) { input.value = ''; run(); } else { input.blur(); }
-                        collapse();
-                    }
-                });
-                clearBtn.addEventListener('click', function () { input.value = ''; run(); input.focus(); });
-                toggle.addEventListener('click', function () { root.classList.add('open'); input.focus(); });
-                document.addEventListener('click', function (e) {
-                    if (!root.contains(e.target)) { collapse(); }
-                });
-                // taps on the video (a cross-origin iframe) never reach the page's click handler, but they do blur the window
-                window.addEventListener('blur', function () { if (document.activeElement && document.activeElement.tagName === 'IFRAME') collapse(); });
-            })();
-        </script>
         @await RenderSectionAsync("Scripts", required: false)
 
         <!-- Session-timeout warning: React app, see ClientApp/session-timeout.
@@ -1071,5 +898,6 @@ letter-spacing: normal;">
         <div id="session-timeout-root" data-logged-in="@(LoginCred != null ? "true" : "false")"></div>
         <script type="module" src="~/session-timeout/main.js" asp-append-version="true"></script>
         <script type="module" src="~/auth-modal/main.js" asp-append-version="true"></script>
+        <script type="module" src="~/header-search/main.js" asp-append-version="true"></script>
 </body>
 </html>

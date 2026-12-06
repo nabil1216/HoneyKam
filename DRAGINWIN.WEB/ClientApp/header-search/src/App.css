@@ -1,0 +1,79 @@
+/* Header search. The host in the layout is display:contents, so .hk-search is the real flex
+   item of the header row. 32px height / 8px radius like the rest of the row. Phones: a wide
+   magnifier bar that opens the box over the logo row. */
+#header-search-root { display: contents; }
+.hk-search { position: relative; flex: 1 1 auto; margin: 0 12px; height: 32px; }
+#header-search-root + .header-action { margin-left: 0 !important; }
+
+/* wide screens: the search ends where the 4th product box on the home page ends (88.33% of
+   the width); the menu buttons stay at the far right */
+@media (min-width: 992px) {
+  .hk-search { flex: 0 1 auto; width: calc(88.33vw - 162px); }
+  #header-search-root + .header-action { margin-left: auto !important; }
+}
+
+.hk-search-box {
+  display: flex; align-items: center; gap: 8px; height: 32px; box-sizing: border-box;
+  padding: 0 10px; border-radius: 8px; background: #1C1421; border: 1px solid transparent;
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.hk-search-box:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(255, 192, 0, .3); }
+.hk-search-box:focus-within { border-color: #FFC000; box-shadow: 0 0 0 3px rgba(255, 192, 0, .25); }
+.hk-search-box i { color: #FFC000; font-size: 13px; transition: transform .2s ease; }
+.hk-search-box:focus-within i { transform: scale(1.15) rotate(-8deg); }
+.hk-search-input {
+  flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; color: #fff;
+  font-size: 13px; font-family: 'Poppins', sans-serif; height: 100%;
+}
+.hk-search-input::placeholder { color: #9b94a0; }
+.hk-search-clear {
+  display: none; border: 0; background: transparent; color: #9b94a0; padding: 0; cursor: pointer;
+  font-size: 14px; line-height: 1; transition: color .15s ease, transform .15s ease;
+}
+.hk-search-clear:hover { color: #FFC000; transform: scale(1.2); }
+.hk-search.has-text .hk-search-clear { display: block; }
+
+.hk-search-panel {
+  display: none; position: absolute; left: 0; right: 0; top: 38px; z-index: 1050; max-height: 70vh;
+  overflow-y: auto; background: #1C1421; border-radius: 12px; padding: 5px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}
+.hk-search.has-results .hk-search-panel { display: block; animation: hk-search-in .15s ease; }
+@keyframes hk-search-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.hk-search-group { color: #FFC000; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 6px 10px 2px; }
+.hk-search-item {
+  display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 8px; color: #fff;
+  text-decoration: none; font-size: 13px; transition: background-color .15s ease, transform .15s ease;
+}
+.hk-search-item:hover, .hk-search-item.sel { background: #FEBF00; color: #000; text-decoration: none; transform: translateX(2px); }
+.hk-search-item:active { transform: scale(.98); }
+.hk-search-item img { width: 28px; height: 28px; object-fit: cover; border-radius: 6px; flex: 0 0 auto; }
+.hk-search-item .ic {
+  width: 28px; height: 28px; border-radius: 6px; flex: 0 0 auto; display: inline-flex; align-items: center;
+  justify-content: center; background: rgba(255, 192, 0, .15); color: #FFC000;
+}
+.hk-search-item:hover .ic, .hk-search-item.sel .ic { background: rgba(0, 0, 0, .12); color: #000; }
+.hk-search-item .t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hk-search-item .s { font-size: 11px; opacity: .7; flex: 0 0 auto; }
+.hk-search-empty { color: #9b94a0; font-size: 13px; padding: 10px; text-align: center; }
+.hk-search-toggle { display: none; }
+
+@media (max-width: 575px) {
+  .hk-search { flex: 1 1 auto; min-width: 0; width: auto; max-width: none; margin: 0 8px; }
+  .hk-search-toggle {
+    display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 32px;
+    border: 0; border-radius: 8px; background: #1C1421; color: #FFC000; padding: 0;
+    transition: transform .15s ease;
+  }
+  .hk-search-toggle:active { transform: scale(.92); }
+  .hk-search-box { display: none; }
+  /* open: the box covers the whole header row (logos + buttons) until closed */
+  .hk-search.open { position: fixed; left: 8px; right: 8px; top: 3px; width: auto; margin: 0; z-index: 1060; }
+  .hk-search.open .hk-search-box { display: flex; }
+  .hk-search.open .hk-search-toggle { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hk-search-box, .hk-search-box i, .hk-search-item { transition: none; }
+  .hk-search.has-results .hk-search-panel { animation: none; }
+}

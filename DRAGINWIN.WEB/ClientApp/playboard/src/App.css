@@ -780,7 +780,7 @@ a.pb-title {
    are two matching rounded cards of the same height (the video at its true 16:9
    decides the height, the photo card stretches to match); the site link is a chip,
    "Full Specs" a pill, Close / Select clear buttons. No video: the photo gets the
-   full width. Phones: the two cards stack. */
+   full width. Side by side at every screen size (never stacks). */
 .pb-modal-backdrop {
   /* lets the layout below react to how wide the GAME BOARD is (the pop-up lives
      inside it), not just the phone/desktop screen width: on a mid-size laptop the
@@ -1090,8 +1090,7 @@ a.pb-title {
   border-color: #bdbdc8;
 }
 
-/* narrow: photo above video, both full width - on phones, and whenever the board
-   (and so the pop-up) is narrow, e.g. a mid-size laptop */
+/* narrow: tighter spacing, but photo and video stay side by side */
 @media (max-width: 575px) {
   .pb-modal {
     border-radius: 20px;
@@ -1103,9 +1102,13 @@ a.pb-title {
   }
 
   .pb-modal-body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    /* stays side by side (photo | video) at every size - only the spacing shrinks */
+    gap: 10px;
     padding: 0 18px;
+  }
+
+  .pb-modal-body-novideo {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .pb-modal-media {
@@ -1113,9 +1116,12 @@ a.pb-title {
   }
 
   .pb-modal-photo {
-    min-height: 0;
-    height: 130px;
-    flex: none;
+    min-height: 90px;
+  }
+
+  .pb-product-link {
+    font-size: 11px;
+    padding: 3px 10px;
   }
 
   .pb-modal-info {
@@ -1146,9 +1152,13 @@ a.pb-title {
   }
 
   .pb-modal-body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    /* stays side by side (photo | video) at every size - only the spacing shrinks */
+    gap: 10px;
     padding: 0 18px;
+  }
+
+  .pb-modal-body-novideo {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .pb-modal-media {
@@ -1156,9 +1166,12 @@ a.pb-title {
   }
 
   .pb-modal-photo {
-    min-height: 0;
-    height: 130px;
-    flex: none;
+    min-height: 90px;
+  }
+
+  .pb-product-link {
+    font-size: 11px;
+    padding: 3px 10px;
   }
 
   .pb-modal-info {
@@ -1185,19 +1198,6 @@ a.pb-title {
   .pb-btn-success,
   .pb-btn-danger { transition: none; }
   .pb-modal-media:hover .pb-modal-photo img { transform: none; }
-}
-
-/* stacked on a mid-size screen (not a phone): never taller than the room left under the
-   title, photo and buttons, so the whole sheet fits without scrolling when it can.
-   Phones keep the full-width video and just scroll (Close / Select stay pinned). */
-@media (min-width: 576px) {
-  @container pbmodal (max-width: 699px) {
-    .pb-modal-video {
-      width: min(100%, calc((100cqh * 0.94 - 480px) * 16 / 9));
-      min-width: min(100%, 240px);
-      justify-self: center;
-    }
-  }
 }
 
 /* ---- Touch drag (press and hold a card, slide it onto the bottom row) ----
