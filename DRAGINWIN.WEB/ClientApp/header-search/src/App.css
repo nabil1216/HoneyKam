@@ -5,10 +5,11 @@
 .hk-search { position: relative; flex: 1 1 auto; margin: 0 12px; height: 32px; }
 #header-search-root + .header-action { margin-left: 0 !important; }
 
-/* wide screens: the search ends where the 4th product box on the home page ends (88.33% of
-   the width); the menu buttons stay at the far right */
+/* wide screens: collapsed it ends before the video's pop-out button, focused it takes the rest
+   of the row; the menu buttons stay at the far right */
 @media (min-width: 992px) {
-  .hk-search { flex: 0 1 auto; width: calc(88.33vw - 162px); }
+  .hk-search { flex: 0 1 auto; width: var(--hk-collapsed, 380px); min-width: 0; transition: width .25s ease; }
+  .hk-search:focus-within, .hk-search.has-text { width: 100%; }
   #header-search-root + .header-action { margin-left: auto !important; }
 }
 

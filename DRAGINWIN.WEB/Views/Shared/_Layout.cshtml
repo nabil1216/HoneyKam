@@ -205,6 +205,11 @@
        own children (logo/hamburger/header-action) each carry their own
        padding/line-height, so give them all a consistent baseline instead
        of relying on each element's own box happening to match. */
+    /* one row always: the search bar shrinks (min-width:0) instead of the
+       login/menu buttons wrapping onto a second line under it */
+    .main-menu nav { flex-wrap: nowrap; }
+    #header-search-root + .header-action { flex: 0 0 auto; }
+
     .main-menu nav,
     .header-action ul,
     .header-action li,
