@@ -334,7 +334,8 @@
   padding: 4px 8px;
   background: #1D1D1D;
   border-radius: 8px;
-  flex-wrap: wrap;
+  /* one line always - Next Channel must never drop under Prev Channel */
+  flex-wrap: nowrap;
 }
 
 /* Nico: "keep the full view on one line" on narrow windows - wrapping
@@ -344,7 +345,6 @@
    row always fits on a single line. */
 @media (max-width: 480px) {
   .channel-switch-row {
-    flex-wrap: nowrap;
     gap: 4px;
     padding: 4px 6px;
   }
@@ -373,7 +373,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex: 0 1 auto;
+  min-width: 0;
   justify-content: center;
   /* Pulls dots (and the Next Channel button right after it) to the
      right edge as one cluster, leaving Prev Channel pinned left. */
@@ -399,6 +401,7 @@
      reserves extra room under the baseline (no descenders in "Prev
      Channel"), so true centring leaves the ink visibly high. */
   padding: 2px 10px 0;
+  flex: 0 0 auto;
   line-height: 1;
   font-size: 11px;
   font-weight: 600;
@@ -500,24 +503,17 @@
   line-height: 18px;
 }
 
-.channel-now-owner {
-  flex: none;
-  max-width: 40%;
+.channel-now-title {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 0 10px;
-  border-radius: 50px;
-  background: #FFC000;
-  color: #1C1421;
-  font-size: 12px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: transform 0.15s, box-shadow 0.15s;
+  font-weight: 600;
+  color: #FFC000;
 }
 
 @media (max-width: 520px) {
-  .channel-now-owner {
+  .channel-now-title {
     display: none;
   }
 }
@@ -577,4 +573,26 @@
 }
 
 /* n/total next to the dots when there are many channels */
-.channel-count { margin-left: 8px; font: 600 11px 'Poppins', sans-serif; color: #bbb; white-space: nowrap; align-self: center; }
+/* the n/total button doubles as the opener of the channel scroller list */
+.channel-count { flex: 0 0 auto; margin-left: 4px; padding: 2px 6px; border: 0; border-radius: 10px; background: transparent; font: 600 11px 'Poppins', sans-serif; color: #bbb; white-space: nowrap; align-self: center; cursor: pointer; transition: background .15s, color .15s, transform .15s; }
+.channel-count i { font-size: 8px; margin-left: 2px; transition: transform .2s; }
+.channel-count:hover, .channel-count-open { background: #FFC000; color: #1C1421; }
+.channel-count:active { transform: scale(.95); }
+.channel-count-open i { transform: rotate(180deg); }
+
+.channel-switch-row { position: relative; }
+.channel-list {
+  overscroll-behavior: contain;
+  position: absolute; left: 8px; right: 8px; top: calc(100% + 4px); z-index: 30;
+  list-style: none; margin: 0; padding: 4px; max-height: 220px; overflow-y: auto;
+  background: #1D1D1D; border: 1px solid #FFC000; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.5);
+}
+.channel-list-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 4px 8px; border: 0; border-radius: 6px;
+  background: transparent; color: #fff; font: 500 12px 'Poppins', sans-serif; text-align: left; cursor: pointer;
+  transition: background .12s, transform .12s;
+}
+.channel-list-item:hover { background: #3a3340; transform: translateX(2px); }
+.channel-list-item-active, .channel-list-item-active:hover { background: #FFC000; color: #1C1421; font-weight: 700; }
+.channel-list-num { flex: none; min-width: 24px; text-align: right; opacity: .8; }
+.channel-list-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

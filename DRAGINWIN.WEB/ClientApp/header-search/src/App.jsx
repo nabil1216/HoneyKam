@@ -108,6 +108,27 @@ export default function App() {
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
+  // Wide screens: collapsed, the bar ends just before the video's pop-out corner button; focusing it
+  // expands to all the room the header has left (see the CSS).
+  useEffect(() => {
+    const fit = () => {
+      const el = rootRef.current
+      const left = el.getBoundingClientRect().left
+      // end just before the video's pop-out button (it sits in the video's top-right corner)
+      const btn = document.querySelector('.pop-out-btn')
+      const box = btn && btn.getBoundingClientRect()
+      const video = document.querySelector('.streamView')
+      const edge = box && box.width ? box.left - 10 : video ? video.getBoundingClientRect().right - 52 : 0
+      const w = edge - left
+      el.style.setProperty('--hk-collapsed', `${Math.max(180, Math.round(w))}px`)
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    const t = setTimeout(fit, 600)
+    const t2 = setTimeout(fit, 2500)
+    return () => { window.removeEventListener('resize', fit); clearTimeout(t); clearTimeout(t2) }
+  }, [])
+
   const cls = ['hk-search', text ? 'has-text' : '', rows ? 'has-results' : '', open ? 'open' : ''].filter(Boolean).join(' ')
 
   return (
@@ -132,7 +153,6 @@ export default function App() {
           className="hk-search-input"
           placeholder="Search"
           autoComplete="off"
-          maxLength={60}
           aria-label="Search"
           value={text}
           onChange={onChange}

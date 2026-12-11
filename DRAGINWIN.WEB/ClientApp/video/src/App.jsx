@@ -34,6 +34,10 @@ function embedUrl(s) {
   return `${s.link}${s.link.includes('?') ? '&' : '?'}rel=0&autoplay=1&mute=1`
 }
 
+function channelTitle(s, i) {
+  return s.userName ? `${s.userName}'s channel` : `Channel ${i + 1}`
+}
+
 const FRAME_ALLOW = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share'
 
 export default function App({ slidesUrl }) {
@@ -61,6 +65,10 @@ export default function App({ slidesUrl }) {
   // reach us (over the frame's own padding/the buttons themselves)
   // resets it, and leaving the frame hides them immediately.
   const [chanArrowsVisible, setChanArrowsVisible] = useState(false)
+  // channel scroller: the n/total button opens a scrollable list of every channel
+  const [listOpen, setListOpen] = useState(false)
+  const switchRowRef = useRef(null)
+  const activeItemRef = useRef(null)
   const chanHideTimer = useRef(null)
 
   // Nico's checklist: "confirm player resizes correctly when screen is
@@ -178,6 +186,20 @@ export default function App({ slidesUrl }) {
     clearTimeout(chanHideTimer.current)
     setChanArrowsVisible(false)
   }
+
+  useEffect(() => {
+    if (!listOpen) return
+    const a = activeItemRef.current
+    if (a && a.offsetParent) {
+      const ul = a.closest('ul')
+      ul.scrollTop = a.offsetTop - ul.clientHeight / 2 + a.offsetHeight / 2
+    }
+    const onDoc = (e) => { if (switchRowRef.current && !switchRowRef.current.contains(e.target)) setListOpen(false) }
+    const onKey = (e) => { if (e.key === 'Escape') setListOpen(false) }
+    document.addEventListener('click', onDoc)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('click', onDoc); document.removeEventListener('keydown', onKey) }
+  }, [listOpen])
 
   if (slides.length === 0) return null
 
@@ -436,7 +458,7 @@ export default function App({ slidesUrl }) {
           with that channel's name instead of a full always-on label, and
           "jump" straight to any channel instead of only stepping one at a
           time with prev/next. */}
-      <div className="channel-switch-row">
+      <div className="channel-switch-row" ref={switchRowRef}>
         {slides.length > 1 && (
           <button
             type="button"
@@ -447,13 +469,9 @@ export default function App({ slidesUrl }) {
             <span className="channel-prevnext-label">Prev Channel</span>
           </button>
         )}
-        {/* whose channel is playing */}
-        <div className="channel-now">
-          {slide.userName && (
-            <span className="channel-now-owner">
-              <i className="fas fa-user" aria-hidden="true" /> {slide.userName}
-            </span>
-          )}
+        {/* title of the channel that is playing */}
+        <div className="channel-now" title={channelTitle(slide, safeIndex)}>
+          <span className="channel-now-title">{channelTitle(slide, safeIndex)}</span>
         </div>
         {slides.length > 1 && (
           // Nico: client's reference layout (old mockup) - Prev Channel
@@ -484,7 +502,16 @@ export default function App({ slidesUrl }) {
                 </button>
               )
             })}
-            {slides.length > MAX_DOTS && <span className="channel-count" aria-live="polite">{safeIndex + 1}/{slides.length}</span>}
+            <button
+              type="button"
+              className={`channel-count${listOpen ? ' channel-count-open' : ''}`}
+              aria-haspopup="listbox"
+              aria-expanded={listOpen}
+              title="Find a channel"
+              onClick={() => setListOpen((o) => !o)}
+            >
+              {safeIndex + 1}/{slides.length} <i className="fas fa-chevron-down" aria-hidden="true" />
+            </button>
           </div>
         )}
         {slides.length > 1 && (
@@ -496,6 +523,25 @@ export default function App({ slidesUrl }) {
             <span className="channel-prevnext-label">Next Channel</span>
             <i className="fas fa-chevron-right" aria-hidden="true" />
           </button>
+        )}
+        {listOpen && (
+          <ul className="channel-list" role="listbox" aria-label="Channels">
+            {slides.map((s, i) => (
+              <li key={i}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={i === safeIndex}
+                  ref={i === safeIndex ? activeItemRef : null}
+                  className={`channel-list-item${i === safeIndex ? ' channel-list-item-active' : ''}`}
+                  onClick={() => { goTo(i); setListOpen(false) }}
+                >
+                  <span className="channel-list-num">{i + 1}</span>
+                  <span className="channel-list-name">{channelTitle(s, i)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </>
