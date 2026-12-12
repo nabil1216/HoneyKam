@@ -416,6 +416,80 @@
             padding-bottom: 16px;
         }
     }
+
+    /* TABLETS / PHONES HELD SIDEWAYS: same side-by-side layout as a desktop
+       (video + chat on the left, game board on the right) instead of the
+       stacked / swipe layouts above, which are meant for portrait. Comes
+       last so it overrides both the <=991px stacked rules and the <=575px
+       swipe rules (a small phone on its side is still <=575px wide on some
+       models). The page never scrolls; each panel scrolls on its own. */
+    @@media (max-width: 991px) and (orientation: landscape) {
+        html:has(body.home-page) { overflow: hidden; }
+
+        body.home-page {
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        /* no room for the footer row on a short sideways screen */
+        body.home-page footer {
+            display: none !important;
+        }
+
+        .play-row {
+            flex-direction: row;
+            flex-wrap: nowrap;
+            overflow: hidden;
+            scroll-snap-type: none;
+        }
+
+        .play-row > [class*="col"]:nth-child(1),
+        .play-row > [class*="col"]:nth-child(2) {
+            height: 100%;
+            min-height: 0;
+            overflow: hidden;
+            scroll-snap-align: none;
+            scroll-snap-stop: normal;
+        }
+
+        .play-row > [class*="col"]:nth-child(1) {
+            flex: 0 0 42%;
+            max-width: 42%;
+        }
+
+        .play-row > [class*="col"]:nth-child(2) {
+            flex: 1 1 0;
+            max-width: none;
+        }
+
+        .streamView {
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+
+        /* full 16:9 video again - the width is only ~40% of the screen */
+        .streamView .embed-responsive-16by9::before {
+            padding-top: 56.25%;
+        }
+
+        /* chat fills what the video leaves, scrolling inside itself */
+        .comments ul.scroll {
+            max-height: none;
+        }
+
+        .pb-grid {
+            row-gap: 4px;
+            column-gap: 3px;
+        }
+    }
+
+    /* smallest phones sideways (~570x320): flatten the video a bit so the
+       chat gets room for a couple of messages */
+    @@media (max-width: 991px) and (orientation: landscape) and (max-height: 440px) {
+        .streamView .embed-responsive-16by9::before {
+            padding-top: 42%;
+        }
+    }
 </style>
 <script>
     // Real, measured viewport height instead of trusting the CSS vh/dvh
