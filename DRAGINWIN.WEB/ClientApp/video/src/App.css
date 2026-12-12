@@ -367,6 +367,29 @@
   }
 }
 
+/* Smallest phones held sideways (~570x320): the left column is only ~240px
+   wide, so same compact row as the narrow-width rules above - icon-only
+   buttons, tighter gaps - or Next Channel pokes past the panel edge. */
+@media (max-width: 991px) and (orientation: landscape) and (max-height: 440px) {
+  .channel-switch-row {
+    gap: 4px;
+    padding: 3px 6px;
+  }
+
+  .channel-switch-row .channel-prevnext-btn {
+    height: 18px;
+    padding: 0 10px;
+  }
+
+  .channel-switch-row .channel-prevnext-btn .channel-prevnext-label {
+    display: none;
+  }
+
+  .channel-dots {
+    gap: 3px;
+  }
+}
+
 /* Dots default small (space) - the active one is the only one that grows,
    rather than every dot being a full labeled button at all times. */
 .channel-dots {
@@ -488,34 +511,6 @@
 
 .channel-dot:hover .channel-dot-bubble-right {
   transform: translateY(0);
-}
-
-/* Whose channel is playing, between Prev and the dots. */
-.channel-now {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 6px;
-  color: #fff;
-  font-size: 13px;
-  line-height: 18px;
-}
-
-.channel-now-title {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 600;
-  color: #FFC000;
-}
-
-@media (max-width: 520px) {
-  .channel-now-title {
-    display: none;
-  }
 }
 
 /* The default channel is not live (or its stream expired): say so instead of playing a recording. */

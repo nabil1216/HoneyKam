@@ -469,10 +469,6 @@ export default function App({ slidesUrl }) {
             <span className="channel-prevnext-label">Prev Channel</span>
           </button>
         )}
-        {/* title of the channel that is playing */}
-        <div className="channel-now" title={channelTitle(slide, safeIndex)}>
-          <span className="channel-now-title">{channelTitle(slide, safeIndex)}</span>
-        </div>
         {slides.length > 1 && (
           // Nico: client's reference layout (old mockup) - Prev Channel
           // grouped with the social icons on the left, dots in the
