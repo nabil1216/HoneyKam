@@ -26,7 +26,7 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
 
         private const int DashboardPageSize = 10;
 
-        public IActionResult Dashboard(int videoPage = 1, int userPage = 1, int adPage = 1)
+        public IActionResult Dashboard(int videoPage = 1, int userPage = 1, int adPage = 1, string q = null)
         {
             var videos = _videoManager.GetAll().ToList();
             var users = _userManager.GetAll().ToList();
@@ -61,6 +61,8 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
                 video.UserName = usersById.GetValueOrDefault(video.UserId);
             }
 
+            // channels whose owner is an admin account were added by an admin, not by a user
+            ViewBag.AdminUserIds = users.Where(x => x.Role == 1).Select(x => x.UserId).ToHashSet();
             ViewBag.VideoCount = videos.Count;
             ViewBag.UserCount = users.Count;
             ViewBag.PlayCount = plays.Count;
@@ -68,7 +70,16 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
             ViewBag.LooseCount = plays.Count(x => x.Status == "Loose");
             ViewBag.AdsCount = ads.Count;
 
-            ViewBag.Videos = Paginate(videos.OrderBy(x => x.AdminRank).ToList(), videoPage, out int videoTotalPages);
+            // search the channel list by title or by the owner's user name
+            q = (q ?? "").Trim();
+            var shown = videos.AsEnumerable();
+            if (q.Length > 0)
+            {
+                shown = shown.Where(x => (x.Title ?? "").Contains(q, StringComparison.OrdinalIgnoreCase)
+                                      || (x.UserName ?? "").Contains(q, StringComparison.OrdinalIgnoreCase));
+            }
+            ViewBag.VideoQuery = q;
+            ViewBag.Videos = Paginate(shown.OrderBy(x => x.AdminRank).ToList(), videoPage, out int videoTotalPages);
             ViewBag.VideoPage = videoPage;
             ViewBag.VideoTotalPages = videoTotalPages;
 
@@ -192,13 +203,18 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
         [HttpPost]
         public JsonResult UpdateAdminRankChannels(int channelId, int order)
         {
+            return Json(MoveToRank(channelId, order));
+        }
+
+        // Puts a channel at a position in the site player order and shifts the ones in between.
+        private bool MoveToRank(int channelId, int order)
+        {
             var videos = _videoManager.GetAll().ToList();
             var target = videos.FirstOrDefault(x => x.Id == channelId);
             if (target == null)
             {
-                return Json(false);
+                return false;
             }
-
             if (order < target.AdminRank)
             {
                 var toShift = videos.Where(x => x.AdminRank >= order && x.AdminRank < target.AdminRank);
@@ -224,25 +240,22 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
             target.AdminRank = order;
             _videoManager.Update(target);
 
-            return Json(true);
+            return true;
         }
 
+
+        // The star: this channel plays first in the site player for everyone (site player order 1).
         [HttpPost]
         public JsonResult Primarychannelsforadmin(int channelId)
         {
-            var videos = _videoManager.GetAll().ToList();
-            var target = videos.FirstOrDefault(x => x.Id == channelId);
-            var adminVideo = videos.FirstOrDefault(x => x.Link == "Admin");
-
-            if (target == null || adminVideo == null)
+            var target = _videoManager.GetFirstOrDefault(x => x.Id == channelId);
+            // a private channel is hidden from visitors, so it can't be what they see first
+            if (target == null || target.Link == "Admin" || target.PrivacyStatus == 1)
             {
                 return Json(false);
             }
 
-            adminVideo.UserId = target.UserId;
-            _videoManager.Update(adminVideo);
-
-            return Json(true);
+            return Json(MoveToRank(channelId, 1));
         }
 
         [HttpPost]

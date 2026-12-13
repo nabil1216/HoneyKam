@@ -4,10 +4,11 @@
     int userPage = ViewBag.UserPage;
     int adPage = ViewBag.AdPage;
     int videoPage = ViewBag.VideoPage;
+    string videoQuery = ViewBag.VideoQuery ?? "";
 }
 @functions {
     string DashboardLink(int videoPage, int userPage, int adPage) =>
-        $"?videoPage={videoPage}&userPage={userPage}&adPage={adPage}";
+        $"?videoPage={videoPage}&userPage={userPage}&adPage={adPage}&q={Uri.EscapeDataString((string)(ViewBag.VideoQuery ?? ""))}";
 }
 
 <style>
@@ -39,20 +40,28 @@
     <div class="card mb-4">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h6 class="m-0">Videos</h6>
+            <form method="get" class="form-inline ml-3 mr-auto">
+                <input type="search" name="q" value="@videoQuery" class="form-control form-control-sm" style="min-width:220px" placeholder="Search by channel or user name" />
+                <button type="submit" class="btn btn-sm btn-outline-secondary ml-1" title="Search"><i class="fa fa-search"></i></button>
+                @if (videoQuery.Length > 0)
+                {
+                    <a href="?" class="btn btn-sm btn-link">Clear</a>
+                }
+            </form>
             @* Client: "channel entry page is confusing, I want an easy channel entry option" - one
                paste box on the Channel Link page now; admins had no way to add from here at all. *@
             <a href="/Profile/Videos" class="btn btn-sm btn-primary" title="Paste a YouTube or Twitch link or embed code">+ Add Channel</a>
         </div>
         <div class="card-body table-responsive dashboard-table-scroll">
             @* Client: "primary and serial number is confusing" *@
-            <p class="text-muted small mb-2"><b>Site player order</b> sets what plays in the DragInWin player for everyone - the first 6 public channels are used. <b>Owner's position</b> is only the order in that person's own list. The star makes a channel the site-wide featured channel.</p>
+            <p class="text-muted small mb-2"><b>Site player order</b> sets what plays in the DragInWin player for everyone - the first 6 public channels are used. <b>Owner's position</b> is only the order in that person's own list. The star makes a channel the default: it plays first for every visitor (site player order 1). A logged-in user still sees their own main channel first.</p>
             <table class="table table-bordered" width="100%">
                 <thead>
                     <tr>
                         <th>Action</th>
                         <th>Id</th>
                         <th>Title</th>
-                        <th>User</th>
+                        <th title="Whose channel this is. Admin = added by an admin account, otherwise by that user.">User</th>
                         <th title="Where the owner put it in their own list on their Channel Link page">Owner's position</th>
                         <th title="Order in the DragInWin video player for everyone. The first 6 public channels play. Type a number and press the tick.">Site player order</th>
                         <th title="Private channels are hidden from visitors">Private</th>
@@ -71,14 +80,14 @@
                                 }
                                 @if (!isAdminRow)
                                 {
-                                    <button type="button" title="Make this the site-wide featured channel" class="btn btn-sm btn-outline-primary video-primary-btn" data-id="@v.Id"><i class="fa fa-star"></i></button>
+                                    <button type="button" title="Make this the default channel everyone sees first" class="btn btn-sm btn-outline-primary video-primary-btn" data-id="@v.Id"><i class="fa fa-star"></i></button>
                                     <button type="button" title="Hide from / show to visitors (private on/off)" class="btn btn-sm btn-outline-warning video-private-btn" data-id="@v.Id"><i class="fa fa-eye-slash"></i></button>
                                     <button type="button" title="Remove" class="btn btn-sm btn-outline-danger video-remove-btn" data-id="@v.Id"><i class="fa fa-trash"></i></button>
                                 }
                             </td>
                             <td>@v.Id</td>
-                            <td>@v.Title</td>
-                            <td>@v.UserName</td>
+                            <td>@v.Title@if (!isAdminRow && v.AdminRank == 1) { <span class="badge badge-warning ml-1">Default</span> }</td>
+                            <td>@v.UserName@if (!isAdminRow && ((System.Collections.Generic.HashSet<int>)ViewBag.AdminUserIds).Contains((int)v.UserId)) { <span class="badge badge-dark ml-1" title="Added by an admin account">Admin</span> }</td>
                             <td>@v.Rank</td>
                             <td>
                                 @if (isAdminRow)
@@ -222,7 +231,7 @@
     document.querySelectorAll('.video-primary-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
             postChannelAction('/Admin/Dashboard/Primarychannelsforadmin', btn.getAttribute('data-id'),
-                function () { alert('Channel Updated! This channel is now the site-wide featured channel.'); location.reload(); },
+                function () { alert('Done. This channel now plays first for every visitor.'); location.reload(); },
                 function () { alert('Could not update that channel.'); });
         });
     });
