@@ -26,7 +26,7 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
 
         private const int DashboardPageSize = 10;
 
-        public IActionResult Dashboard(int videoPage = 1, int userPage = 1, int adPage = 1)
+        public IActionResult Dashboard()
         {
             var videos = _videoManager.GetAll().ToList();
             var users = _userManager.GetAll().ToList();
@@ -61,6 +61,8 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
                 video.UserName = usersById.GetValueOrDefault(video.UserId);
             }
 
+            // channels whose owner is an admin account were added by an admin, not by a user
+            ViewBag.AdminUserIds = users.Where(x => x.Role == 1).Select(x => x.UserId).ToHashSet();
             ViewBag.VideoCount = videos.Count;
             ViewBag.UserCount = users.Count;
             ViewBag.PlayCount = plays.Count;
@@ -68,17 +70,10 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
             ViewBag.LooseCount = plays.Count(x => x.Status == "Loose");
             ViewBag.AdsCount = ads.Count;
 
-            ViewBag.Videos = Paginate(videos.OrderBy(x => x.AdminRank).ToList(), videoPage, out int videoTotalPages);
-            ViewBag.VideoPage = videoPage;
-            ViewBag.VideoTotalPages = videoTotalPages;
-
-            ViewBag.Users = Paginate(users, userPage, out int userTotalPages);
-            ViewBag.UserPage = userPage;
-            ViewBag.UserTotalPages = userTotalPages;
-
-            ViewBag.Ads = Paginate(ads, adPage, out int adTotalPages);
-            ViewBag.AdPage = adPage;
-            ViewBag.AdTotalPages = adTotalPages;
+            // the React page (ClientApp/admin-dashboard) searches and pages these in the browser
+            ViewBag.Videos = videos.OrderBy(x => x.AdminRank).ToList();
+            ViewBag.Users = users;
+            ViewBag.Ads = ads;
 
             return View();
         }
@@ -90,34 +85,20 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
             return source.Skip((page - 1) * DashboardPageSize).Take(DashboardPageSize).ToList();
         }
 
-        private const int PlayHistoryPageSize = 10;
-
-        public IActionResult PlayHistory(int page = 1)
+        public IActionResult PlayHistory()
         {
-            if (page < 1) page = 1;
-
             var users = _userManager.GetAll().ToDictionary(x => x.UserId, x => x.UserName);
-            var plays = _playManager.GetAll().OrderByDescending(x => x.CreateDate).ToList();
 
-            var totalPages = Math.Max(1, (int)Math.Ceiling(plays.Count / (double)PlayHistoryPageSize));
-            page = Math.Min(page, totalPages);
-
-            var pageItems = plays
-                .Skip((page - 1) * PlayHistoryPageSize)
-                .Take(PlayHistoryPageSize)
-                .Select((x, i) => new
+            // the React page (ClientApp/admin-dashboard) filters and pages these in the browser
+            ViewBag.Plays = _playManager.GetAll()
+                .OrderByDescending(x => x.CreateDate)
+                .Select(x => new
                 {
-                    Sl = (page - 1) * PlayHistoryPageSize + i + 1,
-                    UserName = users.GetValueOrDefault(x.UserId) ?? "(unknown)",
-                    x.CreateDate,
-                    x.Status
+                    user = users.GetValueOrDefault(x.UserId) ?? "(unknown)",
+                    date = x.CreateDate,
+                    status = x.Status
                 })
                 .ToList();
-
-            ViewBag.PlayHistory = pageItems;
-            ViewBag.Page = page;
-            ViewBag.TotalPages = totalPages;
-            ViewBag.TotalCount = plays.Count;
 
             return View();
         }
@@ -192,13 +173,18 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
         [HttpPost]
         public JsonResult UpdateAdminRankChannels(int channelId, int order)
         {
+            return Json(MoveToRank(channelId, order));
+        }
+
+        // Puts a channel at a position in the site player order and shifts the ones in between.
+        private bool MoveToRank(int channelId, int order)
+        {
             var videos = _videoManager.GetAll().ToList();
             var target = videos.FirstOrDefault(x => x.Id == channelId);
             if (target == null)
             {
-                return Json(false);
+                return false;
             }
-
             if (order < target.AdminRank)
             {
                 var toShift = videos.Where(x => x.AdminRank >= order && x.AdminRank < target.AdminRank);
@@ -224,25 +210,22 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
             target.AdminRank = order;
             _videoManager.Update(target);
 
-            return Json(true);
+            return true;
         }
 
+
+        // The star: this channel plays first in the site player for everyone (site player order 1).
         [HttpPost]
         public JsonResult Primarychannelsforadmin(int channelId)
         {
-            var videos = _videoManager.GetAll().ToList();
-            var target = videos.FirstOrDefault(x => x.Id == channelId);
-            var adminVideo = videos.FirstOrDefault(x => x.Link == "Admin");
-
-            if (target == null || adminVideo == null)
+            var target = _videoManager.GetFirstOrDefault(x => x.Id == channelId);
+            // a private channel is hidden from visitors, so it can't be what they see first
+            if (target == null || target.Link == "Admin" || target.PrivacyStatus == 1)
             {
                 return Json(false);
             }
 
-            adminVideo.UserId = target.UserId;
-            _videoManager.Update(adminVideo);
-
-            return Json(true);
+            return Json(MoveToRank(channelId, 1));
         }
 
         [HttpPost]

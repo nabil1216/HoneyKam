@@ -149,6 +149,13 @@
        li, so padding goes on the <a> itself rather than text-align. */
     .dropdown-menu .drop-menu a {
         padding: 6px 14px;
+        /* Client: "menu click sometimes needs 2/3 times". The whole row lights up on hover, but the
+           <a> only covered its text, so a click on the highlighted row beside the text hit the <li>
+           (no link) and just closed the menu. The link now fills the entire row. */
+        display: block;
+        flex: 1 1 auto;
+        width: 100%;
+        text-align: left;
     }
     .drop-menu:hover{
       cursor: pointer;
