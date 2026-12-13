@@ -26,7 +26,7 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
 
         private const int DashboardPageSize = 10;
 
-        public IActionResult Dashboard(int videoPage = 1, int userPage = 1, int adPage = 1, string q = null)
+        public IActionResult Dashboard()
         {
             var videos = _videoManager.GetAll().ToList();
             var users = _userManager.GetAll().ToList();
@@ -70,26 +70,10 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
             ViewBag.LooseCount = plays.Count(x => x.Status == "Loose");
             ViewBag.AdsCount = ads.Count;
 
-            // search the channel list by title or by the owner's user name
-            q = (q ?? "").Trim();
-            var shown = videos.AsEnumerable();
-            if (q.Length > 0)
-            {
-                shown = shown.Where(x => (x.Title ?? "").Contains(q, StringComparison.OrdinalIgnoreCase)
-                                      || (x.UserName ?? "").Contains(q, StringComparison.OrdinalIgnoreCase));
-            }
-            ViewBag.VideoQuery = q;
-            ViewBag.Videos = Paginate(shown.OrderBy(x => x.AdminRank).ToList(), videoPage, out int videoTotalPages);
-            ViewBag.VideoPage = videoPage;
-            ViewBag.VideoTotalPages = videoTotalPages;
-
-            ViewBag.Users = Paginate(users, userPage, out int userTotalPages);
-            ViewBag.UserPage = userPage;
-            ViewBag.UserTotalPages = userTotalPages;
-
-            ViewBag.Ads = Paginate(ads, adPage, out int adTotalPages);
-            ViewBag.AdPage = adPage;
-            ViewBag.AdTotalPages = adTotalPages;
+            // the React page (ClientApp/admin-dashboard) searches and pages these in the browser
+            ViewBag.Videos = videos.OrderBy(x => x.AdminRank).ToList();
+            ViewBag.Users = users;
+            ViewBag.Ads = ads;
 
             return View();
         }
@@ -101,34 +85,20 @@ namespace DRAGINWIN.WEB.Areas.Admin.Controllers
             return source.Skip((page - 1) * DashboardPageSize).Take(DashboardPageSize).ToList();
         }
 
-        private const int PlayHistoryPageSize = 10;
-
-        public IActionResult PlayHistory(int page = 1)
+        public IActionResult PlayHistory()
         {
-            if (page < 1) page = 1;
-
             var users = _userManager.GetAll().ToDictionary(x => x.UserId, x => x.UserName);
-            var plays = _playManager.GetAll().OrderByDescending(x => x.CreateDate).ToList();
 
-            var totalPages = Math.Max(1, (int)Math.Ceiling(plays.Count / (double)PlayHistoryPageSize));
-            page = Math.Min(page, totalPages);
-
-            var pageItems = plays
-                .Skip((page - 1) * PlayHistoryPageSize)
-                .Take(PlayHistoryPageSize)
-                .Select((x, i) => new
+            // the React page (ClientApp/admin-dashboard) filters and pages these in the browser
+            ViewBag.Plays = _playManager.GetAll()
+                .OrderByDescending(x => x.CreateDate)
+                .Select(x => new
                 {
-                    Sl = (page - 1) * PlayHistoryPageSize + i + 1,
-                    UserName = users.GetValueOrDefault(x.UserId) ?? "(unknown)",
-                    x.CreateDate,
-                    x.Status
+                    user = users.GetValueOrDefault(x.UserId) ?? "(unknown)",
+                    date = x.CreateDate,
+                    status = x.Status
                 })
                 .ToList();
-
-            ViewBag.PlayHistory = pageItems;
-            ViewBag.Page = page;
-            ViewBag.TotalPages = totalPages;
-            ViewBag.TotalCount = plays.Count;
 
             return View();
         }

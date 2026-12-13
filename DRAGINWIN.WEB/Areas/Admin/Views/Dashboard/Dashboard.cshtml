@@ -1,266 +1,40 @@
 @{
     ViewData["Title"] = "Dashboard";
     Layout = "~/Views/Shared/_MasterAdmin.cshtml";
-    int userPage = ViewBag.UserPage;
-    int adPage = ViewBag.AdPage;
-    int videoPage = ViewBag.VideoPage;
-    string videoQuery = ViewBag.VideoQuery ?? "";
+
+    // Everything the React page (ClientApp/admin-dashboard) needs, handed over in the page itself.
+    var dash = new
+    {
+        stats = new { plays = (int)ViewBag.PlayCount, wins = (int)ViewBag.WinCount, losses = (int)ViewBag.LooseCount },
+        adminUserIds = ((System.Collections.Generic.HashSet<int>)ViewBag.AdminUserIds).ToList(),
+        videos = ((IEnumerable<dynamic>)ViewBag.Videos).Select(v => new
+        {
+            id = (int)v.Id, title = (string)v.Title, link = (string)v.Link, status = (int)v.Status,
+            userId = (int)v.UserId, userName = (string)v.UserName, adminRank = (int)v.AdminRank,
+            isPrivate = v.PrivacyStatus == 1
+        }).ToList(),
+        users = ((IEnumerable<dynamic>)ViewBag.Users).Select(u => new
+        {
+            userId = (int)u.UserId, userName = (string)u.UserName, email = (string)u.Email,
+            joined = u.CreateDate?.ToString(), role = (int)u.Role
+        }).ToList(),
+        ads = ((IEnumerable<dynamic>)ViewBag.Ads).Select(a => new
+        {
+            id = (int)a.Id, title = (string)a.Title, productLink = (string)a.ProductLink
+        }).ToList(),
+    };
 }
-@functions {
-    string DashboardLink(int videoPage, int userPage, int adPage) =>
-        $"?videoPage={videoPage}&userPage={userPage}&adPage={adPage}&q={Uri.EscapeDataString((string)(ViewBag.VideoQuery ?? ""))}";
-}
+<link rel="stylesheet" href="~/admin-dashboard/main.css" asp-append-version="true">
 
-<style>
-    .dashboard-table-scroll {
-        max-height: 350px;
-        overflow-y: auto;
-    }
-
-    .dashboard-table-scroll thead th {
-        position: sticky;
-        top: 0;
-        background: #fff;
-        z-index: 1;
-    }
-</style>
-
-<div class="container-fluid" style="padding: 2%">
-    <h1 class="h3 mb-3">Admin Dashboard</h1>
-
-    <div class="row">
-        <div class="col-md-2 col-6 mb-3"><div class="card p-3"><div class="text-muted">Videos</div><h4>@ViewBag.VideoCount</h4></div></div>
-        <div class="col-md-2 col-6 mb-3"><div class="card p-3"><div class="text-muted">Users</div><h4>@ViewBag.UserCount</h4></div></div>
-        <div class="col-md-2 col-6 mb-3"><div class="card p-3"><div class="text-muted">Plays</div><h4>@ViewBag.PlayCount</h4></div></div>
-        <div class="col-md-2 col-6 mb-3"><div class="card p-3"><div class="text-muted">Wins</div><h4>@ViewBag.WinCount</h4></div></div>
-        <div class="col-md-2 col-6 mb-3"><div class="card p-3"><div class="text-muted">Losses</div><h4>@ViewBag.LooseCount</h4></div></div>
-        <div class="col-md-2 col-6 mb-3"><div class="card p-3"><div class="text-muted">Ads</div><h4>@ViewBag.AdsCount</h4></div></div>
-    </div>
-
-    <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h6 class="m-0">Videos</h6>
-            <form method="get" class="form-inline ml-3 mr-auto">
-                <input type="search" name="q" value="@videoQuery" class="form-control form-control-sm" style="min-width:220px" placeholder="Search by channel or user name" />
-                <button type="submit" class="btn btn-sm btn-outline-secondary ml-1" title="Search"><i class="fa fa-search"></i></button>
-                @if (videoQuery.Length > 0)
-                {
-                    <a href="?" class="btn btn-sm btn-link">Clear</a>
-                }
-            </form>
-            @* Client: "channel entry page is confusing, I want an easy channel entry option" - one
-               paste box on the Channel Link page now; admins had no way to add from here at all. *@
-            <a href="/Profile/Videos" class="btn btn-sm btn-primary" title="Paste a YouTube or Twitch link or embed code">+ Add Channel</a>
-        </div>
-        <div class="card-body table-responsive dashboard-table-scroll">
-            @* Client: "primary and serial number is confusing" *@
-            <p class="text-muted small mb-2"><b>Site player order</b> sets what plays in the DragInWin player for everyone - the first 6 public channels are used. <b>Owner's position</b> is only the order in that person's own list. The star makes a channel the default: it plays first for every visitor (site player order 1). A logged-in user still sees their own main channel first.</p>
-            <table class="table table-bordered" width="100%">
-                <thead>
-                    <tr>
-                        <th>Action</th>
-                        <th>Id</th>
-                        <th>Title</th>
-                        <th title="Whose channel this is. Admin = added by an admin account, otherwise by that user.">User</th>
-                        <th title="Where the owner put it in their own list on their Channel Link page">Owner's position</th>
-                        <th title="Order in the DragInWin video player for everyone. The first 6 public channels play. Type a number and press the tick.">Site player order</th>
-                        <th title="Private channels are hidden from visitors">Private</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var v in ViewBag.Videos)
-                    {
-                        bool isAdminRow = v.Link == "Admin";
-                        string previewHref = v.Status == 1 ? v.Link : (isAdminRow ? null : $"https://www.twitch.tv/{v.Link}");
-                        <tr data-id="@v.Id">
-                            <td class="text-nowrap">
-                                @if (previewHref != null)
-                                {
-                                    <a href="@previewHref" target="_blank" title="Preview" class="btn btn-sm btn-outline-secondary"><i class="fa fa-eye"></i></a>
-                                }
-                                @if (!isAdminRow)
-                                {
-                                    <button type="button" title="Make this the default channel everyone sees first" class="btn btn-sm btn-outline-primary video-primary-btn" data-id="@v.Id"><i class="fa fa-star"></i></button>
-                                    <button type="button" title="Hide from / show to visitors (private on/off)" class="btn btn-sm btn-outline-warning video-private-btn" data-id="@v.Id"><i class="fa fa-eye-slash"></i></button>
-                                    <button type="button" title="Remove" class="btn btn-sm btn-outline-danger video-remove-btn" data-id="@v.Id"><i class="fa fa-trash"></i></button>
-                                }
-                            </td>
-                            <td>@v.Id</td>
-                            <td>@v.Title@if (!isAdminRow && v.AdminRank == 1) { <span class="badge badge-warning ml-1">Default</span> }</td>
-                            <td>@v.UserName@if (!isAdminRow && ((System.Collections.Generic.HashSet<int>)ViewBag.AdminUserIds).Contains((int)v.UserId)) { <span class="badge badge-dark ml-1" title="Added by an admin account">Admin</span> }</td>
-                            <td>@v.Rank</td>
-                            <td>
-                                @if (isAdminRow)
-                                {
-                                    @v.AdminRank
-                                }
-                                else
-                                {
-                                    <div class="input-group input-group-sm" style="width:110px">
-                                        <input type="number" class="form-control video-rank-input" value="@v.AdminRank" data-id="@v.Id" />
-                                        <div class="input-group-append">
-                                            <button type="button" class="btn btn-outline-secondary video-rank-btn" data-id="@v.Id" title="Save this site player order"><i class="fa fa-check"></i></button>
-                                        </div>
-                                    </div>
-                                }
-                            </td>
-                            <td>@(v.PrivacyStatus == 1 ? "Yes" : "No")</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-        <div class="card-footer d-flex justify-content-between align-items-center">
-            <a class="btn btn-sm btn-outline-secondary @(videoPage <= 1 ? "disabled" : "")" href="@DashboardLink(videoPage - 1, userPage, adPage)">Previous</a>
-            <span class="text-muted">Page @videoPage of @ViewBag.VideoTotalPages</span>
-            <a class="btn btn-sm btn-outline-secondary @(videoPage >= ViewBag.VideoTotalPages ? "disabled" : "")" href="@DashboardLink(videoPage + 1, userPage, adPage)">Next</a>
-        </div>
-    </div>
-
-    <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h6 class="m-0">Users</h6>
-            <a href="/Admin/Dashboard/ExportUsersCsv" class="btn btn-sm btn-outline-secondary">Export CSV</a>
-        </div>
-        <div class="card-body table-responsive dashboard-table-scroll">
-            <table class="table table-bordered" width="100%">
-                <thead>
-                    <tr><th>Username</th><th>Email</th><th>Joined</th><th>Role</th><th></th></tr>
-                </thead>
-                <tbody>
-                    @foreach (var u in ViewBag.Users)
-                    {
-                        <tr>
-                            <td>@u.UserName</td>
-                            <td>@u.Email</td>
-                            <td>@u.CreateDate</td>
-                            <td>@(u.Role == 1 ? "Admin" : "User")</td>
-                            <td>
-                                <form method="post" action="/Admin/Dashboard/SetUserRole" class="m-0">
-                                    <input type="hidden" name="userId" value="@u.UserId" />
-                                    <input type="hidden" name="role" value="@(u.Role == 1 ? 0 : 1)" />
-                                    <button type="submit" class="btn btn-sm @(u.Role == 1 ? "btn-outline-danger" : "btn-outline-primary")">
-                                        @(u.Role == 1 ? "Revoke Admin" : "Make Admin")
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-        <div class="card-footer d-flex justify-content-between align-items-center">
-            <a class="btn btn-sm btn-outline-secondary @(userPage <= 1 ? "disabled" : "")" href="@DashboardLink(videoPage, userPage - 1, adPage)">Previous</a>
-            <span class="text-muted">Page @userPage of @ViewBag.UserTotalPages</span>
-            <a class="btn btn-sm btn-outline-secondary @(userPage >= ViewBag.UserTotalPages ? "disabled" : "")" href="@DashboardLink(videoPage, userPage + 1, adPage)">Next</a>
-        </div>
-    </div>
-
-    <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h6 class="m-0">Advertisements</h6>
-            <a href="/Advertise" target="_blank" class="btn btn-sm btn-primary">+ New Advertisement</a>
-        </div>
-        <div class="card-body table-responsive dashboard-table-scroll">
-            <table class="table table-bordered" width="100%">
-                <thead>
-                    <tr><th>Action</th><th>Id</th><th>Title</th><th>Product Link</th></tr>
-                </thead>
-                <tbody>
-                    @foreach (var a in ViewBag.Ads)
-                    {
-                        <tr>
-                            <td>
-                                <a href="@a.ProductLink" target="_blank" title="Preview" class="btn btn-sm btn-outline-secondary"><i class="fa fa-eye"></i></a>
-                                <button type="button" title="Remove" class="btn btn-sm btn-outline-danger ad-remove-btn" data-id="@a.Id"><i class="fa fa-trash"></i></button>
-                            </td>
-                            <td>@a.Id</td>
-                            <td>@a.Title</td>
-                            <td><a href="@a.ProductLink" target="_blank">@a.ProductLink</a></td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-        <div class="card-footer d-flex justify-content-between align-items-center">
-            <a class="btn btn-sm btn-outline-secondary @(adPage <= 1 ? "disabled" : "")" href="@DashboardLink(videoPage, userPage, adPage - 1)">Previous</a>
-            <span class="text-muted">Page @adPage of @ViewBag.AdTotalPages</span>
-            <a class="btn btn-sm btn-outline-secondary @(adPage >= ViewBag.AdTotalPages ? "disabled" : "")" href="@DashboardLink(videoPage, userPage, adPage + 1)">Next</a>
-        </div>
+<div class="container-fluid" style="padding: 6px 2% 12px">
+    @* No-JavaScript fallback; React replaces it when it starts. *@
+    <div id="admin-dashboard-root" data-dash="@Newtonsoft.Json.JsonConvert.SerializeObject(dash)">
+        <h1 style="color:#1C1421">Admin</h1>
+        <p>@ViewBag.VideoCount channels, @ViewBag.UserCount users, @ViewBag.AdsCount ads. Turn on JavaScript to manage them.</p>
     </div>
 </div>
 
-<script>
-    function postChannelAction(url, id, onOk, onFail) {
-        fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: 'channelId=' + encodeURIComponent(id)
-        })
-            .then(function (r) { return r.json(); })
-            .then(function (ok) { ok ? onOk() : onFail(); })
-            .catch(onFail);
-    }
-
-    document.querySelectorAll('.video-remove-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            if (!confirm('Confirm removal - remove this channel from the site?')) return;
-            postChannelAction('/Admin/Dashboard/DeleteChannelsAdmin', btn.getAttribute('data-id'),
-                function () { btn.closest('tr').remove(); },
-                function () { alert('Could not remove that channel.'); });
-        });
-    });
-
-    document.querySelectorAll('.video-rank-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var id = btn.getAttribute('data-id');
-            var input = document.querySelector('.video-rank-input[data-id="' + id + '"]');
-            var order = parseInt(input.value, 10);
-            if (isNaN(order) || order < 0) { alert('Enter a valid order number.'); return; }
-            fetch('/Admin/Dashboard/UpdateAdminRankChannels', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: 'channelId=' + encodeURIComponent(id) + '&order=' + encodeURIComponent(order)
-            })
-                .then(function (r) { return r.json(); })
-                .then(function (ok) { ok ? location.reload() : alert('Could not update the order.'); })
-                .catch(function () { alert('Could not update the order.'); });
-        });
-    });
-
-    document.querySelectorAll('.video-primary-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            postChannelAction('/Admin/Dashboard/Primarychannelsforadmin', btn.getAttribute('data-id'),
-                function () { alert('Done. This channel now plays first for every visitor.'); location.reload(); },
-                function () { alert('Could not update that channel.'); });
-        });
-    });
-
-    document.querySelectorAll('.video-private-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            postChannelAction('/Admin/Dashboard/Privatechannelsforadmin', btn.getAttribute('data-id'),
-                function () { location.reload(); },
-                function () { alert('Could not update that channel.'); });
-        });
-    });
-
-    document.querySelectorAll('.ad-remove-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            if (!confirm('Remove this advertisement?')) return;
-            var id = btn.getAttribute('data-id');
-            fetch('/Advertise/DeleteAdsAdmin', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: 'id=' + encodeURIComponent(id)
-            })
-                .then(function (r) { return r.json(); })
-                .then(function (ok) {
-                    if (ok) {
-                        btn.closest('tr').remove();
-                    } else {
-                        alert('Could not remove that advertisement.');
-                    }
-                });
-        });
-    });
-</script>
+@section Scripts
+{
+    <script type="module" src="~/admin-dashboard/main.js" asp-append-version="true"></script>
+}
