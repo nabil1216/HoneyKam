@@ -92,7 +92,7 @@ function Channels({ videos, setVideos, adminUserIds }) {
           return (
             <li key={v.id} className="ad-row">
               <div className="ad-row-main">
-                <span className="ad-row-title">{isDefault && <i className="fas fa-star ad-star" title="Default channel" />}{v.title}</span>
+                <span className="ad-row-title">{isDefault && <i className="fas fa-star ad-star" title="Default channel" />}{v.title || <span className="ad-muted">(untitled)</span>}</span>
                 <span className="ad-tags">
                   <span className={`ad-tag ${v.status === 0 ? 'ad-tag-twitch' : 'ad-tag-youtube'}`}>{v.status === 0 ? 'Twitch' : 'YouTube'}</span>
                   <span className="ad-tag ad-tag-cat"><i className="fas fa-user" /> {v.userName}{!isAdminRow && adminUserIds.includes(v.userId) ? ' · Admin' : ''}</span>

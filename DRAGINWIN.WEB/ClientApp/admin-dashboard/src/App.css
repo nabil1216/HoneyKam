@@ -77,3 +77,4 @@
 .ad-order-hash, .ad-order-fixed { color:var(--muted); font-size:12px; font-weight:600; }
 .ad-list .ad-empty { text-align:center; color:var(--muted); padding:24px; }
 @media (max-width:700px) { .ad-row { flex-wrap:wrap; } .ad-row-main { flex-basis:100%; } .ad-order { margin-right:auto; } }
+.ad-muted { color:var(--muted); font-weight:400; }

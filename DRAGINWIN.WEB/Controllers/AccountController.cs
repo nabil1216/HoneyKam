@@ -183,6 +183,9 @@ namespace DRAGINWIN.WEB.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Help(PasswordResetVm model)
         {
+            // this step only asks for the email; the password fields belong to step 2
+            ModelState.Remove(nameof(model.NewPassword));
+
             if (!ModelState.IsValid)
             {
                 return View(model);
