@@ -19,6 +19,7 @@ namespace DRAGINWIN.WEB.Controllers
             _advertisementManager = advertisementManager;
             _db = db;
         }
+        
 
         public IActionResult ProductTitle(int id)
         {
